@@ -1,5 +1,5 @@
 // argus-sentence-length: a sentence of a paragraph, list item or table cell,
-// ended by 。！？, has at most 120 characters (docs/development/docs-style.md#段落与句子
+// ended by 。！？, has at most 120 characters (docs/development/docs-style.md#paragraphs-and-sentences
 // gives 50 for explanations and 35 for steps as the aim, 120 as the limit).
 import { t } from "../../console-language.mjs";
 import { ALERT_MARK, applies, excerpt, join, length, locate, ofType, pieces, sentences, settings } from "../tokens.mjs";

@@ -1,6 +1,6 @@
 // argus-table-cell-length: a table cell holds a phrase or one sentence of at
 // most 80 characters, without <br> line breaks, and is never empty: a cell
-// with nothing to say reads "无" (docs/development/docs-style.md#表格).
+// with nothing to say reads "无" (docs/development/docs-style.md#tables).
 import { t } from "../../console-language.mjs";
 import { applies, excerpt, length, ofType, settings, textOf } from "../tokens.mjs";
 

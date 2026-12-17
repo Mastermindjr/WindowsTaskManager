@@ -1,5 +1,5 @@
 {
-  "about": "检查页面栏三点按钮左侧的“拾取窗口定位进程”准星按钮：在顶部与侧边导航及不同页面均位于“更多操作”左侧；悬停显示说明提示，按下点亮准星图标，按 Esc 取消；未拖动直接单击弹出按住拖动提示；在其他页面且开启搜索、隐藏系统进程与折叠时完成拾取后，自动切换到进程页、清除筛选、展开分组或父进程并定位目标进程；PID 已退出或创建时间不符时给出退出提示而不误选；随后在进程页连续拾取位于列表下方与上方的进程时，选中行每次都滚入可见范围（`processTree.selectedInView`），拾取后按 End、Home 移动选中行同样如此。",
+  "about": "Check crosshair left of More actions across pages and navigation layouts. Verify hover tip, pressed highlight, Escape and click-without-drag instructions. Picking elsewhere clears search and hidden system filters, opens Processes, expands ancestors and locates the target. Exited PIDs or mismatched creation times must warn without selecting. Alternate low and high targets and End and Home. Verify processTree.selectedInView each time.",
   "window": [1100, 720],
   "steps": [
     {

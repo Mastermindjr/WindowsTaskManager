@@ -1,6 +1,6 @@
 // argus-section-blocks: under one heading, up to the next heading of any
 // level, at most 8 top-level blocks (paragraphs, lists, tables, code, alerts,
-// HTML); more call for a subsection (docs/development/docs-style.md#页面结构).
+// HTML); more call for a subsection (docs/development/docs-style.md#page-structure).
 import { t } from "../../console-language.mjs";
 import { applies, blockKind, blocks, headingContent, settings, textOf } from "../tokens.mjs";
 

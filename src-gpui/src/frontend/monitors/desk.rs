@@ -262,7 +262,7 @@ fn tint(gauge: &Gauge, p: &Palette) -> Hsla {
 }
 
 /// What a reading is called beside its group's first: the metric's option
-/// on the components page ("温度", "用量").
+/// on the components page ("Temperature", "Usage").
 fn option(gauge: &Gauge) -> String {
     label(&format!(
         "components.metric.{}.option",

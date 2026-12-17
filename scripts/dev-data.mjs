@@ -1,5 +1,5 @@
 // Clears stale development-profile data files when a kind's revision in
-// dev-data.json advances. Rules and mechanism: docs/development/README.md#开发数据的清除.
+// dev-data.json advances. Rules and mechanism: docs/development/README.md#clearing-development-data.
 //
 //   node scripts/dev-data.mjs                   apply dev-data.json to this checkout's profile
 //   node scripts/dev-data.mjs clear <kind>...   clear these kinds now (Argus must not be running)

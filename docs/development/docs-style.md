@@ -1,187 +1,183 @@
-# 文档规范
+# Documentation Style Guide
 
-本页规定仓库文档的分类、页面结构、行文、格式与检查方法，适用于 `docs/`、`docs-en/` 及面向公众的 Markdown 文件。修改或新增文档前先阅读本页；提交前运行 `pnpm docs:lint` 检查。
+This page defines the taxonomy, page structure, prose style, formatting conventions, and linting workflow for repository documentation, applying to `docs/` and public-facing Markdown files. Read this page before editing or adding documentation, and run `pnpm docs:lint` before committing.
 
-规范综合参考 Diátaxis、Google/Microsoft 开发者文档风格指南、《中文技术文档的写作规范》、《中文文案排版指北》与 ASD-STE100，按本项目实际取舍：文档以简体中文书写，同时在 GitHub 和[官网](website.md)上渲染。
+This guide draws from Diátaxis, the Google and Microsoft developer documentation style guides, Chinese Technical Documentation Style Guide, Chinese Copywriting Guidelines, and ASD-STE100, adapted to this project: source documentation is written in English and rendered on both GitHub and the [website](website.md).
 
-## 适用范围与读者
+## Scope and Audience
 
-不同文件面向不同读者，内容不互相混写。
+Different files serve different audiences and should not mix content across roles.
 
-| 文件 | 读者 | 内容 |
+| File | Audience | Content |
 | --- | --- | --- |
-| `README.md` 及 `readme/` 中的其他语言版本 | 首次了解项目的用户 | 简介、特性、系统要求、构建入口、文档入口 |
-| `docs/start/` | 初次使用的用户 | 什么是 Argus、快速入门、安装与更新、与其他工具的对比 |
-| `docs/guide/` | Argus 的用户 | 界面、操作、设置与数据口径 |
-| `docs/development/` | 贡献者与维护者 | 开发环境、命令、构建、测试、发布 |
-| `docs/architecture/`、`docs/design/` | 贡献者 | 模块职责、数据流、设计取舍及其依据 |
-| `AGENTS.md`（根目录与各子目录） | AI 代理 | 代理的工作规则与经验 |
-| `changelog/` | 用户 | 各版本的变化，写法见[更新日志的内容](release.md#更新日志的内容) |
+| `README.md` and other language editions in `readme/` | First-time visitors | Overview, features, system requirements, build entry point, documentation links |
+| `docs/start/` | New users | What Argus is, quickstart, installation and updates, comparison with other tools |
+| `docs/guide/` | Argus users | UI, workflows, settings, and metric definitions |
+| `docs/development/` | Contributors and maintainers | Development environment, commands, builds, testing, releases |
+| `docs/architecture/`, `docs/design/` | Contributors | Module responsibilities, data flow, design trade-offs and evidence |
+| `AGENTS.md` (root and subdirectories) | AI agents | Agent-specific rules and operational notes |
+| `changelog/` | Users | Per-release changes; see [Changelog Content](release.md#changelog-content) |
 
-`docs/` 只写给人看的内容。约束 AI 代理行为的规则写进对应目录的 `AGENTS.md`，例如征得同意的范围、回复中要说明的事项和代理工具的用法。面向人的说明不能只写在 `AGENTS.md` 里。
+`docs/` is strictly for human readers. Rules governing AI agent behavior—such as approval requirements, reply checklists, and agent tool usage—belong in the relevant `AGENTS.md`. Human-facing explanations must not live only in `AGENTS.md`.
 
-## 文档类型
+## Documentation Types
 
-文档按读者需要分为教程、操作指南、参考与说明四类。一个页面以一种类型为主，一个章节只写一种类型：参考页中的原理说明移到说明类章节，操作步骤中的背景知识只留完成操作所需的一句，其余用链接指向说明。
+Documentation is grouped by reader need into four types: tutorials, how-to guides, reference, and explanation. Keep one primary type per page and one type per section: move explanatory digressions out of reference pages into explanation sections, and in step-by-step procedures keep only the single sentence of background needed to act while linking out for the rest.
 
-`docs/README.md` 是全部文档的索引，各子目录的 `README.md` 为入口页。各目录的主要类型如下：
+`docs/README.md` is the index for all documentation, and each subdirectory's `README.md` serves as its entry page. Primary types by directory:
 
-- `start/`：教程与说明（快速入门为全库唯一教程，其余介绍概览、安装与对比）。
-- `guide/`：参考与操作指南（按界面组织，数据口径与来源单独成页）。
-- `development/`：操作指南与参考（按任务组织，命令与变量用表格列出）。
-- `architecture/`、`design/`：说明（分别按模块写职责与边界，按主题写设计取舍与依据）。
+- `start/`: Tutorials and explanations (the quickstart is the repository's only tutorial; the other pages cover overview, installation, and comparisons).
+- `guide/`: Reference and how-to guides (organized by UI page, with metric definitions and data sources on dedicated pages).
+- `development/`: How-to guides and reference (organized by task, with commands and variables listed in tables).
+- `architecture/`, `design/`: Explanations (organized by module for responsibilities and boundaries, and by topic for design trade-offs and evidence).
 
-## 页面结构
+## Page Structure
 
-每个页面以一级标题开头，下一段是导语。导语用一两句说明本页的内容与读者，不超过 150 字；官网把它用作页面摘要和搜索结果的说明。导语之前不放表格、列表或告警块。
+Every page begins with a level-1 heading (`#`) followed immediately by an introductory paragraph. The intro summarizes the page's scope and audience in one or two sentences; the website uses it for page summaries and search snippets. Do not place tables, lists, or alerts before the intro.
 
-标题的写法：
+Heading rules:
 
-- 每页只有一个一级标题。章节从二级标题开始，逐级使用，不跳级，最多到四级。
-- 操作指南的标题用动宾结构，例如“导出当前页为 CSV”；参考与说明的标题用名词短语，例如“内存统计口径”。
-- 标题不加标点，不编号，不放链接，不用加粗或代码格式包住整个标题。下级标题不重复上级标题的名称。分步的标题例外，写法见[分步](#分步)。
-- 同一级的标题至少两个，只有一个下级标题时不分级。上级标题与下级标题之间先写一段正文，不叠放标题。
-- 同一页内的标题不重名。被其他文件链接的标题改名或移动时，同时更新所有链接；外部已发布的链接（更新日志、README）指向的标题保留原名。
+- One level-1 heading per page. Sections start at level 2 (`##`), increment without skipping levels, and go no deeper than level 4 (`####`).
+- How-to headings use action phrases (for example, "Export the Current Page to CSV"); reference and explanation headings use noun phrases (for example, "Memory Metric Definitions").
+- No trailing punctuation, no numbering, no links, and no bold or code formatting wrapping the entire heading. Child headings do not repeat the parent heading's name. Numbered step headings are an exception; see [Steps](#steps).
+- At least two sibling headings at the same level; never create a lone subsection. Always place introductory prose between a parent heading and its first child heading.
+- No duplicate headings within a single page. When renaming or moving a heading linked from other files, update all links; headings targeted by published external links (changelogs, READMEs) must keep their original names.
 
-页面的文件名用小写英文单词，单词之间用连字符连接，例如 `hardware-data.md`。
+Page filenames use lowercase English words joined with hyphens, such as `hardware-data.md`.
 
-每个章节围绕一个主题。同一标题下的段落、列表、表格与代码块合计超过 8 个时，按主题拆分出下一级标题。
+Each section covers one topic. When paragraphs, lists, tables, and code blocks under one heading exceed 8 blocks in total, split into subsections by topic.
 
-页面不罗列指向同一部分其他页面的链接，例如“本节的其他页面”“下一步”这类列表：官网的侧栏与 GitHub 的文件目录已经显示页面的结构。正文中指向具体内容的引用照常写，例如 `权限的范围见[权限](settings/permissions.md)`。
+Do not add lists of links to sibling pages in the same section (such as "Other pages in this section" or "Next steps"): the website sidebar and GitHub directory view already show the hierarchy. Inline cross-references to specific content remain normal (for example, `For permission scopes, see [Permissions](settings/permissions.md)`).
 
-### 子页面
+### Subpages
 
-一个页面超过约 15,000 字时，按主题拆成子页面：
+Split long pages into subpages by topic.
 
-1. 子页面放在与原页面同名的目录中，例如 `settings.md` 的子页面放在 `settings/`。
-2. 原页面保留为这一组页面的入口，写导语与概述，地址不变。
-3. 被其他文件引用的标题在原页面中保留，用一两句概括，并链接到新的位置。
-4. 在 `docs/README.md` 中，把子页面缩进两个空格，列在原页面之下。
+1. Place subpages in a directory sharing the original page's name (for example, subpages of `settings.md` live in `settings/`).
+2. Keep the original page as the overview entry point at the same URL.
+3. Retain headings referenced by other files on the original page with a one- or two-sentence summary linking to the new location.
+4. In `docs/README.md`, indent subpages by two spaces under the parent page.
 
-### 文档索引与侧栏
+### Documentation Index and Sidebar
 
-官网按 `docs/README.md` 生成侧栏，层级依次为区块、页面与子页面：
+The website generates its sidebar from `docs/README.md` in three levels—sections, pages, and subpages:
 
-- **区块**：每个二级标题是一个区块，例如“入门”“使用指南”。
-- **页面**：区块中的条目，按索引的顺序排列。
-- **子页面**：缩进在页面之下的条目。页面成为可展开的文件夹，单击页面名称打开原页面。
+- **Sections**: Each level-2 heading defines a sidebar section (for example, "Getting Started", "User Guide").
+- **Pages**: Bullet entries under a section, rendered in index order.
+- **Subpages**: Entries indented under a page. The parent page becomes an expandable folder whose title links to the parent page itself.
 
-新增、移动或拆分页面时，同时更新 `docs/README.md` 与各语言 README（根目录 `README.md` 与 `readme/`）中受影响的链接。新页面的侧栏图标在 `website/scripts/content.mjs` 的 `pageIcons` 中登记。
+When adding, moving, or splitting pages, update affected links in `docs/README.md` and all language READMEs (root `README.md` and `readme/`). Register sidebar icons for new pages in `pageIcons` in `website/scripts/content.mjs`.
 
-## 段落与句子
+## Paragraphs and Sentences
 
-一个段落只讲一个主题，第一句是主题句，后面的句子补充依据、条件或例外。段落之间空一行，段首不留空格。
+Each paragraph covers a single topic: the first sentence states the main point, and following sentences add evidence, conditions, or exceptions. Separate paragraphs with a blank line and do not indent the first line.
 
-段落宜在 150 字以内，不超过 250 字，句数不超过 6 句。内容较多时拆成几段，或把并列的条目改为列表、把同类属性的比较改为表格。
+Keep paragraphs focused and use at most six sentences. Split longer prose into multiple paragraphs, turn parallel items into a list, or turn attribute comparisons into a table.
 
-句子的写法：
+Sentence rules:
 
-- 一句只说一件事。说明性句子宜在 50 字以内；操作步骤宜在 35 字以内。
-- 用主动语态和陈述语气，直接写结论、事实与操作。不用双重否定，少用“被”字句。
-- 代词的指代要明确。“它”“该”“此”指代的对象不唯一时，重复名称。
-- 条件放在动作之前：先写“需要……时”“……之后”，再写要执行的操作。
-- 不重复限定，不先否定再转折。影响操作、安全或数据解释的条件，紧贴对应内容写一次。
+- State one idea per sentence.
+- Use active voice and declarative mood to state conclusions, facts, and actions directly. Avoid double negatives and unnecessary passive constructions.
+- Keep pronoun references unambiguous; repeat the noun when a pronoun could refer to more than one antecedent.
+- Place conditions before actions: state "When..." or "After..." before the action to take.
+- Avoid redundant qualifiers and "not X, but Y" phrasing. State conditions affecting actions, safety, or data interpretation once, right next to the relevant content.
 
-## 语气与用词
+## Tone and Wording
 
-文档使用书面语。下列写法不用：
+Write clear, formal English. Avoid colloquialisms and vague claims such as “very fast” or “very stable”. Give measurements and the conditions under which they were taken.
 
-- 第二人称“你”“您”和第一人称“我们”。需要指称读者时用“用户”，或省略主语。
-- 口语与模糊的说法，例如“搞定”“挺”“其实”“基本上”“几乎瞬间”“连不上”。改用“完成”“较”“可”“仅”“暂无”等说法。
-- 无法核实的形容，例如“非常快”“很稳定”。用实测数字代替，并注明条件。
+Keep terminology consistent with UI strings: Chinese UI names follow `locales/zh-CN`, English UI names follow `locales/en-US`, and fixed abbreviations, units, and common UI terms follow the [Internationalization Glossary](i18n.md#glossary). Use one term per concept across the entire repository.
 
-术语与界面文案保持一致：界面上的名称以 `locales/zh-CN` 的文案为准，固定缩写、单位与常用界面术语见[多语言的术语表](i18n.md#术语表)。同一概念在全库只用一种说法。
+Record machine specs, build profile, and refresh interval alongside measured numbers. When new evidence overturns an older conclusion, update the prose directly instead of leaving outdated claims behind. Do not write acceptance checklists, per-run test logs, or "pending verification" notes in docs; keep raw measurement artifacts in build output directories.
 
-实测数字注明机器、构建类型与刷新间隔等条件。推翻旧结论时直接改正文，不保留错误的说法。文档不写验收清单、逐轮测试记录或“待验证”之类的状态，测量原始记录留在构建产物目录。
+## Lists
 
-## 列表
+Use lists for two or more parallel items, ideally up to 7 items; group longer lists or convert them to a table:
 
-列表用于两项及以上的并列内容，宜不超过 7 项；项数更多时分组，或改用表格：
+- Unordered lists (`-`) for items without sequence.
+- Ordered lists (`1.`, `2.`, `3.`) for procedural steps or ordered/prioritized items.
 
-- 无序列表用于没有先后之分的条目，项目符号统一用 `-`。
-- 有序列表用于操作步骤，或有先后、优先级的条目，编号写成 `1.`、`2.`、`3.`。
+Introduce every list with a lead-in sentence ending in a colon. Keep list items parallel in structure (all noun phrases or all complete sentences). End complete sentences with periods; omit trailing punctuation on short phrases.
 
-列表前用一句引导语说明列表的内容，以冒号结尾。同一列表的各项结构平行：都是名词短语，或都是完整的句子。完整的句子以句号结尾，短语不加标点。
+Each item covers one point. Nest lists at most two levels deep; promote long nested items to subheadings.
 
-每项只写一个要点，宜在 100 字以内，不超过 200 字。列表最多嵌套两层；第二层仍然很长时，改为下一级标题。
-
-条目由名称和说明组成时，写成定义列表：名称加粗，后接全角冒号。
+For name-and-description pairs, use definition-list style with the term in bold followed by a colon (full-width colon in Chinese, standard colon in English):
 
 ```markdown
-- **健康状况**：状态、剩余寿命、温度与可用备用空间。
-- **设备信息**：型号、固件版本、序列号与容量。
+- **Health**: Status, remaining life, temperature, and available spare space.
+- **Device info**: Model, firmware version, serial number, and capacity.
 ```
 
-操作步骤的写法：
+Procedural step rules:
 
-- 每步一个动作，以动词开头；同一位置的几个短动作可以合为一步。先写位置，再写动作，例如 `在**设置 → 更新**中，单击**检查更新**`。
-- 操作的目的写在动作之前，结果写在同一步的下一句，或写在列表之后。
-- 前提条件写在步骤之前。可选的步骤以“可选：”开头。步骤超过 9 步时，按阶段拆成几组。
-- 只有一个步骤时写成一个段落，不用列表。
+- One action per step, starting with an imperative verb; closely related short actions in the same location may share a step. State the location before the action (for example, `In **Settings → Updates**, click **Check for updates**`).
+- State the goal before the action, and state the result in the next sentence of the same step or after the list.
+- Place prerequisites before the list. Prefix optional steps with "Optional:". Split procedures longer than 9 steps into phases.
+- Write a single-step procedure as a paragraph instead of a list.
 
-## 表格
+## Tables
 
-表格用于多个条目在相同属性上的比较或查阅，至少 3 行，宜为 2–5 列。只有两项内容或每项只有一个属性时，用段落或列表。
+Use tables to compare or look up multiple items sharing the same attributes—at least 3 rows and ideally 2–5 columns. For only two items or single-attribute items, use paragraphs or a list.
 
-表格前用一句话说明表格的内容。首列放条目的名称，表头用简短的名词。
+Introduce every table with a sentence stating what it shows. Put the item name in the first column and use short nouns for headers.
 
-单元格只写短语或一句话，宜在 40 字以内，不超过 80 字。单元格中不放列表、多个段落、代码块和 `<br>` 换行。某一项需要较长的说明时，表格中只写摘要，在表格后另起段落或小节说明，并从单元格链接过去。
+Keep cells to a phrase or a single sentence. Never put lists, multiple paragraphs, code blocks, or `<br>` line breaks inside table cells. If an item needs a longer explanation, put a summary in the cell, add a paragraph or subsection after the table, and link to it from the cell.
 
-单元格不留空，没有内容时写“无”。不在编号的操作步骤之间插入表格。
+Never leave table cells empty; write "None" when no value applies. Do not insert tables between numbered procedural steps.
 
-## 告警块
+## Alerts
 
-提示、警告与破坏性操作的风险用告警块，不藏在正文的括号里。告警块使用 GitHub 的语法，官网渲染为带标题的提示框：
+Place tips, warnings, and destructive-action risks in alerts rather than burying them in parentheticals. Alerts use GitHub syntax and render as titled callouts on the website:
 
 ```markdown
 > [!CAUTION]
-> 不要在开发机上设置 `ARGUS_DISPOSABLE_MACHINE=1`：设置后，安装与卸载测试会改动这台机器。
+> Do not set `ARGUS_DISPOSABLE_MACHINE=1` on a development machine: install and uninstall tests will modify that machine.
 ```
 
-五种类型按严重程度由低到高排列，用法如下：
+The five alert types in ascending order of severity:
 
-| 语法 | 官网标题 | 用途 |
+| Syntax | Website title | Purpose |
 | --- | --- | --- |
-| `[!NOTE]` | 说明 | 略读时也应知道的补充信息 |
-| `[!TIP]` | 提示 | 可选的、更省事或效果更好的做法 |
-| `[!IMPORTANT]` | 重要 | 完成操作必须满足的条件或必须知道的限制 |
-| `[!WARNING]` | 警告 | 需要立即注意、以免出现问题的情况 |
-| `[!CAUTION]` | 危险 | 会删除数据、改动系统、带来安全风险或无法撤销的操作 |
+| `[!NOTE]` | Note | Supplemental information worth noticing even when skimming |
+| `[!TIP]` | Tip | Optional, faster, or more effective approaches |
+| `[!IMPORTANT]` | Important | Mandatory prerequisites or critical constraints |
+| `[!WARNING]` | Warning | Conditions requiring immediate attention to avoid issues |
+| `[!CAUTION]` | Caution | Actions that delete data, alter the system, introduce security risks, or cannot be undone |
 
-告警块的写法：
+Alert rules:
 
-- 放在它所约束的步骤或段落之前，内容不超过 3 句：先写要做或不要做的事，再写原因。
-- 少用告警块：能写进正文的内容写进正文，一节宜不超过一个。正文的主要内容不放进告警块。
-- `[!NOTE]` 只提供信息，不写操作指令。
-- 两个告警块不相邻，不嵌套，告警块中不放标题。
-- 不使用普通引用块。引用原文时改用正文转述，并给出来源链接。
+- Place an alert before the step or paragraph it governs, and keep it to at most 3 sentences: state what to do or avoid first, then explain why.
+- Use alerts sparingly: keep normal content in prose, aiming for at most one alert per section. Never put primary content inside an alert.
+- `[!NOTE]` provides information only, never action instructions.
+- Never place two alerts consecutively, never nest alerts, and never put headings inside alerts.
+- Do not use plain blockquotes. Paraphrase quoted material in prose and link to the source.
 
-## 页面组件
+## Page Components
 
-以下四种写法在官网上渲染为 Fumadocs 的组件，在 GitHub 上仍是普通的 Markdown，两处都能完整阅读：
+The following four constructs render as Fumadocs components on the website while remaining standard readable Markdown on GitHub:
 
-| 组件 | 写法 | 官网 | GitHub |
+| Component | Syntax | Website | GitHub |
 | --- | --- | --- | --- |
-| 分步 | 同一级标题写作 `## 1. 标题`、`## 2. 标题` | 带编号与连线的步骤 | 带编号的标题 |
-| 命令标签页 | 相邻的代码块各加 `tab="名称"` | 一个带标签的代码块 | 依次排列的代码块 |
-| 折叠块 | `<details>` 与 `<summary>` | 可展开的列表项 | 原生的折叠块 |
-| 截图 | `<picture>` 中放深色主题的 `<source>` 与浅色主题的 `<img>` | 随站点主题显示对应的一张 | 随 GitHub 主题显示对应的一张 |
+| Steps | Sibling headings written `## 1. Title`, `## 2. Title` | Numbered steps connected by a line | Numbered headings |
+| Command tabs | Adjacent fenced code blocks with `tab="Name"` | Single tabbed code block | Sequential code blocks |
+| Collapsible blocks | `<details>` and `<summary>` | Expandable accordion item | Native disclosure widget |
+| Screenshots | `<picture>` containing dark `<source>` and light `<img>` | Displays image matching site theme | Displays image matching GitHub theme |
 
-### 分步
+### Steps
 
-分步用于需要按顺序完成、且每步含有段落、列表或代码块的较长流程，例如快速入门。步骤的标题在同一级从 1 开始连续编号，编号后是英文句点和一个空格：
+Use step headings for multi-step procedures where each step contains paragraphs, lists, or code blocks (such as the quickstart). Number sibling headings sequentially starting at 1, followed by a period and a space:
 
 ```markdown
-## 1. 下载并安装
+## 1. Download and Install
 
-## 2. 完成首次启动的引导
+## 2. Complete the Welcome Guide
 ```
 
-同一级出现不带编号的标题时，分步结束。每步只有一句话时，改用有序列表。
+The step sequence ends at the first unnumbered heading at the same level. If each step is a single sentence, use an ordered list instead.
 
-### 命令标签页
+### Command Tabs
 
-同一操作在不同环境中的写法放进命令标签页，例如 PowerShell 与 cmd、x64 与 ARM64。代码块相邻，`tab` 写在语言之后：
+Use command tabs when the same operation differs by environment (such as PowerShell vs. cmd, or x64 vs. ARM64). Place code blocks adjacent to each other with `tab` after the language identifier:
 
 ````markdown
 ```powershell tab="PowerShell"
@@ -193,130 +189,129 @@ set ARGUS_LOCALE=zh-CN
 ```
 ````
 
-标签名用环境的名称，同一组的标签不超过 4 个。代码块前的句子写明可选的环境，例如“在 PowerShell 或 cmd 中运行对应的命令”：GitHub 上各代码块依次排列，读者据此知道只需运行其中一个。命令本身不同、只是相关的几条命令，仍写在一个代码块中。
+Name each tab after its environment, using at most 4 tabs per group. State the environment choices in the sentence before the blocks (for example, "Run the corresponding command in PowerShell or cmd") so GitHub readers know to run only one. Distinct related commands stay in a single code block.
 
-### 折叠块
+### Collapsible Blocks
 
-折叠块用于常见问题，以及大多数读者不需要展开的补充内容，例如很长的字段清单。`<summary>` 写一行问题或标题，内容与标签之间各空一行：
+Use collapsible blocks for FAQs and supplemental material most readers do not need to expand (such as long field lists). Put a one-line question or title in `<summary>`, with a blank line separating the content from the opening and closing tags:
 
 ```markdown
 <details>
-<summary>为什么看不到 CPU 温度？</summary>
+<summary>Why is CPU temperature not shown?</summary>
 
-CPU 温度优先取自处理器的内部传感器，这需要开启**内核传感器**。
+CPU temperature prefers the processor's internal sensors, which require enabling **Kernel sensors**.
 
 </details>
 ```
 
-折叠块的写法：
+Collapsible block rules:
 
-- 不折叠完成操作必须知道的内容与风险提示，它们写在正文或告警块中。
-- 折叠块中不放标题，不嵌套折叠块。
-- 内容中的链接前不紧邻汉字，否则 AutoCorrect 要求加空格。
-- 相邻的几个折叠块在官网上合为一组。
+- Never hide essential instructions or risk warnings inside a collapsible block; keep them in prose or alerts.
+- Do not place headings inside collapsible blocks or nest collapsible blocks.
+- In localized Chinese text, avoid placing a Chinese character immediately before an inline link inside `<details>` so AutoCorrect spacing stays consistent.
+- Adjacent collapsible blocks merge into a single group on the website.
 
-### 截图
+### Screenshots
 
-界面截图按深浅两种主题各提供一张。使用指南的截图放在 `docs/images/guide/`，由 `node scripts/guide-shots.mjs` 生成；介绍整个窗口时使用 README 的预览图（`docs/images/screenshot-*.png`）。`<picture>` 前后各空一行，`<source>` 写深色主题的图片，`<img>` 写浅色主题的图片与替代文字，路径相对于当前页面：
+Provide light and dark variants for UI screenshots. User-guide screenshots live in `docs/images/guide/` and are generated by `node scripts/guide-shots.mjs`; full-window overviews reuse README previews (`docs/images/screenshot-*.png`). Surround `<picture>` with blank lines, specify the dark image in `<source>`, and specify the light image and alt text in `<img>` using paths relative to the current page:
 
 ```html
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/guide/history-dark.png">
-<img src="../images/guide/history-light.png" alt="历史页：CPU 使用率与 CPU 温度两条曲线，下方的进程表列出最新的进程">
+<img src="../images/guide/history-light.png" alt="History page: CPU usage and CPU temperature charts above the process table listing recent processes">
 </picture>
 ```
 
-截图的写法：
+Screenshot rules:
 
-- 每页放一到两张，放在所介绍的界面那一节的开头。
-- 替代文字写页面名称和画面中的主要内容，不写“截图”“图片”。
-- 截图只展示模拟数据，不截取真实机器的界面。
+- Include one or two screenshots per page at the start of the section introducing that UI.
+- Alt text names the page and its main visible content without saying "screenshot" or "image".
+- Screenshots show fixture data only, never real machine data.
 
-## 格式语义
+## Formatting Semantics
 
-每种 Markdown 格式在全库只表示一类内容，见下表。
+Each Markdown format represents a single category of content across the repository:
 
-| 内容 | 格式 | 示例 |
+| Content | Format | Example |
 | --- | --- | --- |
-| 命令、文件名、路径、配置键、环境变量、命令行参数、注册表路径、代码标识、进程映像名、需要输入的值 | 行内代码 | `pnpm docs:lint`、`resources/app.json`、`explorer.exe` |
-| 界面元素：页面、按钮、菜单、选项卡、设置项、选项、对话框、列名 | 加粗 | 单击**运行新任务** |
-| 界面路径 | 加粗，层级之间用“ → ” | **设置 → 权限 → 特权服务** |
-| 界面上显示的文字：状态、提示、通知、错误信息 | 中文引号 | 状态栏显示“已暂停刷新” |
-| 定义列表的条目名称 | 加粗，后接全角冒号 | **健康状况**：状态与剩余寿命 |
-| 按键与组合键 | 正文，键名之间用 `+` 连接，不加空格 | Ctrl+Shift+Esc |
-| 命令中的占位符 | 尖括号，写在代码内 | `node scripts/ui-shots.mjs <标签> <步骤文件>` |
+| Commands, filenames, paths, config keys, environment variables, CLI flags, registry paths, code identifiers, process image names, literal input values | Inline code | `pnpm docs:lint`, `resources/app.json`, `explorer.exe` |
+| UI elements: pages, buttons, menus, tabs, settings, options, dialogs, column headers | Bold | Click **Run new task** |
+| UI paths | Bold, separated by ` → ` | **Settings → Permissions → Privileged service** |
+| Text displayed in the UI: statuses, prompts, notifications, error messages | Quotation marks | Status bar shows "Updates paused" |
+| Definition-list terms | Bold followed by colon | **Health**: Status and remaining life |
+| Keys and key combinations | Plain text, joined with `+` without spaces | Ctrl+Shift+Esc |
+| Placeholders in commands | Angle brackets inside code | `node scripts/ui-shots.mjs <tag> <steps-file>` |
 
-格式的限制：
+Formatting constraints:
 
-- 加粗只用于界面元素和定义列表的条目名称，不用于强调。需要强调的内容改写句子，或改用告警块。
-- 不使用斜体，不用代码格式表示强调。
-- 界面路径写完整的层级，整条路径放在一对加粗标记内。
-- 引用界面元素时，去掉标签末尾的冒号与省略号，例如界面上的“运行新任务…”写作**运行新任务**。名称后不必加“按钮”“菜单”等词，需要区分时再加。
-- 加粗标记与相邻的汉字之间不加空格，例如 `在**关于**页单击**复制诊断信息**`。加粗的内容是英文或数字时，按中英文混排的规则在标记外侧加空格，例如 `选择 **Check**，再运行`。
-- 加粗的内容以标点开头或结尾、并且紧邻汉字时，GitHub 与官网都不会把它解析为加粗。调整句子，使加粗标记外侧是空格、标点或句子边界。
+- Use bold only for UI elements and definition-list terms, never for emphasis. Rewrite the sentence or use an alert when emphasis is needed.
+- Never use italics, and never use inline code for emphasis.
+- Write full UI path hierarchies inside a single bold span.
+- Strip trailing colons and ellipses from UI labels when referencing them (for example, "Run new task..." becomes **Run new task**). Omit words like "button" or "menu" unless needed for clarity.
+- In localized Chinese text, do not add spaces between bold markers and adjacent Chinese characters (for example, `在**关于**页单击**复制诊断信息**`), while adding spaces outside bold markers wrapping English or numbers per mixed-script spacing rules (for example, `选择 **Check**，再运行`).
+- If bold text begins or ends with punctuation directly adjacent to Chinese characters, GitHub and the website fail to parse it as bold; reword so spaces, punctuation, or sentence boundaries sit outside the markers.
 
-## 中英文排版
+## Chinese-English Typography
 
-中英文混排遵循《中文文案排版指北》：
+Mixed Chinese-English typography in source docs follows Chinese Copywriting Guidelines:
 
-- 汉字与英文字母、数字之间加一个空格，例如“使用 Windows 11 的 Mica 背景”。
-- 数字与单位之间加空格，例如“8 px”“100 KB/s”；百分号和度数不加空格，例如“15%”“90°”。
-- 全角标点与英文、数字之间不加空格。
-- 中文语境使用全角标点；完整的英文句子、代码与专有名词内使用半角标点。
-- 数值范围用短横线“–”连接，例如“150–320 px”。超过 4 位的整数用逗号分隔千位，例如“10,000”。
-- 引号使用“”，引号内再引用时用‘’，不用直角引号。
-- 不重复使用标点。正文中的省略号写作“……”，不与“等”连用。
-- 专有名词使用官方的大小写，例如 GitHub、PowerShell、NVMe、Windows；不使用不规范的缩写。
+- Add one space between Chinese characters and Latin letters or digits (for example, "使用 Windows 11 的 Mica 背景").
+- Add a space between numbers and units (for example, "8 px", "100 KB/s"), except `%` and `°` ("15%", "90°").
+- Do not add spaces between full-width punctuation and Latin letters or digits.
+- Use full-width punctuation in Chinese prose, and half-width punctuation inside full English sentences, code, and proper nouns.
+- Join numeric ranges with an en dash "–" (for example, "150–320 px"), and group integers above 4 digits with commas (for example, "10,000").
+- Use Chinese quotation marks `“”` (and `‘’` for nested quotes), not corner brackets.
+- Do not double punctuation; write Chinese ellipses as `……` and do not pair them with `等`.
+- Use official capitalization for proper nouns (GitHub, PowerShell, NVMe, Windows) and avoid non-standard abbreviations.
 
-## 代码块与命令
+## Code Blocks and Commands
 
-代码块标注语言：Windows 命令用 `powershell` 或 `bat`，只能在 Bash 中运行的命令用 `bash`，输出与纯文本用 `text`，配置按文件类型标注 `json`、`jsonc`、`toml` 等。
+Always tag fenced code blocks with a language: `powershell` or `bat` for Windows commands, `bash` for Bash-only commands, `text` for output or plain text, and the file format (`json`, `jsonc`, `toml`, etc.) for configs.
 
-命令块的写法：
+Command block rules:
 
-- 一行一条命令，不写提示符。
-- 需要说明用途时，在行尾或上一行加注释。
-- 占位符用尖括号，并在代码块前后说明它的取值。
-- 只读或会改动机器的命令写在不同的代码块中，会改动机器的命令之前加告警块。
+- One command per line with no shell prompt.
+- Add comments at the end of a line or on the line above when explaining purpose.
+- Use angle brackets for placeholders and explain their values before or after the block.
+- Keep read-only commands and commands that modify the machine in separate blocks, and place an alert before commands that modify the machine.
 
-## 链接与图片
+## Links and Images
 
-仓库内的页面用相对路径链接，指向 `.md` 文件和章节锚点，例如 `[更新](settings.md#更新)`。外部链接使用 `https://`。
+Link to repository pages with relative `.md` paths and section anchors (for example, `[Updates](settings.md#updates)`). Use `https://` for external links.
 
-链接文字写目标页面或章节的名称，不写“这里”“此处”“链接”。同一段中指向同一目标的链接只保留第一个。
+Use the target page or section title as link text—never generic phrases like "here", "click here", "link", or "more". When linking to the same target multiple times in one paragraph, link only the first mention.
 
-图片放在 `docs/images/`，提供描述画面内容的替代文字。截图按深浅两种主题分别提供时，文件名以 `-light`、`-dark` 结尾，写法见[截图](#截图)。
+Store images in `docs/images/` with descriptive alt text. Theme-aware screenshot pairs end in `-light` and `-dark`; see [Screenshots](#screenshots).
 
-## 随代码更新
+## Keeping Docs in Sync with Code
 
-代码的行为变化时，在同一提交中更新对应的页面，例如快捷键、设置项、默认值、模块职责与 IPC 命令。根目录 README 的特性列表与快捷键表只放最常用的内容，完整说明写在 `docs/`。
+When code behavior changes—shortcuts, settings, defaults, module responsibilities, or IPC commands—update the corresponding English docs in the same commit. Keep only the most common highlights in the root README's feature list and shortcut table, with full details in `docs/`.
 
-## 检查工具
+## Linting Tools
 
-`pnpm docs:lint` 检查 Markdown 的结构、本规范中可以自动判断的写法、中英文排版与仓库内的链接；给出文件路径时只检查这些文件。`docs-en/` 检查 Markdown 结构、标题、告警块、界面路径与链接，跳过仅限中文的字数、用词与 AutoCorrect 规则。`pnpm check`、`pnpm verify` 和拉取请求的检查都会运行它。
+`pnpm docs:lint` checks Markdown structure, automatable rules from this guide, Chinese-English typography, and internal repository links; pass file paths to check only those files. For `docs/`, it checks Markdown structure, headings, alerts, UI paths, and links, skipping Chinese-only length, wording, and AutoCorrect rules. `pnpm check`, `pnpm verify`, and pull request CI all run it.
 
-| 检查 | 工具 | 内容 |
+| Check | Tool | Coverage |
 | --- | --- | --- |
-| Markdown 结构 | markdownlint-cli2 | 标题层级、列表符号、代码块语言、空行与表格格式 |
-| 篇幅与格式语义 | 仓库自定义规则 | 段落、句子、列表项与单元格的长度，告警块语法，加粗与界面路径 |
-| 用词 | 仓库自定义规则 | 第二人称、口语与给代理的说明 |
-| 链接 | 仓库自定义规则 | 仓库内的文件与锚点是否存在，含其他文件指向 `docs/` 的锚点 |
-| 中英文排版 | AutoCorrect | 空格、全角与半角标点、专有名词的大小写 |
-| 外部链接 | lychee | 每晚检查一次外部网址是否失效 |
+| Markdown structure | markdownlint-cli2 | Heading hierarchy, list markers, code block languages, blank lines, table formatting |
+| Document conventions | Custom repository rules | Heading structure, alerts and UI paths |
+| Links | Custom repo rules | Existence of internal files and anchors, including external files linking into `docs/` |
+| Chinese-English typography | AutoCorrect | Spacing, full-width vs. half-width punctuation, proper noun casing |
+| External links | lychee | Nightly verification of external URLs |
 
-`pnpm docs:lint --fix` 自动修正 markdownlint 与 AutoCorrect 能修正的问题，其余问题按提示修改。规则配置在根目录的 `.markdownlint-cli2.jsonc`、`.autocorrectrc` 与 `lychee.toml`，自定义规则在 `scripts/lib/docs-lint/`。AutoCorrect 没有 ARM64 版本，在 ARM64 电脑上运行时跳过这一项。
+`pnpm docs:lint --fix` auto-fixes issues supported by markdownlint and AutoCorrect; fix remaining issues per the reported diagnostics. Rule configs live in `.markdownlint-cli2.jsonc`, `.autocorrectrc`, and `lychee.toml`, with custom rules in `scripts/lib/docs-lint/`. AutoCorrect has no ARM64 build and is skipped on ARM64 machines.
 
-确实需要例外时，用注释关闭一条规则，并写明原因。段落、列表与标题可以只关闭下一行：
+When an exception is genuinely needed, disable the specific rule with a comment explaining why. For paragraphs, lists, and headings, disable only the next line:
 
 ```markdown
-<!-- markdownlint-disable-next-line argus-sentence-length -- 引用的原文不能拆分 -->
+<!-- markdownlint-disable-next-line argus-sentence-length -- Quoted text cannot be split -->
 ```
 
-表格须在整张表的前后成对关闭与恢复，写在表格行之间的注释会截断表格：
+For tables, wrap the entire table with paired disable/enable comments—comments between table rows break table parsing:
 
 ```markdown
-<!-- markdownlint-disable argus-table-cell-length -- 原始值的完整定义 -->
-| 属性 | 定义 |
+<!-- markdownlint-disable argus-table-cell-length -- Full definition of raw values -->
+| Property | Definition |
 | --- | --- |
 <!-- markdownlint-enable argus-table-cell-length -->
 ```

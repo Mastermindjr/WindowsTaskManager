@@ -1,6 +1,6 @@
 // Adds or removes catalog keys across every locale in lockstep and runs the
 // catalog check (rolling back on failure). Input JSON schema and conventions:
-// docs/development/i18n.md#新增文案.
+// docs/development/i18n.md#adding-strings.
 //
 //   node scripts/locale-keys.mjs add <texts.json>
 //   node scripts/locale-keys.mjs remove <file>.<key> [<file>.<key>…]

@@ -1,5 +1,5 @@
 {
-  "about":"单击已选中的应用组或进程树父项时，松开立即取消选择。用 inspectLayout 检查右栏同时开始收起，双击的第二次按下使右栏返回，连续双击和切换到其他行不受旧定时器影响。覆盖自动显示、隐藏后临时查看与关闭动画。",
+  "about": "Release a click on a selected group or tree parent to deselect and start closing details. Check via inspectLayout that a second press restores details. Repeat double-clicks and switch rows without stale timer effects. Cover automatic, temporary and closing states.",
   "window":[1040,680],
   "steps":[
     {"control":{"page":"processes","view":"apps","details":"auto","motion":"off","uiMotion":"on","pointerOutside":true,

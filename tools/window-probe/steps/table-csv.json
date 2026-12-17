@@ -1,5 +1,5 @@
 {
-  "about": "从进程、服务、启动、连接页的“更多操作”菜单导出，通过 inspectLayout.tableCsv 检查模拟快照的导出结果（name 为默认文件名，content 为 CSV 文本）。覆盖搜索、进程列顺序与排序、空表，以及性能页菜单。",
+  "about": "Export via More actions on Processes, Services, Startup and Connections. Verify default name and CSV content via inspectLayout.tableCsv. Include search, column order, sorting, empty tables and Performance menu.",
   "window": [960, 680],
   "steps": [
     {"control":{"page":"processes","view":"list","details":"closed","motion":"off","pointerOutside":true,"sample":{"set":{"/processes":[{"pid":10002,"name":"ContosoB.exe","createTime":2,"threads":3},{"pid":10001,"name":"ContosoA.exe","createTime":1,"threads":4},{"pid":10003,"name":"Other.exe","createTime":3,"threads":5}]}},"preference":{"processColumns":{"selected":["name","pid","threads"],"order":["name","threads","pid"],"autoWidth":true},"processSort":{"key":"pid","desc":false}}},"wait":600},

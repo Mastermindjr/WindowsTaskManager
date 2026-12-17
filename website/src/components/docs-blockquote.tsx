@@ -3,7 +3,7 @@ import { Children, cloneElement, isValidElement, type ComponentProps, type React
 
 // GitHub's alert syntax ("> [!WARNING]" on the first line of a blockquote) as
 // Fumadocs callouts, with the colors GitHub gives each kind.
-// The kinds and when to use them: docs/development/docs-style.md#告警块.
+// The kinds and when to use them: docs/development/docs-style.md#alerts.
 const kinds = {
   zh: {
     NOTE: { type: "info", title: "说明" },

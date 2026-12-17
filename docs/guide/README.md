@@ -1,261 +1,261 @@
-# 界面与操作
+# Interface and Controls
 
-本页介绍 Argus 窗口的布局、首次启动的引导、各页面的入口与跨页面的通用操作，并列出键盘与触屏操作、权限与关于页的内容。
+This page introduces the Argus window layout, first-run onboarding, page navigation, common cross-page actions, keyboard and touch controls, permissions, and the About page.
 
-## 窗口布局
+## Window Layout
 
-Argus 的窗口顶部是标题栏，下方是导航栏、当前页面和状态栏。导航栏默认位于标题栏下方，也可以改为位于窗口左侧；进程页可在列表上方显示系统概况带。
+The Argus window has a title bar at the top, followed by the navigation bar, the current page, and the status bar at the bottom. By default, the navigation bar sits below the title bar, and can be moved to the left side of the window. The Processes page can also display a system overview band above the process list.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="../images/screenshot-dark.png">
-<img src="../images/screenshot-light.png" alt="进程页：标题栏中间是搜索框，下方依次是导航栏、显示 CPU、内存、磁盘、网络与 GPU 读数和曲线的概况带、按应用分组的进程列表与右侧的本机配置面板，底部是状态栏">
+<source media="(prefers-color-scheme: dark)" srcset="../images/screenshot-en-dark.png">
+<img src="../images/screenshot-en-light.png" alt="Processes page: the search box sits in the center of the title bar, followed by the navigation bar, the overview band showing CPU, Memory, Disk, Network, and GPU readings and curves, the process list grouped by app, the This PC panel on the right, and the status bar at the bottom">
 </picture>
 
-### 标题栏
+### Title Bar
 
-标题栏左侧为图标与名称，中间为当前页面的搜索框（支持 Ctrl+F 聚焦），右侧最小化按钮旁设有**置顶显示**图钉按钮（状态在重启后保留）。
+The title bar shows the icon and name on the left, the search box for the current page in the center (press Ctrl+F to focus), and the **Always on top** pin button next to the minimize button on the right (preserved across restarts).
 
-### 导航栏
+### Navigation Bar
 
-导航栏默认以标签形式排列在标题栏下方，标签右侧是页面栏。页面栏空间不足时（例如窗口较窄），标签收为图标，与侧边导航栏收起时相同，指针悬停可看到页面名称与快捷键；空间足够后恢复为文字。两种形态之间以动画过渡。
+By default, the navigation bar appears as tabs below the title bar, with the page bar to the right of the tabs. When the page bar runs short of space (for example, in a narrow window), the tabs collapse to icons just like a collapsed side navigation bar, showing page names and shortcuts on hover; they expand back to text when space allows, animating smoothly between the two states.
 
-在**设置 → 语言与外观**或首次启动引导中，可改为侧边导航栏。侧边导航栏位于窗口左侧，**设置**与**关于**位于底部；默认仅显示图标，指针悬停可看到页面名称与快捷键。
+In **Settings → Language and appearance** or during first-run onboarding, you can switch to the side navigation bar. The side navigation bar sits on the left edge of the window, with **Settings** and **About** at the bottom. By default it shows icons only, with page names and shortcuts on hover.
 
-单击侧边导航栏顶部的 ☰ 按钮可展开，显示页面名称，再次单击收起。展开后，拖动侧边栏的右边缘可调整宽度（150–320 px），双击右边缘恢复默认宽度。导航栏的位置、展开状态与宽度在重启后保留。
+Click the ☰ button at the top of the side navigation bar to expand it and show page names, and click again to collapse it. When expanded, drag its right edge to resize it (150–320 px), or double-click the right edge to restore the default width. The navigation position, expanded state, and width are preserved across restarts.
 
-### 页面栏
+### Page Bar
 
-顶部导航时，页面栏位于标签右侧；侧边导航时，页面栏位于页面顶部，左侧显示页面名称。页面栏依次是当前页面的控件、**拾取窗口定位进程**与**更多操作**按钮，各页面的控件如下：
+With top navigation, the page bar sits to the right of the tabs. With side navigation, it sits at the top of the page with the page title on the left. The page bar holds the controls for the current page, followed by **Find window’s process** and **More actions**:
 
-| 页面 | 页面栏的控件 |
+| Page | Page bar controls |
 | --- | --- |
-| 进程 | 视图切换（**按应用**、**进程树**、**列表**，仅显示图标）、**仅显示关注的进程**、**隐藏系统进程**与详细信息面板按钮 |
-| 服务 | 针对所选服务的**启动**、**停止**、**重新启动** |
-| 连接 | 视图切换（**按应用**、**列表**，仅显示图标）与**隐藏系统进程** |
-| 历史 | **实时**或**回到最新** |
+| Processes | View switcher (**Apps**, **Tree**, **List**, icons only), **Show only featured processes**, **Hide system processes**, and the **Details pane** button |
+| Services | **Start**, **Stop**, and **Restart** for the selected service |
+| Connections | View switcher (**Apps**, **List**, icons only) and **Hide system processes** |
+| History | **Live** or **Back to latest** |
 
-**拾取窗口定位进程**（见[拾取窗口定位进程](processes.md#拾取窗口定位进程)）与**更多操作**在每个页面都位于最右端。**更多操作**菜单中有**运行新任务**（Ctrl+N）、**查找占用文件的进程**、服务页的**打开 Windows 服务管理器**和**快捷键说明**。
+**Find window’s process** (see [Finding a window's process](processes.md#finding-a-windows-process)) and **More actions** sit at the far right of every page. **More actions** contains **Run new task…** (Ctrl+N), **Find processes using a file…**, **Open Windows Services** on the Services page, and **Keyboard shortcuts**.
 
-标签（或页面名称）与控件之间的空白同样可拖动窗口、双击最大化。顶部导航的标签收为图标后仍放不下时，页面控件移到下方单独一行，指针悬停仍可看到按钮名称。
+Empty space between the tabs (or page title) and the controls can also be dragged to move the window or double-clicked to maximize it. In top navigation, if the controls still do not fit after the tabs collapse to icons, the page controls move onto a separate row below, while keeping button tooltips on hover.
 
-### 状态栏
+### Status Bar
 
-状态栏的左端是版本号，其后是系统读数，右端是刷新控件和权限标记：
+The status bar shows the version number on the left, followed by system readings, and the refresh controls and permission badge on the right:
 
-- **版本号**：测试构建在版本号后附带提交数，悬停可看到完整版本与更新通道。单击打开本版本的更新内容，右键复制版本号；有新版本时改为更新标记，见[状态栏的版本号](settings/updates.md#状态栏的版本号)。
-- **系统读数**：线程数、句柄数、缓存、分页缓冲池与系统已运行时间。窗口较窄时，从最后一项起依次隐藏。
-- **刷新控件**：左侧显示刷新状态，例如“每 1 秒刷新”“已暂停刷新”，单击可选择刷新频率，再次单击收起。右端的按钮暂停或继续刷新，对所有页面生效，位置不随状态文字变化。
-- **权限标记**：显示“管理员”时，Argus 以管理员身份运行；显示“特权服务”时，Argus 以标准权限运行，需要管理员权限的操作由已连接的特权服务执行；显示“标准权限”时两者都不具备。指针悬停可看到说明。
+- **Version number**: Development builds append the commit count after the version number, and hovering shows the full version and update channel. Click to view what is new in the current version, or right-click to copy the version number. When a new version is available, it turns into an update badge; see [Status bar version number](settings/updates.md#status-bar-version-number).
+- **System readings**: Threads, handles, cached memory, paged pool, and system up time. In narrow windows, items hide from the last one backward.
+- **Refresh controls**: The left side displays the current refresh status, such as "Updates every 1 s" or "Updates paused"; click to choose a refresh rate, and click again to close the menu. The button on the right pauses or resumes updates across all pages, keeping a fixed position regardless of status text length.
+- **Permission badge**: **Administrator** means Argus is running elevated; **Privileged service** means Argus is running as a standard user and delegates operations requiring administrator rights to the connected privileged service; **Standard user** means neither is active. Hover for details.
 
-系统读数全部隐藏后仍放不下时，刷新控件只显示圆点、箭头与暂停按钮，单击圆点或箭头可选择刷新频率；权限标记只显示图标，指针悬停仍可看到说明。
+When space is still tight after all system readings hide, the refresh controls show only a dot, an arrow, and the pause button (click the dot or arrow to choose a refresh rate), and the permission badge shows only an icon while keeping its tooltip on hover.
 
-### 概况带
+### Overview Band
 
-进程页可在列表上方显示概况带，列出 CPU、内存、最忙的磁盘、网络和 GPU。大号数字下方是辅助读数：
+The Processes page can display an overview band above the list showing CPU, Memory, the busiest Disk, Network, and GPU. Secondary readings appear below each large figure:
 
-| 卡片 | 辅助读数 |
+| Card | Secondary readings |
 | --- | --- |
-| CPU | 频率、温度与功耗 |
-| 内存 | 占用比例 |
-| 磁盘 | 活动时间 |
-| 网络 | 接收与发送速率 |
-| GPU | 温度与功耗，取自当前最忙的显卡 |
+| CPU | Clock speed, temperature, and power |
+| Memory | Used / total ratio |
+| Disk | Active time |
+| Network | Receive and send rates |
+| GPU | Temperature and power of the busiest GPU |
 
-缺失的读数不显示；卡片较窄时，数字与辅助读数随之缩小字号。内存卡片放不下“/ 总容量”时，单位仅写“GB”，总容量见右上角的上限数值。曲线铺满卡片，在文字下方渐隐；顶部细线标出量程上限，右上角注明上限数值：使用率为 100%，内存为总容量，磁盘与网络为当前档位。
+Missing readings are omitted. In narrower cards, the numbers and secondary readings scale down automatically. When the Memory card cannot fit `/ total`, the unit shows only `GB`, while total capacity remains in the upper-right scale label. Each curve fills its card and fades out beneath the text. A thin top rule marks the upper scale limit, labeled in the top-right corner: 100% for utilization, total capacity for memory, and the current scale tier for disk and network.
 
-CPU 温度与功耗的来源可悬停查看；GPU 功耗优先显示瓦数，仅有相对读数时显示“% TDP”。单击卡片转到**性能**页的对应设备。
+Hover over CPU temperature and power to see their sources. GPU power prefers watts and falls back to "% TDP" when only relative readings are available. Click any card to jump to the corresponding device on the **Performance** page.
 
-**设置 → 语言与外观 → 进程概况带**提供**自动**（默认）、**始终显示**和**隐藏**三个选项；自动模式按固定高度预算在窗口空间不足时收起，隐藏期间数据采集照常运行。
+**Settings → Language and appearance → Process overview band** offers **Automatic** (default), **Always show**, and **Hidden**. Automatic mode collapses the band against a fixed height budget when window space is tight, while data collection continues in the background when hidden.
 
-## 首次启动
+## First Run
 
-第一次启动时显示引导，依次完成常用设置。每一步的修改立即保存。任何一步都可单击**跳过**或按 Esc 结束引导，之后可随时在[关于](#关于)页重新打开。
+On first launch, Argus opens an onboarding guide to configure common settings. Changes in each step are saved immediately. Click **Skip** or press Esc at any step to finish onboarding; you can reopen it anytime from the [About](#about) page.
 
-### 引导的步骤
+### Onboarding Steps
 
 > [!NOTE]
-> 在引导中安装特权服务、开启内核传感器与替换系统任务管理器都需要管理员授权；内核传感器与任务管理器替换依赖特权服务。
+> Installing the privileged service, enabling kernel sensors, and replacing Windows Task Manager during onboarding all require administrator authorization. Kernel sensors and Task Manager replacement depend on the privileged service.
 
-引导依次包含以下步骤：
+Onboarding walks through the following steps:
 
-1. 选择界面语言与主题。
-2. 设置导航栏的位置、界面动画、曲线动画与刷新频率。
-3. 设置登录 Windows 时启动、关闭窗口时保留在托盘，并查看显示或隐藏窗口的快捷键。
-4. 选择[托盘图标](resident-mode.md#托盘图标)的样式，开启或关闭[任务栏监控](resident-mode.md#任务栏监控)与[桌面监控](resident-mode.md#桌面监控)。显示的读数、样式与阈值在[组件页](resident-mode.md#组件页)中调整。
-5. 设置自动检查更新、有新版本时是否发送通知、更新通道与下载线路。
-6. 可选：开启**管理员运行**。授权后，在完成引导时切换权限。
-7. 可选：配置特权服务及其授权范围。可在引导中直接安装，也可跳过，之后在**设置 → 权限**中安装。
-8. 可选：开启内核传感器。开启时自动准备 PawnIO 驱动。
-9. 选择是否用 Argus 替换系统任务管理器。
-10. 查看常用操作的提示：切换页面与搜索的快捷键、右键菜单与多选、拾取窗口定位进程、拖放文件查找占用、历史与观察进程，以及 AI 访问。
+1. Choose the display language and theme.
+2. Configure navigation position, interface animations, curve animations, and refresh rate.
+3. Configure **Start when signing in to Windows**, **Keep in the system tray when closed**, and view the shortcut to show or hide the window.
+4. Choose the [tray icon](resident-mode.md#tray-icon) style and turn [Taskbar monitor](resident-mode.md#taskbar-monitor) and [Desktop monitor](resident-mode.md#desktop-monitor) on or off. Displayed readings, styles, and thresholds can be customized on the [Components page](resident-mode.md#components-page).
+5. Configure automatic update checks, update notifications, update channel, and download route.
+6. Optional: Enable **Run as administrator**. After authorization, permissions switch when onboarding finishes.
+7. Optional: Configure the privileged service and its authorized scope. You can install it here or skip and install it later in **Settings → Permissions**.
+8. Optional: Enable **Kernel sensors**. Enabling it automatically prepares the PawnIO driver.
+9. Choose whether to replace Windows Task Manager with Argus.
+10. Review common tips: shortcuts for switching pages and searching, context menus and multi-select, picking a window to locate its process, dropping files to check file locks, History and process observation, and AI access.
 
-最小化与后台常驻时的刷新间隔默认均为 5 秒，可在[数据与历史](settings/data.md#刷新间隔)与[组件页](resident-mode.md#组件页)调整。
+Minimized and tray refresh intervals default to 5 seconds and can be adjusted in [Data and history](settings/data.md#refresh-intervals) and on the [Components page](resident-mode.md#components-page).
 
-### 免安装版的提示
+### Portable Version Notice
 
-免安装版会在首次启动引导第一步的**界面语言**下方，以及每个 Windows 账户首次正常进入主窗口时各提示一次版本差异与下载入口；与安装版的完整差异和共用数据说明见[安装与更新](../start/install.md)。
+The portable version shows a one-time notice about edition differences and download links below **Display language** in step 1 of onboarding and on each Windows account's first normal entry into the main window. For the full comparison with the installed version and shared data details, see [Install and update](../start/install.md).
 
-## 页面
+## Pages
 
-导航栏依次列出以下页面：
+The navigation bar lists the following pages in order:
 
-| 页面 | 快捷键 | 内容 |
+| Page | Shortcut | Contents |
 | --- | --- | --- |
-| 进程 | Ctrl+1 | 正在运行的进程、详细信息面板与进程操作，见[进程页](processes.md) |
-| 性能 | Ctrl+2 | 各设备的实时读数、曲线与规格，以及内存、磁盘与 GPU 详情，见[性能页](performance.md) |
-| 服务 | Ctrl+3 | 启动、停止服务与修改启动类型，见[服务页](services.md#服务页) |
-| 启动 | Ctrl+4 | 启用或禁用登录时启动的程序，见[启动页](services.md#启动页) |
-| 连接 | Ctrl+5 | TCP / UDP 端点及其所属进程，见[连接页](connections.md) |
-| 历史 | Ctrl+6 | 记录的系统读数与当时占用最高的进程，见[历史](history.md) |
-| 组件 | Ctrl+7 | 托盘图标、悬停卡片、快捷面板与常驻行为，[桌面监控](resident-mode.md#桌面监控)与[任务栏监控](resident-mode.md#任务栏监控)的设置与读数的[阈值](resident-mode.md#阈值)，见[组件页](resident-mode.md#组件页) |
-| 设置 | Ctrl+8 | 见[设置](settings.md) |
-| 关于 | Ctrl+9 | 版本、权限、更新内容、项目主页、许可证与日志，见[关于](#关于) |
+| Processes | Ctrl+1 | Running processes, the details pane, and process actions; see [Processes](processes.md) |
+| Performance | Ctrl+2 | Live readings, curves, and specifications per device, plus memory, disk, and GPU details; see [Performance](performance.md) |
+| Services | Ctrl+3 | Start and stop services and change startup types; see [Services](services.md#services-page) |
+| Startup | Ctrl+4 | Enable or disable programs that start at sign-in; see [Startup](services.md#startup-page) |
+| Connections | Ctrl+5 | TCP / UDP endpoints and their owning processes; see [Connections](connections.md) |
+| History | Ctrl+6 | Recorded system readings and busiest processes over time; see [History](history.md) |
+| Components | Ctrl+7 | Tray icon, hover card, quick panel, tray behavior, [Desktop monitor](resident-mode.md#desktop-monitor), [Taskbar monitor](resident-mode.md#taskbar-monitor), and [Thresholds](resident-mode.md#thresholds); see [Components](resident-mode.md#components-page) |
+| Settings | Ctrl+8 | Application configuration; see [Settings](settings.md) |
+| About | Ctrl+9 | Version, permissions, changelog, project links, licenses, and logs; see [About](#about) |
 
-## 历史
+## History
 
-历史页显示 Argus 运行期间记录的系统读数与当时占用最高的进程；功能操作见[历史](history.md)，默认保存路径、保留上限与合并策略见[数据与历史](settings/data.md)。
+The History page displays system readings recorded while Argus runs, along with the busiest processes at each moment. For chart controls and page usage, see [History](history.md); for the default storage location, retention limits, and merging rules, see [Data and history](settings/data.md).
 
-## 运行新任务
+## Run New Task
 
-**运行新任务**位于页面栏最右端的**更多操作**菜单中，可在任意页面使用，也可按 Ctrl+N 打开。在对话框中输入程序名称、文件或文件夹路径，也可附加启动参数；单击**浏览**可选择文件。
+**Run new task…** is located in the **More actions** menu at the far right of the page bar on any page, or can be opened with Ctrl+N. Enter an app name, file, or folder path, optionally with startup arguments, or click **Browse…** to select a file.
 
-**运行身份**下拉框提供**当前用户（普通权限）**、**当前用户（管理员）**、**其他用户**、**SYSTEM** 与 **TrustedInstaller** 五项。即使 Argus 自身正以管理员身份运行，选择默认普通权限身份时，新任务仍以普通权限启动。
+The **Run as** dropdown provides five identities: **Current user (standard)**, **Current user (administrator)**, **Other user…**, **SYSTEM**, and **TrustedInstaller**. Even when Argus itself is running as administrator, choosing the default standard identity launches the new task with standard permissions.
 
-选择**其他用户**后，对话框会展开**用户名**、**密码**与**以管理员身份运行**选项，也可单击右侧按钮直接选择当前已登录会话中的账户。未勾选**以管理员身份运行**时，标准权限即可凭目标账户凭据在当前桌面启动程序。
+Selecting **Other user…** expands **User name**, **Password**, and **Run as administrator** fields, plus a button on the right to pick from currently signed-in sessions. When **Run as administrator** is unchecked, standard permissions are sufficient to launch a program on the current desktop with the target account's credentials.
 
-勾选**启用全部特权**可启用目标令牌中持有的全部系统特权；处于普通权限身份时勾选该项会自动切换为**当前用户（管理员）**。选择 **SYSTEM**、**TrustedInstaller** 或勾选**启用全部特权**后，单击**运行**会先弹出红色**高危权限警告**确认层，确认风险后才执行启动。取消授权或启动失败后保留输入内容，可修改后重试。
+Checking **Enable all privileges** enables all system privileges held by the target token; checking it while using the standard identity automatically switches to **Current user (administrator)**. When **SYSTEM**, **TrustedInstaller**, or **Enable all privileges** is selected, clicking **Run** displays a red **High-privilege warning** confirmation overlay before launching. If authorization is canceled or launch fails, your input is preserved so you can edit and retry.
 
-以其他用户、SYSTEM、TrustedInstaller 身份或勾选**启用全部特权**运行文档或链接（如 `https://…`、`ms-settings:`）时，Argus 会按该身份的文件关联打开目标；打开失败时同样视为启动失败。
+When opening a document or URI (such as `https://…` or `ms-settings:`) as another user, SYSTEM, TrustedInstaller, or with **Enable all privileges**, Argus opens the target using that identity's file associations; a failure to open is reported as a launch failure.
 
-## 重新启动资源管理器
+## Restarting Windows Explorer
 
 > [!WARNING]
-> 确认没有正在进行的文件操作后再重新启动：重新启动可能影响资源管理器窗口及正在进行的文件操作。
+> Make sure no file operations are in progress before restarting: restarting may affect Explorer windows and ongoing file operations.
 
-在进程页右键当前桌面的 Windows 资源管理器，选择**重新启动**并确认，可恢复桌面和任务栏。该操作仅作用于承载当前桌面的实例，重启后保持原账户与权限（重启高权限实例需以管理员身份运行 Argus）。对该实例执行**结束进程**或**结束进程树**时，Argus 会拦截并提示改用**重新启动**。
+On the Processes page, right-click the current desktop's Windows Explorer process, select **Restart**, and confirm to restore the desktop and taskbar. This action applies only to the instance hosting the current desktop and preserves its original account and elevation level (restarting an elevated instance requires running Argus as administrator). Choosing **End task** or **End process tree** on that instance is blocked with a prompt to use **Restart** instead.
 
-若旧实例长时间未退出导致重启超时，可单击失败通知中的**运行资源管理器**，或在**运行新任务**中输入 `explorer.exe` 重新打开桌面。
+If the old instance takes too long to exit and the restart times out, click **Run Explorer** in the failure notification, or open **Run new task…** and enter `explorer.exe` to restore the desktop.
 
-## 文件占用
+## File Locks
 
-在**更多操作**菜单中选择**查找占用文件的进程**，或直接把文件、文件夹拖到窗口或对话框中，即可查询占用（管理员窗口也支持从普通权限文件管理器拖入）。
+Choose **Find processes using a file…** from the **More actions** menu, or drag and drop a file or folder directly onto the window or dialog to inspect file locks (an elevated window also accepts files dragged from a standard-permission file manager).
 
-查询合并 Restart Manager 与句柄扫描，并按进程去重显示匹配路径与句柄数；已授权特权服务时由服务扫描句柄，否则以当前账户权限查询。符号链接、网络驱动器与受保护进程可能仅返回部分结果，见[已知问题](../known-issues.md)。占用进程为当前桌面资源管理器时按钮显示**重新启动**，其余进程可通过**结束**释放占用。
+Queries combine Restart Manager and handle scanning, deduplicating by process to show the matching path and handle count. Handle scanning runs through the authorized privileged service when available, or falls back to the current account's permissions. Symbolic links, network drives, and protected processes may return partial results; see [Known issues](../known-issues.md). When the locking process is the current desktop's Windows Explorer, the action button shows **Restart**; other processes can be closed with **End** to release the lock.
 
-## 导出当前页为 CSV
+## Exporting the Current Page as CSV
 
-进程、服务、启动与连接页可把当前列表导出为 CSV 文件：
+The Processes, Services, Startup, and Connections pages can export their current list to a CSV file:
 
-1. 单击右上角的**更多操作**（…）。
-2. 选择**导出当前页为 CSV**。
-3. 选择保存位置。保存时可修改文件名。
+1. Click **More actions** (…) in the top-right corner.
+2. Select **Export current page as CSV…**.
+3. Choose a save location and optionally edit the filename.
 
-文件保留单击导出时的筛选、排序、列顺序、显示单位和分组展开状态，包含滚动区域外的行。筛选结果为空时，文件仅含表头。
+The exported file preserves the active filter, sort order, column order, display units, and group expand states at the moment of export, including rows outside the scrolled viewport. If the filter yields no rows, the file contains only the header row.
 
-以管理员身份运行时，选择保存位置期间仍可操作主窗口。再次导出前，请先保存或取消当前文件，并等待写入完成。
+When running as administrator, the main window remains interactive while choosing a save location. Save or cancel the current dialog and wait for writing to finish before starting another export.
 
-默认文件名包含页名、导出时的本地日期和时间，以及表头以外的行数；进程页还包含视图名称，例如 `Argus-进程-列表-2026-11-21_13-35-42-128行.csv`。
+The default filename includes the page name, local export date and time, and row count (excluding the header); on the Processes page it also includes the view name, for example `Argus-Processes-List-2026-11-21_13-35-42-128rows.csv`.
 
-CSV 使用带 BOM 的 UTF-8 编码，可在 Excel 中打开。名称、描述或命令行等文本以公式符号开头时，会添加前导单引号，使电子表格按文本读取。
+CSV files use UTF-8 with BOM so they open cleanly in Excel. Text fields such as names, descriptions, or command lines that start with formula characters are prefixed with a leading single quote so spreadsheets treat them as plain text.
 
-## 备注与置顶
+## Notes and Pinning
 
-服务、启动和连接页可为条目添加备注或将其置顶：右键条目，选择**置顶**、**取消置顶**，或**添加备注**、**编辑备注**、**删除备注**。
+On the Services, Startup, and Connections pages, you can add notes to items or pin them: right-click an item and choose **Pin**, **Unpin**, **Add note**, **Edit note**, or **Delete note**.
 
-备注显示在名称之后，以带图标的浅色标签与名称区分。名称始终完整显示，空间不足时备注先收窄，指针悬停可看到全文。搜索框同时匹配备注。
+Notes appear after the item name as a lightly tinted tag with an icon. Item names always remain readable in full: when space is tight, the note narrows first, and hovering shows the full note text. The search box matches notes as well.
 
-置顶的条目排在列表最前，名称列末端显示图钉，下方以分隔线与其余条目隔开；置顶条目之间按当前排序排列。
+Pinned items stay at the top of the list with a pin icon at the end of the name column, separated from the rest of the list by a divider line. Pinned items are sorted among themselves according to the current sort column.
 
-备注与置顶随界面偏好保存在本机，重启后保留。各页按以下方式记住条目：
+Notes and pins are stored locally with interface preferences and preserved across restarts. Each page identifies items as follows:
 
-- **服务**：按服务名称。
-- **启动项**：按所在位置与项目名称。
-- **连接**：按程序与端口。监听端口、UDP 端口及经监听端口接受的连接按本地端口，程序主动发起的连接按远程地址和端口。
+- **Services**: By service name.
+- **Startup**: By location and item name.
+- **Connections**: By program and port—local port for listening ports, UDP endpoints, and accepted connections; remote address and port for outbound connections.
 
-同一程序在同一端口上的多个连接共用备注与置顶，程序重启、PID 变化后仍然有效。
+Multiple connections from the same program on the same port share their note and pin state, which persists across program restarts and PID changes.
 
-## 暂停刷新
+## Pausing Updates
 
-暂停刷新只冻结界面上的数据，历史记录和规则照常进行，这期间每 5 秒采样一次。暂停与继续刷新的按钮位于[状态栏](#状态栏)右端。
+Pausing updates freezes only the displayed UI data; history recording and rules continue normally, sampling every 5 seconds while paused. The pause/resume button is at the right end of the [Status bar](#status-bar).
 
-在进程页或性能页按住 Ctrl，可临时暂停刷新，曲线保持暂停瞬间的位置。松开 Ctrl、切换到其他窗口或隐藏窗口后，临时暂停解除。
+On the Processes or Performance page, hold Ctrl to temporarily pause updates while keeping curves frozen at that instant. Releasing Ctrl, switching to another window, or hiding the window ends the temporary pause.
 
-手动暂停的状态保留。按住 Ctrl 时单击状态栏的暂停按钮，可选择在松开后保持暂停或继续刷新。
+Manual pause state is preserved. Clicking the status bar pause button while holding Ctrl lets you choose whether to stay paused or resume after releasing Ctrl.
 
-## 键盘操作
+## Keyboard Controls
 
-常用的按键如下：
+Common shortcuts are listed below:
 
-| 操作 | 按键 |
+| Action | Shortcut |
 | --- | --- |
-| 切换页面 | Ctrl+1 … Ctrl+9 |
-| 下一个 / 上一个页面 | Ctrl+Tab / Ctrl+Shift+Tab（到末尾后从另一端继续） |
-| 搜索 | Ctrl+F 或 /（当前页无搜索框时转到进程页）；进程页直接键入字母或数字，见[搜索与筛选](processes.md#搜索与筛选) |
-| 运行新任务 | Ctrl+N（输入文字时不生效） |
-| 临时暂停刷新 | 进程页、性能页按住 Ctrl，松开后恢复，见[暂停刷新](#暂停刷新) |
-| 选择 | ↑ ↓ |
-| 选择多项 | 进程页 Ctrl+单击、Shift+单击或 Shift+↑ ↓；Ctrl+A 全选，见[多选与批量操作](processes.md#多选与批量操作) |
-| 折叠 / 展开 | ← →；分组标题上也可按 Enter 或空格 |
-| 打开详细信息 | Enter |
-| 复制名称 / 详细信息 | 进程、服务、启动与连接页 Ctrl+C / Ctrl+Shift+C；有选中的文字时复制所选文字 |
-| 横向滚动列表 | Shift+滚轮（指针位于列表上） |
-| 结束进程 | 进程页 Alt+E；列表获得焦点时也可按 Delete（Shift+Delete 跳过确认） |
-| 取消 / 最小化 | Esc：依次关闭菜单或弹窗、清空搜索、取消选择；无可取消的内容时将窗口最小化到任务栏 |
-| 显示 / 隐藏窗口（全局） | Ctrl+Alt+Esc，可在设置中更改 |
+| Switch pages | Ctrl+1 … Ctrl+9 |
+| Next / previous page | Ctrl+Tab / Ctrl+Shift+Tab (wraps around at both ends) |
+| Search | Ctrl+F or / (jumps to Processes when the current page has no search box); on the Processes page, start typing letters or digits directly, see [Search and filtering](processes.md#search-and-filtering) |
+| Run new task | Ctrl+N (inactive while typing in text fields) |
+| Temporarily pause updates | Hold Ctrl on the Processes or Performance page, release to resume; see [Pausing updates](#pausing-updates) |
+| Select | ↑ ↓ |
+| Multi-select | On the Processes page: Ctrl+click, Shift+click, or Shift+↑ ↓; Ctrl+A selects all; see [Multi-select and batch actions](processes.md#multi-select-and-batch-actions) |
+| Collapse / expand | ← →; Enter or Space also works on group headers |
+| Open details | Enter |
+| Copy name / details | Ctrl+C / Ctrl+Shift+C on Processes, Services, Startup, and Connections; copies selected text if text is highlighted |
+| Scroll list horizontally | Shift+wheel (with pointer over the list) |
+| End task | Alt+E on the Processes page; Delete also works when the list has focus (Shift+Delete skips confirmation) |
+| Cancel / minimize | Esc: closes menus or dialogs, clears search, or clears selection in order; minimizes the window to the taskbar when nothing remains to clear |
+| Show / hide window (global) | Ctrl+Alt+Esc, customizable in Settings |
 
-Alt+E 使用与右键菜单相同的确认和权限处理，选中应用组时作用于该组，选中多项时作用于全部选中项；输入框、弹窗或菜单打开时不触发。完整的按键说明见**设置 → 快捷键 → 查看快捷键**。
+Alt+E uses the same confirmation and permission handling as the context menu, acts on the whole app group when a group is selected, and acts on all selected items during multi-select; it does not trigger while a text field, dialog, or menu is open. For the complete shortcut reference, open **Settings → Keyboard shortcuts → View shortcuts**.
 
-## 触屏操作
+## Touch Controls
 
-触摸屏支持在进程、表头、设备或图表上长按打开右键菜单，并在输入框自动呼出 Windows 触摸键盘；界面大小可在[界面缩放与字体大小](settings/appearance.md#界面缩放与字体大小)中调整。
+Touchscreens support long-pressing a process, table header, device, or chart to open its context menu, and text fields automatically request the Windows touch keyboard. Interface sizing can be adjusted in [Interface scale and font size](settings/appearance.md#interface-scale-and-font-size).
 
-## 权限
+## Permissions
 
-标准权限即可查看全部进程；需要更高权限时，可在[设置 → 权限](settings/permissions.md)按需开启**管理员运行**或安装**特权服务**，当前权限见[状态栏](#状态栏)的权限标记。以管理员身份启动时，若桌面资源管理器已退出，Argus 会询问是否先以原桌面账户的普通权限恢复桌面。
+Standard permissions are sufficient to view all processes. When higher privileges are needed, enable **Run as administrator** or install the **Privileged service** on demand in [Settings → Permissions](settings/permissions.md); check the permission badge in the [Status bar](#status-bar) for the current status. When starting as administrator while the desktop Explorer has exited, Argus asks whether to restore the desktop first with standard permissions under the original desktop account.
 
-## 关于
+## About
 
-关于页位于导航栏中**设置**之后，显示版本、当前权限和许可证，提供更新内容、退出及重新打开首次引导的入口。
+The About page sits after **Settings** in the navigation bar. It shows the version, current permission level, and license, and provides entry points for release notes, exiting Argus, and reopening first-run onboarding.
 
-### 版本与链接
+### Version and Links
 
-版本号与发行版相同。从未发布的提交构建的测试版本，在版本号后附加提交数与提交的短哈希，例如 `0.3.4+583.g4c638d7`，便于确认所用的构建。
+Release builds show the release version number. Test builds built from unreleased commits append the commit count and short commit hash, such as `0.3.4+583.g4c638d7`, to identify the exact build.
 
-版本信息下方的两张卡片分别链接 [Argus 官网](https://argustask.com/) 和 [GitHub 仓库](https://github.com/Ray-lea/Argus)。单击卡片打开对应的首页，卡片底部的按钮直接打开常用页面：
+Two cards below the version info link to the [Argus website](https://argustask.com/) and the [GitHub repository](https://github.com/Ray-lea/Argus). Clicking a card opens its homepage, and the buttons at the bottom jump directly to common pages:
 
-- **官网**：**下载**、**使用指南**、**更新日志**。下载与更新日志页按界面语言打开，使用指南提供中文与英文版。
-- **GitHub**：**问题反馈**（选择问题类型的页面）、**讨论区**和**发行版**。
+- **Argus website**: **Download**, **User guide**, and **Changelog**. Download and Changelog follow the display language, and the User guide is available in English and Chinese.
+- **GitHub repository**: **Issues** (issue template chooser), **Discussions**, and **Releases**.
 
-**项目与支持**中的三个社区入口可分别打开邀请页或频道页面，也可复制群号或完整链接。
+Under **Project and support**, three community cards open the invite or channel page, or copy the group number or full link:
 
-| 社区 | 群号或链接 | 用途 |
+| Community | Number or link | Purpose |
 | --- | --- | --- |
-| QQ 群 | `453803497` | 交流使用心得与反馈问题 |
-| 官方 Discord 服务器 | [discord.gg/DUJzvrTNDq](https://discord.gg/DUJzvrTNDq) | 单击**加入服务器**打开邀请页，在 Discord 中确认加入 |
-| Telegram 频道 | [t.me/argustask](https://t.me/argustask) | 获取版本更新与项目动态 |
+| QQ group (Chinese) | `453803497` | Share tips and report feedback (in Chinese) |
+| Official Discord server | [discord.gg/DUJzvrTNDq](https://discord.gg/DUJzvrTNDq) | Click **Join server** to open the invite page and confirm in Discord |
+| Telegram channel | [t.me/argustask](https://t.me/argustask) | Release updates and project news |
 
-**第三方组件**列出开源组件及许可证。
+**Third-party components** lists open-source components and their licenses.
 
-### 日志
+### Logs
 
-单击**打开日志文件夹**可查看 `%LOCALAPPDATA%\dev.argus.taskmanager\logs\diagnostics`。`argus.log` 记录系统版本、渲染器、传感器和特权功能状态，以及运行程序的 SHA-256，可用来区分同版本号的不同构建。失败记录包含具体步骤、系统错误码及相关路径。
+Click **Open log folder** to view `%LOCALAPPDATA%\dev.argus.taskmanager\logs\diagnostics`. `argus.log` records the OS version, renderer, sensor and privileged feature status, and the running executable's SHA-256 hash to distinguish different builds sharing a version number. Failure entries include the specific step, system error code, and relevant path.
 
-日志仅保存在本机，不记录命令行、凭据或文件内容。时间戳包含本地日期、毫秒及 UTC 偏移，时区查询失败时使用 `+00:00`。
+Logs are stored locally only and never record command lines, credentials, or file contents. Timestamps include local date, milliseconds, and UTC offset, falling back to `+00:00` if timezone lookup fails.
 
-`argus.log` 超过 1 MiB 后，在写入下一条记录前另存为旧日志，最多保留 3 份旧日志。任务管理器替换启动器另写 `taskmgr.log`。
+Once `argus.log` exceeds 1 MiB, it rotates before writing the next entry, keeping up to 3 previous log files. The Task Manager replacement launcher writes separately to `taskmgr.log`.
 
 > [!WARNING]
-> 公开提交日志前，检查其中的路径是否含有用户目录名称。
+> Before sharing logs publicly, check whether any file paths contain your Windows user directory name.
 
-### 诊断信息
+### Diagnostic Info
 
-单击**复制诊断信息**，可把摘要复制为适合粘贴到 Issue 的文本。摘要包含以下内容：
+Click **Copy diagnostic info** to copy a summary formatted for pasting into GitHub issues. The summary includes:
 
-- Argus 完整版本、Windows 版本、构建与安装类型
-- 当前权限、已读取的特权服务及任务管理器替换状态、内核传感器设置与快照状态、快照时间（UTC）
-- CPU 与内存、显卡及驱动、磁盘型号与总线
-- 当前显示器分辨率、窗口客户区尺寸、系统与界面缩放、字号、界面字体与等宽字体、界面语言及刷新间隔
+- Full Argus version, Windows version, build, and installation type
+- Current permission level, detected privileged service and Task Manager replacement status, kernel sensor setting and snapshot status, and snapshot timestamp (UTC)
+- CPU and memory, GPUs and drivers, disk models and buses
+- Current display resolution, window client size, system and interface scale, font size, UI and monospace fonts, display language, and refresh interval
 
-摘要复用已有的快照和设置，缺失信息显示为未知；暂停采样时保留原快照时间。摘要按上述字段生成，省略进程列表、命令行、账户、设备序列号、文件路径与网络地址。
+The summary reuses the existing snapshot and settings, showing unknown for missing fields and preserving the original snapshot timestamp while updates are paused. It omits process lists, command lines, account names, device serial numbers, file paths, and network addresses.
 
-可把摘要粘贴到缺陷报告或读数异常报告的**诊断信息**栏目，并另附问题发生前后的诊断日志。
+Paste this summary into the **Diagnostic info** section of a bug report or inaccurate-reading report, alongside the diagnostic log covering the time of the issue.

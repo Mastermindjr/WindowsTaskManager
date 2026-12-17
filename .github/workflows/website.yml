@@ -31,12 +31,12 @@ jobs:
           case "$GITHUB_REF" in
             refs/heads/main | refs/tags/v*) ;;
             *)
-              echo "::error::官网只从 main 或版本标签发布，当前为 $GITHUB_REF"
+              echo "::error::Publish the website only from main or a version tag. Current ref is $GITHUB_REF"
               exit 1
               ;;
           esac
           if [ "$HAS_TOKEN" != true ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::缺少 Secret CLOUDFLARE_API_TOKEN 或变量 CLOUDFLARE_ACCOUNT_ID"
+            echo "::error::Missing CLOUDFLARE_API_TOKEN secret or CLOUDFLARE_ACCOUNT_ID variable"
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

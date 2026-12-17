@@ -1,5 +1,5 @@
 {
-  "about": "进程右键菜单的优先级与核心面板。模拟单个后台进程，检查主菜单分组、默认页、鼠标切换页签、键盘循环切换、各页勾选与实时确认。切换为同类核心处理器后核对核心页隐藏，用 inspectMenu 读取焦点与选项。所有操作仅作用于模拟快照。",
+  "about": "Use a mock background process to check priority and core panel grouping, default page, mouse tabs, keyboard cycling, checks and real-time confirmation. Switch to homogeneous cores and verify hidden cores tab. Inspect focus and choices with inspectMenu.",
   "window": [960, 650],
   "steps": [
     {"control":{"page":"processes","view":"list","motion":"off","details":"closed","pointerOutside":true,

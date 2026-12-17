@@ -1,5 +1,5 @@
 {
-  "about":"内存详情：模拟 Intel 双控制器与 AMD 读写时序，核对相同时序合并、不同通道分列、DDR4/DDR5 温度地址、空值、窄窗口和概览切换。",
+  "about": "Simulate Intel dual controllers and AMD read and write timings. Verify identical timing merges, separate channel columns, DDR4 and DDR5 temperature addresses, missing values, narrow windows and overview switching.",
   "window":[1150,790],
   "steps":[
     {"control":{"page":"performance","deviceKind":"memory","motion":"off","pointerOutside":true,"preference":{"memoryPage":"details"},"sample":{"set":{"/hardware":{

@@ -1,5 +1,5 @@
 // argus-paragraph-length: a paragraph has at most 250 characters and 6
-// sentences (docs/development/docs-style.md#段落与句子). Paragraphs in list
+// sentences (docs/development/docs-style.md#paragraphs-and-sentences). Paragraphs in list
 // items are measured as items by argus-list-item-length.
 import { t } from "../../console-language.mjs";
 import { ALERT_MARK, LISTS, applies, excerpt, hasAncestor, length, ofType, sentences, settings, textOf } from "../tokens.mjs";

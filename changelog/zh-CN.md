@@ -175,7 +175,7 @@ AI 访问的配置方法与可查询的数据见[使用指南](https://github.co
 
 - **特权服务**：安装版升级时会尝试更新已安装的特权服务。免安装版仍在使用旧服务，或安装程序未能更新服务时，在“设置 → 权限 → 特权服务”中单击“更新服务”并完成管理员授权。服务更新前，依赖它的读数暂缺，手动操作与规则按 Argus 自身的权限执行。
 - **CPU 温度**：从本版起，关闭内核传感器时不再采集新的 CPU 温度，已记录的历史仍可查看。在支持的 x64 电脑上，可在“设置 → 权限”中开启“内核传感器”，继续显示与记录 CPU 温度。
-- **从 0.5.0 升级**：v0.5.0 写下的历史文件无法查看，升级后当天继续记录还会覆盖当天的旧文件。需要保留这些文件时，升级前退出 Argus 并备份历史文件夹，见[旧版升级与数据](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据)。
+- **从 0.5.0 升级**：v0.5.0 写下的历史文件无法查看，升级后当天继续记录还会覆盖当天的旧文件。需要保留这些文件时，升级前退出 Argus 并备份历史文件夹，见[旧版升级与数据](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data)。
 - **从 0.4.x 或更早版本升级**：仅以空值停用的全局快捷键会按默认组合 Ctrl+Alt+Esc 重新启用，可在“设置 → 快捷键”中重新关闭；只设置过“界面动画”时，“窗口过渡动画”改为跟随 Windows，可在“设置 → 动画”中重新选择。登录 Windows 后未能启动 Argus 时，在“设置 → 启动与后台”中关闭并重新开启“登录 Windows 时启动”。
 - **用旧版查看多显卡历史**：0.8.0 可读取 0.7.0 的历史记录。退回 0.7.0 后，含新增分显卡数据的采样帧或汇总时段不显示进程列表，系统读数仍可查看。
 
@@ -483,7 +483,7 @@ v0.4.0 将应用界面从 Tauri、SolidJS 与 WebView2 全面迁移至 Rust + GP
 
 ### 破坏性变更
 
-- **历史记录**：升级后历史页从新记录开始，当天旧文件会被替换。需保留旧记录时，请先[备份历史文件夹](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史)。
+- **历史记录**：升级后历史页从新记录开始，当天旧文件会被替换。需保留旧记录时，请先[备份历史文件夹](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history)。
 
 ### 升级提示
 
@@ -608,5 +608,5 @@ Argus 的首个公开版本。
 ### 已知限制
 
 - 程序尚未进行代码签名，首次运行时 Windows SmartScreen 可能提示“未知发布者”。
-- CPU 内部传感器需要启用内核传感器（特权服务与 PawnIO 驱动）；支持的处理器与主板见[硬件数据](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围)。
+- CPU 内部传感器需要启用内核传感器（特权服务与 PawnIO 驱动）；支持的处理器与主板见[硬件数据](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility)。
 - 其他限制见[已知问题](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md)。

@@ -271,18 +271,25 @@ async function prepareEdition({ id, label, requested, worktree, docsDir = "docs"
     .toString()
     .trim();
   const docs = { ref, worktree };
+  // Keep the two public routes and their generated namespaces. Older tags
+  // stored the English translation separately from the main documentation.
+  const sourceDir = !worktree && git(["ls-tree", "--name-only", ref, "--", "docs-en"])
+    .toString().trim() ? "docs-en" : "docs";
+  const original = (file) => sourceDir + file.slice(docsDir.length);
   const names = (
     worktree
-      ? await workspaceDocuments(docsDir)
-      : git(["ls-tree", "-r", "-z", "--name-only", ref, "--", docsDir])
+      ? await workspaceDocuments(sourceDir)
+      : git(["ls-tree", "-r", "-z", "--name-only", ref, "--", sourceDir])
           .toString()
           .split("\0")
-  ).filter((f) => f.startsWith(docsDir + "/") && f.endsWith(".md") && !f.endsWith("/AGENTS.md"));
+  )
+    .filter((file) => file.startsWith(sourceDir + "/") && file.endsWith(".md") && !file.endsWith("/AGENTS.md"))
+    .map((file) => docsDir + file.slice(sourceDir.length));
   const routes = Object.fromEntries(names.map((file) => [file, routeFor(file, base, docsDir)]));
   const indexFile = docsDir + "/README.md";
   if (!routes[indexFile]) throw Error("Missing " + label + " documentation index");
   const nav = navigation(
-    (await source(docs, indexFile)).toString(),
+    (await source(docs, original(indexFile))).toString(),
     routes,
     docsDir,
     docsLang === "en" ? "Other pages" : "其他页面",
@@ -294,15 +301,15 @@ async function prepareEdition({ id, label, requested, worktree, docsDir = "docs"
   // One git call gives the date of the last commit that touched each document in this edition.
   const updated = {};
   let date = "";
-  for (const line of git(["log", "--format=%x00%cs", "--name-only", ref, "--", docsDir])
+  for (const line of git(["log", "--format=%x00%cs", "--name-only", ref, "--", sourceDir])
     .toString()
     .split("\n")) {
     if (line.startsWith("\0")) date = line.slice(1);
     else if (line && !updated[line]) updated[line] = date;
   }
   for (const file of names) {
-    const page = documentPage(file, (await source(docs, file)).toString(), id, {
-      updated: updated[file] ?? "",
+    const page = documentPage(file, (await source(docs, original(file))).toString(), id, {
+      updated: updated[original(file)] ?? "",
       label: file === indexFile ? (docsLang === "en" ? "Documentation" : "文档首页") : labels.get(file),
       opensFolder: opensFolder.has(file),
       docsDir,
@@ -313,14 +320,14 @@ async function prepareEdition({ id, label, requested, worktree, docsDir = "docs"
     // Each image sits where its path leads from the page's new place (a page
     // that opens a folder lives a level down), and Fumadocs imports it there.
     for (const href of imagesOf(page.markdown)) {
-      const image = posix.join(posix.dirname(file), href);
+      const image = posix.join(posix.dirname(original(file)), href);
       if (!image.startsWith("docs/images/")) throw Error(file + " shows " + href + ": images belong in docs/images/");
       const copy = posix.join(posix.dirname(page.file), href);
       await putIfChanged(contentDir, copy, await source(docs, image));
       written.add(join(contentDir, copy));
     }
   }
-  const edition = { id, label, note: notes[docsLang][id], ref, base, folder: folders[id], routes, nav };
+  const edition = { id, label, sourceDir, note: notes[docsLang][id], ref, base, folder: folders[id], routes, nav };
   for (const [path, json] of Object.entries(editionMetas(edition, docsDir))) {
     const meta = docsDir + "/" + folders[id] + "/" + path;
     await putIfChanged(contentDir, meta, json);
@@ -360,16 +367,13 @@ export function prepareEnglishDevelopmentEdition(written, worktree = !process.en
     written,
   );
 }
-export function prepareEnglishStableEdition(written, release, worktree = !process.env.ARGUS_DOCS_DEV_REF) {
-  const hasStableEn = git(["ls-tree", "-z", "--name-only", release.tag, "--", "docs-en/README.md"])
-    .toString()
-    .includes("docs-en/README.md");
+export function prepareEnglishStableEdition(written, release) {
   return prepareEdition(
     {
       id: "stable",
       label: "Stable " + release.tag,
-      requested: hasStableEn ? release.tag : worktree ? "HEAD" : process.env.ARGUS_DOCS_DEV_REF,
-      worktree: !hasStableEn && worktree,
+      requested: release.tag,
+      worktree: false,
       docsDir: "docs-en",
       docsLang: "en",
     },
@@ -397,8 +401,8 @@ function render(text, rewrite) {
   return markdown.renderer.render(tokens, markdown.options, {});
 }
 
-export function renderPrivacy(markdownText, heading) {
-  return render(section(markdownText, heading), href => href.startsWith("docs/") ? repo + "/blob/main/" + href : href);
+export function renderPrivacy(markdownText) {
+  return render(markdownText.replace(/^# [^\n]+\n+/, "").trim(), href => href.startsWith("docs/") ? repo + "/blob/main/" + href : href);
 }
 
 // Release notes of the published versions, newest first, as each language's
@@ -604,17 +608,20 @@ export async function prepareContent(release, { worktree = !process.env.ARGUS_DO
     await prepareDevelopmentEdition(written, worktree),
   ];
   const editionsEn = [
-    await prepareEnglishStableEdition(writtenEn, release, worktree),
+    await prepareEnglishStableEdition(writtenEn, release),
     await prepareEnglishDevelopmentEdition(writtenEn, worktree),
   ];
   const docs = editions[1];
   const docsEn = editionsEn[1];
-  const allRoutes = { ...docs.routes, ...docsEn.routes };
+  const allRoutes = Object.fromEntries(
+    Object.entries(docsEn.routes).map(([file, url]) => [file.replace(/^docs-en\//, "docs/"), url]),
+  );
   // The download page and the English capture describe the build about to ship, as main does.
   const at = { ref: docs.ref, worktree };
   const privacy = await readFile(join(root, "PRIVACY.md"), "utf8");
   const translations = {};
-  const privacyEnglish = renderPrivacy(privacy, "English");
+  const privacyEnglish = renderPrivacy(privacy);
+  const privacyChinese = renderPrivacy(JSON.parse(await readFile(join(websiteRoot, "src/data/privacy.zh-CN.json"), "utf8")).join("\n\n"));
   for (const { id: lang, readme: readmeFile, requirements: heading } of languages) {
     const en = lang === "en";
     const prefix = lang === "zh" ? "" : "/" + lang;
@@ -639,7 +646,7 @@ export async function prepareContent(release, { worktree = !process.env.ARGUS_DO
           ? allRoutes[target] + (fragment ? "#" + fragment : "")
           : href;
       }),
-      privacy: labelTables(lang === "zh" ? renderPrivacy(privacy, "简体中文") : en ? privacyEnglish : translateHtml(privacyEnglish, messages)),
+      privacy: labelTables(lang === "zh" ? privacyChinese : en ? privacyEnglish : translateHtml(privacyEnglish, messages)),
       signing: render(section(readme, "code signing policy"), (link) => {
         const href = fromReadme(readmeFile, link);
         return href.startsWith("PRIVACY.md") ? prefix + "/privacy/" : href;

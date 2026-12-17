@@ -1,5 +1,5 @@
 {
-  "about": "用键盘操作进程页 CPU 列的表头菜单：打开菜单，核对各项（排序、隐藏与宽度，然后是“选择列…”“自动宽度”“全宽”和“恢复默认列”，菜单不再按分类列出各列），移到“选择列…”并按 Enter 打开对话框，逐步核对菜单的焦点与开合。随后在 CPU 表头上右击并从菜单隐藏该列，在同一位置再次右击时菜单对应此处现在的列；窄窗口横向滚动后，滚出视口的 PID 列不再留有表头位置（`inspect columns` 的 `bounds` 为 `null`），在它原来的位置右击时菜单同样对应此处现在的列。",
+  "about": "Navigate the CPU header menu by keyboard. Check focus, sorting, hiding, widths, Choose columns via Enter and restore options without category lists. Hide CPU by right-click and verify the same position now targets its replacement. After horizontal scrolling PID bounds must be null and its former location must target the visible column.",
   "steps": [
     { "note": "Process page, sorted by name: the header menu of the CPU column." },
     { "control": { "page": "processes", "sort": "name", "pointerOutside": true } },

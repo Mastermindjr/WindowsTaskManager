@@ -1,5 +1,5 @@
 {
-  "about": "检查新版本通知、更新说明的滚动与关闭、测量期间关闭后的页面操作，以及运行新任务表单。用 150% 系统缩放与 101%、112% 软件缩放的合成比例，核对更新日志和快捷键说明的正文滚动位置 dialog.scrollY。",
+  "about": "Check update notification, release notes scrolling and dismissal, interaction after closing during measurement and Run new task. Check dialog.scrollY for release notes and shortcut help at 150% system scale combined with 101% and 112% app zoom.",
   "window": [1240, 900],
   "steps": [
     {"note":"The update notice uses the normal action handler, with fixture data."},

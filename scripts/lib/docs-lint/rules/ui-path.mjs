@@ -1,5 +1,5 @@
 // argus-ui-path: an interface path is bold with " → " between its levels,
-// **设置 → 权限 → 特权服务** (docs/development/docs-style.md#格式语义). Reported:
+// **设置 → 权限 → 特权服务** (docs/development/docs-style.md#formatting-semantics). Reported:
 // a path in Chinese quotes, and inside bold >, ->, => or an arrow without one
 // space on each side.
 import { t } from "../../console-language.mjs";

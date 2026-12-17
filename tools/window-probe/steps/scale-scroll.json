@@ -1,5 +1,5 @@
 {
-  "about": "在 125%、150%、175% 的界面缩放下，把进程列表、服务列表、设置页和关于页用滚轮滚到底，再逐格滚回顶部，核对确实离开了顶部并能回到顶部。分数缩放下滚动范围的末端落在设备像素之间，滑动的取整曾让列表停在底部无法上滚；测试窗口平时以 100% 缩放运行，看不到这类问题。150% 缩放下的进程列表另按“一次滚动一个屏幕”的滚轮向下翻两页，再一格翻回两页，应正好回到顶部：一页按设备像素取整，否则滑动落在设备像素上，会差一个像素回不到顶。另在 150% 缩放下检查启动页：七个启动项略高于视口，从底部向上滚一格应回到顶部。表格的纵向位置读 `inspect columns` 的 `state.scroll.y`，设置页读 `inspectLayout.settingsTop`，关于页读 `aboutScroll`。",
+  "about": "At 125%, 150% and 175% scroll Processes, Services, Settings and About fully down and back one tick at a time. Fractional endpoints must remain reversible. At 150% round page distances to device pixels and verify two page ticks each way return exactly to zero. Seven Startup entries should return from bottom in one tick. Read state.scroll.y, settingsTop and aboutScroll.",
   "window": [1000, 680],
   "steps": [
     {"control":{"page":"processes","view":"list","details":"closed","motion":"off","pointerOutside":true,"contentZoom":1.25}},

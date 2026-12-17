@@ -1,5 +1,5 @@
 {
-  "about": "核对进程右键菜单的“窗口”子菜单（模拟快照）：前台进程提供“窗口”（置于前台、还原、最小化、最大化、关闭），分别按普通、最小化与最大化状态禁用对应项；单窗口宿主的应用分组同样提供；后台进程与含多个独立窗口进程的应用分组隐藏该项；通过 skippedRequest 核对调用参数，并用 resolve 核对权限不足时的提示（深浅主题）。真实窗口操作由采集层隔离桌面测试验证。",
+  "about": "Check mock Window submenu for foreground processes and groups with one window owner. Match foreground, restore, minimize, maximize and close availability to window state. Hide for background and multiple owners. Verify skippedRequest arguments and resolve permission denial in both themes. Core isolated desktop tests cover real actions.",
   "window": [1240, 900],
   "steps": [
     {"control":{"page":"processes","view":"apps","details":"closed","motion":"off","uiMotion":"off","preference":{"processSort":{"key":"cpu","desc":true}},"sample":{"set":{"/processes":[

@@ -2,7 +2,7 @@
 // faulting address and the driver chain on the crashed thread's stack.
 // Reads only the file; what it prints names the reporter's drivers and
 // processes, so it stays out of issues and commits. Usage and reading:
-// docs/development/README.md#分析崩溃转储.
+// docs/development/README.md#analyzing-crash-dumps.
 //
 //   node scripts/triage-dump.mjs <dump> [summary]
 //   node scripts/triage-dump.mjs <dump> header | drivers [regex] | stamps [regex] | blocks

@@ -4,7 +4,7 @@
 import { watch } from "node:fs";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
-import { folders, prepareContent, prepareDevelopmentEdition } from "./content.mjs";
+import { folders, prepareContent, prepareDevelopmentEdition, prepareEnglishDevelopmentEdition } from "./content.mjs";
 import { contentDir, prune, putIfChanged, readSite, repoRoot, workDir } from "./paths.mjs";
 import { buildRelease } from "./release.mjs";
 import { languages } from "../src/lib/languages.ts";
@@ -42,6 +42,7 @@ const localPath = (path) => relative(repoRoot, resolve(path)).replaceAll("\\", "
 const siteSources = new Set([
   ...languages.map(language => language.readme),
   "PRIVACY.md",
+  "website/src/data/privacy.zh-CN.json",
   "resources/logo.svg",
   "website/public-settings.json",
   "docs/images/screenshot-dark.png",
@@ -53,9 +54,12 @@ const isDocument = (file) =>
 async function refreshDocuments() {
   const written = new Set();
   const edition = await prepareDevelopmentEdition(written, true);
+  const english = await prepareEnglishDevelopmentEdition(written, true);
+  await prune(join(contentDir, "docs-en", folders.dev), written);
   await prune(join(contentDir, "docs", folders.dev), written);
   const site = readSite();
   site.editions[1] = edition;
+  site.editionsEn[1] = english;
   await putIfChanged(contentDir, "site.json", JSON.stringify(site, null, 2));
 }
 
@@ -78,7 +82,7 @@ function schedule(everything) {
       .catch((error) => console.error("[website]", error.message));
   }, 120);
 }
-for (const dir of ["docs", "website", "resources", "."]) {
+for (const dir of ["docs", "readme", "website", "website/src/data", "resources", "."]) {
   const root = join(repoRoot, dir);
   watch(root, { recursive: dir === "docs", persistent: true }, (event, name) => {
     // Windows reports a renamed folder without its files; reread the whole edition.

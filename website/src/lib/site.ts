@@ -91,6 +91,7 @@ export interface ReleaseNote {
   }[];
 }
 export interface Edition {
+  sourceDir: string;
   id: "stable" | "dev";
   label: string;
   note: string;

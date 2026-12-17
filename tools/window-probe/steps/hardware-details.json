@@ -1,5 +1,5 @@
 {
-  "about": "在性能页通过标题旁的分段按钮切换内存和 GPU 详情，检查空槽、混合速率、未知容量、不同厂商测点、有效零值、休眠和窄窗口。回到概览后再次进入，核对两类设备分别保留选择。",
+  "about": "Toggle Memory and GPU details using title segments. Check empty slots, mixed speeds, unknown capacity, vendor sensors, valid zeros, sleep and narrow layouts. Return through Overview and confirm independent selections persist.",
   "window": [1120, 760],
   "steps": [
     {"control":{"page":"performance","deviceKind":"memory","motion":"off","pointerOutside":true,"sample":{"set":{

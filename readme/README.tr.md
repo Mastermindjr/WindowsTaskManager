@@ -8,9 +8,9 @@
 
 <!-- languages:start · node scripts/lang-bar.mjs -->
 <p align="center">
-  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
+  <a href="README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
   <a href="README.zh-TW.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-TW-inactive-dark.svg"><img src="../docs/images/languages/zh-TW-inactive-light.svg" alt="繁體中文" height="32"></picture></a>
-  <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
   <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/es-inactive-dark.svg"><img src="../docs/images/languages/es-inactive-light.svg" alt="Español" height="32"></picture></a>
   <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/de-inactive-dark.svg"><img src="../docs/images/languages/de-inactive-light.svg" alt="Deutsch" height="32"></picture></a>
   <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/ja-inactive-dark.svg"><img src="../docs/images/languages/ja-inactive-light.svg" alt="日本語" height="32"></picture></a>
@@ -65,7 +65,7 @@ Argus, Rust ile Windows yerel API'lerini doğrudan sorgular; GPUI Kit yerel bile
 | Donanım okumaları | CPU sıcaklığı (çekirdek sensörleri gerekir) ve gücü, disk sağlığı ve SMART öznitelikleri | CPU sıcaklığı ve disk sağlığı yok |
 | Sorun giderme | Dosya kilitleri, bağlantılar ve bağlantı noktaları, kaynak sızıntısı uyarıları | Yok; bağlantılar ve dosya tanıtıcıları için Kaynak İzleyicisi gerekir |
 
-Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başlangıçta programın başlatılmasından) pencerenin hedef görünümü eksiksiz göstermesine kadar ölçülen ortanca değerlerdir. Yoğun bir bilgisayarda fark daha da açılır: Windows Görev Yöneticisi'nde sıralama 2,5 saniye sürerken Argus 100 ms'nin altında kalır. Tam karşılaştırma ve test koşulları için [Windows Görev Yöneticisi ile karşılaştırma](../docs-en/start/comparison.md) (İngilizce) sayfasına bakın.
+Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başlangıçta programın başlatılmasından) pencerenin hedef görünümü eksiksiz göstermesine kadar ölçülen ortanca değerlerdir. Yoğun bir bilgisayarda fark daha da açılır: Windows Görev Yöneticisi'nde sıralama 2,5 saniye sürerken Argus 100 ms'nin altında kalır. Tam karşılaştırma ve test koşulları için [Windows Görev Yöneticisi ile karşılaştırma](../docs/start/comparison.md) (İngilizce) sayfasına bakın.
 
 <a id="features"></a>
 
@@ -85,7 +85,7 @@ Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başla
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-tr-dark.svg"><img src="../docs/images/features/ports-tr-light.svg" width="390" alt="Bağlantılar sayfasında 8080 araması bu bağlantı noktasında dinleyen işlemi ve ona bağlı olan işlemi buluyor ve bağlantı kapatılıyor"></picture><br><b>Bağlantılar ve bağlantı noktaları</b>: bağlantı noktasına göre bağlantıları ve işlemlerini bulun ve kapatın</td>
 </tr>
 <tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-tr-dark.svg"><img src="../docs/images/features/ai-tr-light.svg" width="806" alt="Bir yapay zekâ istemcisi bilgisayarın dün öğleden sonra neden yavaşladığını soruyor ve MCP üzerinden iki Argus aracını çağırdıktan sonra yanıtlıyor; yanında Argus Geçmiş sayfası 15:05–15:20 aralığını işaretliyor ve bu aralıktaki en yoğun işlemleri listeliyor"></picture><br><b>Yapay zekâ erişimi</b>: bu bilgisayardaki yapay zekâ istemcileri MCP aracılığıyla işlemleri, performansı, geçmişi, hizmetleri ve başlangıç öğelerini okuyabilir; salt okunurdur ve varsayılan olarak kapalıdır (<a href="../docs-en/guide/settings/ai-access.md">kılavuz</a>, İngilizce)</td>
+<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-tr-dark.svg"><img src="../docs/images/features/ai-tr-light.svg" width="806" alt="Bir yapay zekâ istemcisi bilgisayarın dün öğleden sonra neden yavaşladığını soruyor ve MCP üzerinden iki Argus aracını çağırdıktan sonra yanıtlıyor; yanında Argus Geçmiş sayfası 15:05–15:20 aralığını işaretliyor ve bu aralıktaki en yoğun işlemleri listeliyor"></picture><br><b>Yapay zekâ erişimi</b>: bu bilgisayardaki yapay zekâ istemcileri MCP aracılığıyla işlemleri, performansı, geçmişi, hizmetleri ve başlangıç öğelerini okuyabilir; salt okunurdur ve varsayılan olarak kapalıdır (<a href="../docs/guide/settings/ai-access.md">kılavuz</a>, İngilizce)</td>
 </tr>
 </table>
 
@@ -95,12 +95,12 @@ Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başla
 <td width="50%" valign="top"><b>Sistem tepsisi ve izleyiciler</b><br>Tepsi simgesi canlı CPU kullanımını gösterir; masaüstü ve görev çubuğu izleyicileri değerleri ekranda tutar. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> pencereyi her zaman gösterir veya gizler.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Görev Yöneticisi değiştirme</b><br><a href="../docs-en/architecture/task-manager.md">Windows Görev Yöneticisi'nin yerini alabilir</a> (İngilizce) ve <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> ile açılabilir; yeni görevler çalıştırır ve Windows Gezgini'ni yeniden başlatır. Yeni görev çalıştır, “Şu kimlikle çalıştır” altında beş seçenek sunar.</td>
+<td width="50%" valign="top"><b>Görev Yöneticisi değiştirme</b><br><a href="../docs/architecture/task-manager.md">Windows Görev Yöneticisi'nin yerini alabilir</a> (İngilizce) ve <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> ile açılabilir; yeni görevler çalıştırır ve Windows Gezgini'ni yeniden başlatır. Yeni görev çalıştır, “Şu kimlikle çalıştır” altında beş seçenek sunar.</td>
 <td width="50%" valign="top"><b>Görünüm ve diller</b><br>Sistem vurgu rengini ve açık veya koyu temayı izleyen Mica arka planı; 14 arayüz dili</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Uygulama içi güncellemeler</b><br>Kararlı ve Beta kanalları, arka planda indirme ve uygulama içi sürüm notları</td>
-<td width="50%" valign="top"><b>İzinler ve gizlilik</b><br>Standart kullanıcılar tüm işlemleri görebilir; ayrıcalıklı hizmet ve yönetici olarak başlatma isteğe bağlıdır. Kullanım telemetrisi veya otomatik çökme raporu içermez (<a href="../PRIVACY.md#english">gizlilik politikası</a>, İngilizce)</td>
+<td width="50%" valign="top"><b>İzinler ve gizlilik</b><br>Standart kullanıcılar tüm işlemleri görebilir; ayrıcalıklı hizmet ve yönetici olarak başlatma isteğe bağlıdır. Kullanım telemetrisi veya otomatik çökme raporu içermez (<a href="../PRIVACY.md">gizlilik politikası</a>, İngilizce)</td>
 </tr>
 </table>
 
@@ -112,7 +112,7 @@ Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başla
 
 En son sürümü [GitHub Releases](https://github.com/Ray-lea/Argus/releases/latest) üzerinden veya [resmî indirme sayfasından](https://argustask.com/tr/download/) edinebilirsiniz.
 
-Kurulu ve taşınabilir sürümler arasındaki farklar, indirme doğrulaması ve güncelleme yöntemleri için [Kurulum ve güncellemeler](../docs-en/start/install.md) (İngilizce) sayfasına bakın.
+Kurulu ve taşınabilir sürümler arasındaki farklar, indirme doğrulaması ve güncelleme yöntemleri için [Kurulum ve güncellemeler](../docs/start/install.md) (İngilizce) sayfasına bakın.
 
 <a id="system-requirements"></a>
 
@@ -121,7 +121,7 @@ Kurulu ve taşınabilir sürümler arasındaki farklar, indirme doğrulaması ve
 - **İşletim sistemi**: Windows 10 sürüm 22H2 (derleme 19045) veya üzeri, Windows 11 dahil (x64 ve ARM64)
 - **Grafik**: DirectX 11 destekleyen bir grafik cihazı ve sürücüsü
 
-Test edilmiş Windows sürümleri, özellik farkları ve izin gereksinimleri için [uyumluluk](../docs-en/guide/hardware-data.md#system-compatibility) (İngilizce) bölümüne bakın.
+Test edilmiş Windows sürümleri, özellik farkları ve izin gereksinimleri için [uyumluluk](../docs/guide/hardware-data.md#system-compatibility) (İngilizce) bölümüne bakın.
 
 <a id="keyboard-shortcuts"></a>
 
@@ -137,22 +137,22 @@ Test edilmiş Windows sürümleri, özellik farkları ve izin gereksinimleri iç
 | Görevi sonlandır | <kbd>Alt</kbd>+<kbd>E</kbd> veya <kbd>Delete</kbd> (<kbd>Shift</kbd>+<kbd>Delete</kbd> onayı atlar) |
 | Pencereyi göster veya gizle (genel) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
 
-Tam kısayol listesi **Ayarlar → Klavye kısayolları → Kısayolları görüntüle** altında bulunur; ayrıntılı kullanım bilgileri [kullanıcı kılavuzunda](../docs-en/guide/README.md) (İngilizce) yer alır.
+Tam kısayol listesi **Ayarlar → Klavye kısayolları → Kısayolları görüntüle** altında bulunur; ayrıntılı kullanım bilgileri [kullanıcı kılavuzunda](../docs/guide/README.md) (İngilizce) yer alır.
 
 <a id="documentation"></a>
 
 ## 📚 Belgeler
 
-Resmî belgeler İngilizce (`docs-en/`) ve Çince (`docs/`) olarak sunulmaktadır; [çevrimiçi belgeler](https://argustask.com/en/docs/) (hem kararlı hem geliştirme sürümleri) de mevcuttur.
+Resmî belgeler İngilizce (`docs/`) olarak sunulmaktadır; [çevrimiçi belgeler](https://argustask.com/en/docs/) (hem kararlı hem geliştirme sürümleri) de mevcuttur.
 
 | Belge | Genel bakış |
 | --- | --- |
-| [Başlarken](../docs-en/start/quick-start.md) | Hızlı başlangıç, Argus'a giriş, kurulum ve güncellemeler, Windows Görev Yöneticisi ile karşılaştırma (İngilizce) |
-| [Kullanıcı kılavuzu](../docs-en/guide/README.md) | Arayüz ve işlemler, arka plan tepsisi ve kısayollar, ayarlar, donanım veri kaynakları ve sınırlar (İngilizce) |
-| [Geliştirme kılavuzu](../docs-en/development/README.md) | Ortam ve komutlar, derlemeler ve önbellekler, performans temelleri ve ölçüm (İngilizce) |
-| [Mimari](../docs-en/architecture/README.md) | Sistem katmanları ve veri akışı, teknoloji yığını, modül sorumlulukları (İngilizce) |
-| [Tasarım](../docs-en/design/README.md) | Tasarım ilkeleri, grafik animasyonu, pencere görünümü ve malzemeler (İngilizce) |
-| [Bilinen sorunlar](../docs-en/known-issues.md) | Mevcut sürümün bilinen sınırlamaları (İngilizce) |
+| [Başlarken](../docs/start/quick-start.md) | Hızlı başlangıç, Argus'a giriş, kurulum ve güncellemeler, Windows Görev Yöneticisi ile karşılaştırma (İngilizce) |
+| [Kullanıcı kılavuzu](../docs/guide/README.md) | Arayüz ve işlemler, arka plan tepsisi ve kısayollar, ayarlar, donanım veri kaynakları ve sınırlar (İngilizce) |
+| [Geliştirme kılavuzu](../docs/development/README.md) | Ortam ve komutlar, derlemeler ve önbellekler, performans temelleri ve ölçüm (İngilizce) |
+| [Mimari](../docs/architecture/README.md) | Sistem katmanları ve veri akışı, teknoloji yığını, modül sorumlulukları (İngilizce) |
+| [Tasarım](../docs/design/README.md) | Tasarım ilkeleri, grafik animasyonu, pencere görünümü ve malzemeler (İngilizce) |
+| [Bilinen sorunlar](../docs/known-issues.md) | Mevcut sürümün bilinen sınırlamaları (İngilizce) |
 | [Değişiklik günlüğü](../changelog/tr-TR.md) | Her sürümdeki ayrıntılı değişiklikler |
 
 <a id="community"></a>
@@ -180,17 +180,17 @@ Depo kök dizininde PowerShell üzerinden şu komutları çalıştırın:
 .\start.bat build     # yayın derlemesi: target\release\argus.exe çıktısını üretir
 ```
 
-Kod denetimleri, yükleyici paketleme ve önbellek temizliği için [geliştirme kılavuzuna](../docs-en/development/README.md) (İngilizce) bakın.
+Kod denetimleri, yükleyici paketleme ve önbellek temizliği için [geliştirme kılavuzuna](../docs/development/README.md) (İngilizce) bakın.
 
 ## 🤝 Katkıda bulunma
 
-Sorun bildirimleri ve çekme istekleri memnuniyetle karşılanır; lütfen önce [katkı kılavuzunu](../.github/contributing/CONTRIBUTING.tr.md) okuyun. Güvenlik açıklarını [güvenlik politikasında](../.github/SECURITY.md) (Çince) açıklandığı şekilde gizli olarak bildirin.
+Sorun bildirimleri ve çekme istekleri memnuniyetle karşılanır; lütfen önce [katkı kılavuzunu](../.github/CONTRIBUTING.md) okuyun. Güvenlik açıklarını [güvenlik politikasında](../.github/SECURITY.md) açıklandığı şekilde gizli olarak bildirin.
 
 ## 🧭 Yol haritası
 
-Yayımlanan değişiklikler için [değişiklik günlüğüne](../changelog/tr-TR.md) ve planlanan çalışmalar için [yol haritasına](../docs-en/roadmap.md) (İngilizce) bakın. Güncel öncelikler şunları içerir:
+Yayımlanan değişiklikler için [değişiklik günlüğüne](../changelog/tr-TR.md) ve planlanan çalışmalar için [yol haritasına](../docs/roadmap.md) (İngilizce) bakın. Güncel öncelikler şunları içerir:
 
-- [ ] **Genişletilmiş donanım sensörleri**: resmî PawnIO sürücüsü aracılığıyla tüketici donanımı sensör kapsamını genişletmeye devam etmek (bkz. [donanım kapsamı](../docs-en/guide/hardware-data.md), İngilizce)
+- [ ] **Genişletilmiş donanım sensörleri**: resmî PawnIO sürücüsü aracılığıyla tüketici donanımı sensör kapsamını genişletmeye devam etmek (bkz. [donanım kapsamı](../docs/guide/hardware-data.md), İngilizce)
 - [ ] **Genişletilmiş klavye kısayolları**: sol ve sağ değiştirici tuşları ayırt etmek ve yalnızca değiştirici tuşlardan veya iki normal tuştan oluşan bileşimleri desteklemek
 
 <a id="code-signing-policy"></a>
@@ -205,7 +205,7 @@ Test imzalama entegre edilmiştir; resmî sürümler şu anda Windows Authentico
 
 - **Kod sorumluları ve gözden geçirenler**: [@Ray-lea](https://github.com/Ray-lea), kodun bakımından ve dış katkıların incelenmesinden sorumludur.
 - **Onaylayanlar**: [@Ray-lea](https://github.com/Ray-lea), her üretim imzalama isteğini el ile onaylamaktan sorumludur.
-- **Gizlilik politikası**: [English](../PRIVACY.md#english) · [简体中文](../PRIVACY.md#简体中文). Varsayılan olarak etkin güncelleme denetimlerini, proxy yedeğini, isteğe bağlı PawnIO indirmelerini, gönüllü geri bildirimi ve üçüncü taraf veri işlemeyi kapsar.
+- **Gizlilik politikası**: [English](../PRIVACY.md) · [简体中文](https://argustask.com/privacy/). Varsayılan olarak etkin güncelleme denetimlerini, proxy yedeğini, isteğe bağlı PawnIO indirmelerini, gönüllü geri bildirimi ve üçüncü taraf veri işlemeyi kapsar.
 
 Uygulama içi güncellemeler, yükleyicileri ve sürüm numaralarını doğrulamak için ayrı bir Minisign sürüm anahtarı kullanır; Windows Authenticode ise bir yürütülebilir dosyanın imzalayıcısını tanımlar.
 

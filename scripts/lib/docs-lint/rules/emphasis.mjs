@@ -1,4 +1,4 @@
-// argus-emphasis: bold marks interface elements only (docs/development/docs-style.md#格式语义).
+// argus-emphasis: bold marks interface elements only (docs/development/docs-style.md#formatting-semantics).
 // Reported: ** or __ left as text because CommonMark did not pair them (bold
 // that starts or ends with punctuation next to Chinese), italics, bold of more
 // than 40 characters (80 for a path with " → "), bold around inline code

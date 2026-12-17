@@ -175,7 +175,7 @@ O [guia de uso](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/a
 
 - **Serviço privilegiado**: A atualização da edição instalada tenta atualizar automaticamente o serviço privilegiado já instalado. Se a edição portátil ainda usar o serviço antigo ou se o instalador não conseguir atualizá-lo, clique em “Atualizar serviço” em “Configurações → Permissões → Serviço privilegiado” e aprove a elevação. Antes de atualizar o serviço, leituras dependentes dele ficam indisponíveis e ações manuais e regras executam com as próprias permissões do Argus.
 - **Temperatura da CPU**: A partir desta versão, nenhuma nova temperatura da CPU é coletada quando os sensores do kernel estão desativados; o histórico já registrado permanece acessível. Em computadores x64 suportados, ative “Sensores do kernel” em “Configurações → Permissões” para continuar exibindo e gravando a temperatura da CPU.
-- **Atualizando a partir da 0.5.0**: Os arquivos de histórico gravados pela v0.5.0 não podem ser visualizados, e continuar gravando no dia da atualização sobrescreve o arquivo antigo daquele dia. Para manter esses arquivos, saia do Argus e faça backup da pasta de histórico antes de atualizar; consulte [Atualização de versões antigas e dados](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据) (em chinês).
+- **Atualizando a partir da 0.5.0**: Os arquivos de histórico gravados pela v0.5.0 não podem ser visualizados, e continuar gravando no dia da atualização sobrescreve o arquivo antigo daquele dia. Para manter esses arquivos, saia do Argus e faça backup da pasta de histórico antes de atualizar; consulte [Atualização de versões antigas e dados](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data) (em chinês).
 - **Atualizando a partir da 0.4.x ou anterior**: Atalhos globais desativados apenas por valor vazio são reativados com a combinação padrão Ctrl+Alt+Esc e podem ser desativados novamente em “Configurações → Atalhos de teclado”. Quando apenas “Animações da interface” estava definida, “Transições de janela” passa a seguir o Windows e pode ser escolhida novamente em “Configurações → Animações”. Se o Argus não iniciar ao entrar no Windows, desative e reative “Iniciar ao entrar no Windows” em “Configurações → Inicialização e segundo plano”.
 - **Visualizando histórico multi-GPU em uma versão antiga**: A 0.8.0 lê o histórico da 0.7.0. Ao retornar para a 0.7.0, quadros de amostra ou períodos consolidados que contenham os novos dados por GPU não exibem a lista de processos, mas as leituras do sistema continuam visíveis.
 
@@ -483,7 +483,7 @@ Adiciona Executar nova tarefa, reinicialização do Explorador de Arquivos e có
 
 ### Alterações incompatíveis
 
-- **Histórico**: Após a atualização, a página Histórico começa com novos registros e o arquivo antigo do dia atual é substituído. Para manter registros antigos, faça primeiro o [backup da pasta de histórico](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史) (em chinês).
+- **Histórico**: Após a atualização, a página Histórico começa com novos registros e o arquivo antigo do dia atual é substituído. Para manter registros antigos, faça primeiro o [backup da pasta de histórico](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history) (em chinês).
 
 ### Notas de atualização
 
@@ -608,5 +608,5 @@ Primeiro lançamento público do Argus.
 ### Limitações conhecidas
 
 - O programa ainda não possui assinatura de código, portanto o Windows SmartScreen pode exibir um aviso de “Fornecedor desconhecido” na primeira execução.
-- Os sensores internos da CPU exigem sensores do kernel (serviço privilegiado e driver PawnIO); consulte [dados de hardware](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围) (em chinês) para processadores e placas-mãe suportados.
+- Os sensores internos da CPU exigem sensores do kernel (serviço privilegiado e driver PawnIO); consulte [dados de hardware](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility) (em chinês) para processadores e placas-mãe suportados.
 - Para demais limitações, consulte [problemas conhecidos](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md) (em chinês).

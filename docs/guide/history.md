@@ -1,187 +1,189 @@
-# 历史
+# History
 
-历史页显示 Argus 运行期间记录的处理器、内存、磁盘、网络、显卡与电池读数，以及当时占用最高的进程。本页说明记录的内容、图表与进程表的操作、存储位置与保留策略、文件格式和观察进程。
+The History page displays recorded CPU, memory, disk, network, GPU, and battery readings while Argus runs, along with the busiest processes at each moment. This page explains what is recorded, chart and process-table controls, storage location and retention policies, file formats, and process observation.
 
-## 记录内容
+## Recorded Data
 
-Argus 运行时每 5 秒记录一帧，数值为这 5 秒内各次采样的平均值。每帧记录以下读数：
+While Argus runs, it records one frame every 5 seconds containing the average of samples collected during those 5 seconds:
 
-- **处理器**：CPU 使用率（另记最高采样）、内核时间、频率、封装功耗与温度；CPU 核心电压和主板风扇转速由特权服务读取。
-- **内存与系统**：内存使用量、已提交、已缓存、已压缩、分页与非分页缓冲池，以及进程数、线程数和句柄数；内存温度取最热的内存条，由特权服务读取。
-- **存储与网络**：磁盘读取与写入，以及每块磁盘的读写、活动时间、平均响应时间和温度；网络接收与发送，以及每个网络适配器的收发。任一磁盘某个方向的计数缺测时，该方向的总量记为未知。
-- **显卡与电池**：最忙的 GPU 引擎，以及每块显卡的使用率、专用与共享 GPU 内存、温度、功耗和频率，驱动提供时另记热点温度与显存温度；电池电量（各块电池的平均值）、充放电功率（各块之和）、电压与温度。
-- **进程**：CPU、内存、I/O、磁盘、GPU 和网络各自占用最高的几个进程，记录其 CPU、专用工作集、I/O、磁盘读取与写入、GPU（有多块显卡时另记在各显卡上的占用）、专用 GPU 内存、网络、电源使用情况、线程数与句柄数。
+- **Processor**: CPU utilization (plus peak sample), kernel time, clock speed, package power, and temperature; CPU core voltage and motherboard fan speeds are read via the privileged service.
+- **Memory and system**: Memory in use, committed, cached, compressed, paged and non-paged pool, plus process, thread, and handle counts; memory temperature records the hottest module via the privileged service.
+- **Storage and network**: Total disk read and write plus per-disk read/write, active time, average response time, and temperature; total network receive and send plus per-adapter receive/send. If any disk is missing a directional counter, the total for that direction is recorded as unknown.
+- **Graphics and battery**: Busiest GPU engine plus per-GPU utilization, dedicated and shared GPU memory, temperature, power, and clock, along with hotspot and VRAM temperatures when reported by the driver; battery charge (average across batteries), charge/discharge power (sum across batteries), voltage, and temperature.
+- **Processes**: Top processes by CPU, memory, I/O, disk, GPU, and network, recording CPU, private working set, I/O, disk read/write, GPU (plus per-GPU utilization on multi-GPU systems), dedicated GPU memory, network, power usage, threads, and handles.
 
-每帧记录的进程约 20 个，可在设置中改为约 40 个或全部活跃进程。每进程网络流量在本地采集或特权服务采集可用时记录。
+About 20 processes are recorded per frame by default, configurable in Settings to about 40 or all active processes. Per-process network traffic is recorded whenever local or privileged-service collection is available.
 
-设备不提供的读数不记录，也不计为 0。除系统总量外，各组读数可在**设置 → 数据与历史**的**记录内容**中关闭。最近 10 分钟另保留每次采样的读数，仅存于内存。
+Metrics not provided by hardware are not recorded and never stored as zero. Aside from system totals, individual metric groups can be disabled under **What to record** in **Settings → Data and history**. Every individual sample from the last 10 minutes is also kept in memory.
 
-窗口最小化或隐藏在托盘时照常记录，后台采样间隔与监控覆盖规则见[刷新间隔](settings/data.md#刷新间隔)，暂停刷新期间的记录见[暂停刷新](README.md#暂停刷新)。
+Recording continues normally when the window is minimized or hidden in the tray; for background intervals and monitor overrides, see [Refresh intervals](settings/data.md#refresh-intervals), and for behavior while updates are paused, see [Pausing updates](README.md#pausing-updates).
 
-## 图表
+## Charts
 
-图表默认显示一条 CPU 轨道，记录有 CPU 温度时，温度叠加在右侧纵轴。以下各节说明读数标签、轨道、时间范围、跟随最新与进程表的操作。
+By default, the chart displays one CPU lane, overlaying CPU temperature on the right axis when recorded. The sections below cover metric pills, lanes, time ranges, live tracking, and the process table.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="../images/guide/history-dark.png">
-<img src="../images/guide/history-light.png" alt="历史页：读数标签下方的图表显示最近 5 分钟逐秒的 CPU 使用率，CPU 温度叠加在右侧纵轴，图表下方是时间范围与概览条，进程表列出最新的进程及其 CPU、内存、磁盘与网络读数">
+<source media="(prefers-color-scheme: dark)" srcset="../images/guide/history-en-dark.png">
+<img src="../images/guide/history-en-light.png" alt="History page: below the metric pills, the chart displays second-by-second CPU utilization over the last 5 minutes with CPU temperature overlaid on the right axis, followed by the time range selector, overview navigator bar, and process table listing recent processes with CPU, memory, disk, and network readings">
 </picture>
 
-### 读数标签
+### Metric Pills
 
-页面顶部的标签显示 CPU、内存、磁盘、网络、GPU（有多块显卡时每块一个）和电池在所看时刻的值。显卡编号与当前**性能**页一致。显卡已移除或无法匹配时，显示记录中的型号。数值占固定宽度，悬停曲线时标签不会移动。窗口较窄、标签带数值排不下一行时，标签只显示名称，仍排不下的部分可用滚轮横向滚动。
+Pills along the top show CPU, memory, disk, network, GPU (one per GPU on multi-GPU systems), and battery values at the inspected time. GPU numbering matches the **Performance** page; if a GPU has been removed or cannot be matched, its recorded model name is shown. Values use fixed widths so pills never shift while hovering the chart. In narrow windows where pills with values do not fit on one row, pills show names only and overflow scrolls horizontally with the mouse wheel.
 
-用标签把读数放到轨道上的方式如下：
+To place a metric onto a lane using pills:
 
-- 单击标签，在当前轨道显示该读数。
-- 单击标签上的 ＋，新建轨道显示该读数。
-- 把标签拖到某条轨道的曲线上，叠加到该轨道；拖到轨道之间或最下方，新建轨道。
+- Click a pill to show that metric in the current lane.
+- Click + on a pill to add a new lane for that metric.
+- Drag a pill onto a lane's curve to overlay it on that lane, or drag between lanes / below the last lane to create a new lane.
 
-### 更多读数
+### More Readings
 
-**更多读数**打开读数选择框，列出其余读数。顶部的搜索框按名称、设备或分组筛选；左侧按处理器、内存、存储、网络、显卡、电池与系统分组，并注明数量。每块磁盘、每个网络适配器和每块显卡的读数列在设备名称下，需要特权服务的读数带盾牌标记。内核传感器已关闭或暂不可用（如特权服务已停止）、所看时段又没有这类读数的记录时，轨道上注明原因，并可单击**前往权限设置**。
+**More readings** opens the metric picker listing all other metrics. The search box at the top filters by name, device, or group; the left sidebar groups metrics into Processor, Memory, Storage, Network, Graphics, Battery, and System with counts. Per-disk, per-adapter, and per-GPU readings appear under their device names, and readings requiring the privileged service show a shield icon. When kernel sensors are off or temporarily unavailable (such as when the privileged service is stopped) and the viewed range has no recorded data for those readings, the lane explains why and offers **Open permission settings**.
 
-单击某项在当前轨道显示，单击行末的 ＋ 新建轨道；按 ↑ ↓ 移动、Enter 选择、Esc 关闭。轨道标题的读数名称、**叠加**与**轨道**按钮打开同样的选择框。
+Click an item to show it in the current lane, or click + at the end of a row to add a new lane; use ↑ ↓ to navigate, Enter to select, and Esc to close. Clicking a lane's metric title, **Overlay**, or **Add lane** opens the same picker.
 
-### 轨道
+### Lanes
 
-轨道标题中的读数名称可更换读数。**叠加**再显示一个读数，使用右侧纵轴，单位相同时共用左轴；叠加与移除时曲线淡入淡出，纵轴随之平滑过渡。没有叠加读数或与左轴共用时，右侧纵轴标出与左侧相同的刻度。
+Click a lane title's metric name to switch its metric. **Overlay** adds a second metric on the right vertical axis (sharing the left axis when units match); adding or removing overlays fades curves and smoothly transitions axis scales. When no overlay is active or both share the left axis, the right axis mirrors the left axis ticks.
 
-拖动标题左侧的把手可调整顺序：轨道随指针移动，其余轨道让出位置，松开后落入虚线标出的位置。拖动轨道之间的分隔线可调整高度。读数标签右侧的**轨道**添加轨道，标题右端的 × 移除轨道。
+Drag the grip handle left of a lane title to reorder lanes: the lane follows the pointer while other lanes make room, snapping into the dashed drop slot on release. Drag dividers between lanes to resize lane heights. **Add lane** to the right of the metric pills adds a lane, and × at the right of a lane title removes it.
 
-轨道按高度比例分配图表的空间，最低缩小到约 76 像素。轨道较多、图表放不下时，在图表内上下滚动，时间轴与导航条保持可见。在标题与纵轴标签上滚动滚轮可上下滚动轨道，在曲线上滚动滚轮仍为缩放。
+Lanes divide chart height proportionally down to a minimum of about 76 px. When too many lanes are open to fit, the lanes scroll vertically inside the chart while keeping the time axis and navigator bar visible. Scrolling the wheel over lane titles or axis labels scrolls lanes vertically, while scrolling over curves zooms.
 
-磁盘与网络以实线和填充表示读取（接收），以同色的暗色实线表示写入（发送）。两者也可作为叠加的读数，叠加时两条线都使用右侧纵轴，不加填充。
+Disk and network draw read (receive) as a solid line with fill and write (send) as a darker solid line of the same hue. Both can also be overlaid on another lane using the right axis without fill.
 
-### 曲线与刻度
+### Curves and Scales
 
-曲线按阶梯绘制：每个点的值在其覆盖的时段内保持水平，在下一个点开始处变化。5 分钟范围时，一个点覆盖一次采样到下一次采样；更长的范围为合并的时间段。
+Curves draw as step lines: each point stays horizontal across the interval it covers and steps at the start of the next point. At the 5-minute range, one point spans from one sample to the next; longer ranges use merged buckets.
 
-纵轴按可见部分的最大值取整。纵轴上限变化时，曲线、刻度线与刻度值平滑过渡，随**曲线动画**设置。
+The vertical axis rounds cleanly to the visible maximum. When the upper limit changes, curves, gridlines, and tick labels transition smoothly according to **Chart animations**.
 
-一个点包含 10 秒或更长的记录时，浅色区域表示其中的最低到最高值，CPU 以最高采样为上沿。浅色区域可在页面栏的**更多操作**菜单中关闭。
+When a point spans 10 seconds or more, a light shaded band shows the min-to-max range within that bucket (using peak samples for CPU's upper edge). The range band can be toggled in the page bar's **More actions** menu.
 
-没有记录的时段以斜纹标出，并注明原因：睡眠、关机或重启、Argus 未运行、记录已关闭或原因未知。曲线在斜纹两端中断，此前的读数延续到斜纹起点。短于一个合并时间段、且该段前后都有记录的空档，曲线保持连续，不标斜纹。
+Unrecorded gaps appear with diagonal hatching and a label explaining the cause: sleep, shutdown or restart, Argus not running, recording off, or unknown reason. Curves break at hatched edges, extending the last value to the start of the gap. Brief gaps shorter than one merged bucket with data on both sides stay continuous without hatching.
 
-后台每 10 秒或 30 秒采样时，系统保持清醒且记录连续的正常间隔不标为未运行。旧版本已经按分钟合并的记录保留原有的空档标记。
+When background sampling runs every 10 or 30 seconds while the system stays awake with continuous records, those normal intervals are not marked as not running. Older records already compacted to 1-minute frames keep their original gap markers.
 
-### 时间范围
+### Time Ranges
 
-单击导航条左侧的时间范围按钮，在其下方展开下拉列表：**5 分钟**（默认）、**3 小时**、**1 天**、**3 天**与**自定义**。单击即切换，也可按 ↑ ↓ 移动、Enter 选择、Esc 关闭；当前范围的左侧以强调色标出。
+Click the time-range button left of the navigator bar to open the dropdown: **5 minutes** (default), **3 hours**, **1 day**, **3 days**, and **Custom…**. Click to switch, or use ↑ ↓, Enter, and Esc; the active range is marked on the left in the accent color.
 
-导航条显示该范围内当前轨道的曲线，方框为图表显示的部分。实时查看全部记录时，方框保持铺满导航条，新记录从右端加入。放大后跟随最新记录时，主图保持放大后的时长；恢复全范围后，重新显示全部记录。
+The navigator bar previews the current lane's curve across the full range, with a selection box marking the portion shown in the main chart. While live-tracking the full range, the box fills the navigator and new records stream in from the right. When zoomed in while tracking live, the main chart keeps the zoomed duration; resetting to the full range shows everything again.
 
-切换范围时，图表在新范围的读数就绪后缩放到新范围：原范围的曲线淡出，新范围的曲线淡入，纵轴刻度随之交替。打开下拉列表时即预先读取各个范围，切回刚才的范围也无需重新读取。
+Switching ranges waits until the new range's data is ready, then cross-fades the old and new curves and updates axis ticks. Opening the dropdown preloads preset ranges so switching back is instant.
 
-5 分钟时每个点是一次采样。更长的范围按图表宽度合并为 1 秒到 6 小时的时间段，各段按整点对齐，曲线随时间移动时形状不变。
+At 5 minutes, each point is a single sample. Longer ranges aggregate into 1-second to 6-hour buckets aligned to clock boundaries based on chart width, so curve shapes stay stable as time advances.
 
-#### 自定义范围
+#### Custom Range
 
-**自定义**打开**自定义时间范围**对话框。对话框左侧为常用范围（最近 5 分钟至 30 天、全部记录、今天、昨天），单击即应用。窗口较窄时，常用范围排在日历上方。
+**Custom…** opens the **Custom time range** dialog. Preset ranges (5 minutes through 30 days, All, Today, Yesterday) appear on the left and apply immediately on click; in narrow windows they move above the calendar.
 
-日历每次显示一个月，每天下方的细条表示当天有记录的时长。单击一天选择这一天，再单击之后的一天，选择两天之间的整段；双击一天，直接显示这一天。
+The calendar displays one month at a time, with a thin bar under each day showing how much of that day has recorded data. Click one day to select it, then click a later day to select the full span between them; double-click a day to view that day immediately.
 
-也可直接输入开始与结束时间，如 `2026/11/19 16:40`。勾选**结束于当前时间时跟随最新记录**后，所选起点保持固定，结束时间随当前时间推进。
+You can also type start and end timestamps directly, such as `2026/11/19 16:40`. Checking **Follow the latest records when ending now** pins the start time while advancing the end time with the clock.
 
-#### 30 天概览与事件
+#### 30-Day Overview and Events
 
-展开**显示 30 天概览与事件**后，对话框右侧单独一列列出事件，较多时在列内滚动；日历下方显示最近 30 天每小时的热力图，可选 CPU、GPU、内存使用率、CPU 温度或网络接收。窗口较窄时，事件排在热力图下方。
+Expanding **Show the 30-day overview and events** adds an events column on the right (scrolling internally when long) and an hourly 30-day heatmap below the calendar for CPU, GPU, memory usage, CPU temperature, or network receive. In narrow windows, events move below the heatmap.
 
-拖动热力图可选择时段，单击日期选择全天。夏令时开始时跳过的小时留空，结束时重复的小时分为两格，可分别选择。
+Drag across the heatmap to select a time span, or click a date to select the full day. Skipped hours at the start of Daylight Saving Time stay blank, and repeated hours at the end of DST split into two cells so each can be selected separately.
 
-事件包括所选日期内检测到的 CPU 高负载、CPU 温度过高、内存紧张、GPU 长时间高负载、大量下载、磁盘繁忙与无记录，注明持续时间、最高值与占用最高的进程。单击事件，选择其前后时段。
+Detected events for the selected dates include high CPU load, high CPU temperature, memory pressure, sustained high GPU load, heavy downloads, busy disk, and unrecorded gaps—showing duration, peak value, and top process. Click an event to select the time span around it.
 
-### 跟随最新
+### Following the Latest Readings
 
-页面栏显示**实时**时，图表停在最新读数。范围在 15 分钟以内时，曲线随时间连续向左移动；6 小时以内每秒更新，更长的范围每分钟更新。
+When the page bar displays **Live**, the chart tracks the latest readings. For ranges up to 15 minutes, curves glide continuously leftward; ranges up to 6 hours update every second, and longer ranges update every minute.
 
-更长的范围按合并的时间段绘制，曲线只画到已结束的时间段：正在累积的一段不画，以免其平均值随每次读数上下变化。每结束一段，新的一段从左向右画出，数值由前一段平滑过渡。
+Longer ranges draw only completed buckets so an in-progress bucket's average does not bounce on every sample. As each bucket completes, the new segment draws smoothly from left to right transitioning from the previous bucket.
 
-缩放与平移的操作如下：
+Zoom and pan controls:
 
-- 在曲线上滚动滚轮，以指针所在时刻为中心缩放，并暂停跟随。
-- 按 Shift+滚轮平移。
-- 按 + 或 − 缩放，跟随时右端保持在最新。
-- 按 0、双击图表或导航条，显示整个范围。
-- 拖动导航条中的方框或其边缘，平移和缩放。平移只会暂停跟随，拖回最右端仍保持暂停。
+- Mouse wheel over a curve zooms centered on the pointer's timestamp and pauses live tracking.
+- Shift+wheel pans horizontally.
+- `+` or `-` zooms while keeping the right edge pinned to latest when live.
+- `0`, or double-clicking the chart or navigator, resets to the full range.
+- Drag the navigator box or its edges to pan and zoom; panning always pauses live tracking and does not auto-resume when dragged back to the right edge.
 
-单击**回到最新**、右键单击图表或按 End，恢复跟随。
+Click **Back to latest**, right-click the chart, or press End to resume live tracking.
 
-### 时刻与区间
+### Points and Ranges
 
-悬停时，竖线只出现在指针所在的轨道，圆点标出各曲线在该处的值。提示显示该点的时间与读数，合并的时间段显示平均值与最高值。跟随最新时，曲线从静止的指针下方移过，圆点、读数与提示随之更新。
+Hovering places a vertical hairline under the pointer inside the hovered lane only, with dots marking each curve's value there. The tooltip shows the timestamp and readings, displaying average and peak for merged buckets. While live, curves scroll beneath a stationary pointer while dots, values, and tooltips update live.
 
-主读数为 CPU 使用率、内存使用量、整机磁盘读写、整机网络收发或 GPU 使用率时，提示列出当时占用最高的 5 个进程。多显卡时按进程在该显卡上的占用排列。早期记录未区分显卡时，提示列出进程在所有 GPU 上的占用并加以注明。已压缩内存、温度、单块磁盘读写等轨道的提示不列出进程。
+When the primary metric is CPU utilization, memory in use, total disk read/write, total network send/receive, or GPU utilization, the tooltip lists the top 5 processes at that time. On multi-GPU systems, processes are ranked by their usage on that specific GPU; older recordings without per-GPU breakdown list usage across all GPUs with a note. Lanes such as compressed memory, temperature, or single-disk read/write omit the process list.
 
-**专用 GPU 内存**轨道的曲线显示所选显卡的读数，悬停列表显示记录中专用显存占用最高的 5 个程序。每个进程取该帧或该时间段内所有 GPU 上专用显存合计的峰值，同名进程的峰值相加。这些峰值可能出现在不同时刻。缺少逐进程专用显存记录时，提示省略列表。**共享 GPU 内存**轨道仅显示系统记录的读数。
+The **Dedicated GPU memory** lane plots the selected GPU's reading, while its hover list shows the top 5 programs by dedicated GPU memory in the recording. Each process uses the peak sum of its dedicated GPU memory across all GPUs in that frame or bucket, summing peaks for same-named processes (which may occur at different moments). Recordings without per-process dedicated GPU memory omit the list. The **Shared GPU memory** lane shows the recorded system reading only.
 
-最近 10 分钟的单次采样，按与上一次采样的间隔标为“每秒读数”或“每 5 秒读数”等；最小化或后台常驻时间隔达到 5 秒以上，也不作为平均值显示。
+Single samples in the last 10 minutes are labeled by their actual spacing (such as "Per-second reading" or "Reading every 5 s") rather than as averages, even when minimized or tray intervals reach 5 seconds or more.
 
-进程数轨道列出进程最多的 5 个程序及其进程数，并注明其余程序的个数与它们的进程数。这些数字取自该时刻或该时间段内的一帧，早期记录缺少这项统计时不显示。
+The Processes count lane lists the top 5 programs by instance count plus the count of remaining programs and their processes, taken from a frame in that moment or bucket (omitted in older recordings lacking this count).
 
-点为一次采样或一帧时，单击可固定游标，游标只显示在单击的轨道中；点为合并的时间段时，单击选中这一段。单击曲线时暂停跟随，图表停在单击时的位置。
+Clicking a single sample or frame pins the cursor in that lane only; clicking a merged bucket selects that bucket. Clicking the chart pauses live tracking at that position.
 
-在图表上拖动可选择区间，选区上的**放大到所选**使其占满图表。按 ← → 逐点移动，加 Shift 时每次 10 点；按 Home 移到图表中最早的点。按 Esc、单击游标顶端的 × 或进程表标题旁的 ×，清除游标与选区。
+Drag across the chart to select a range and click **Zoom to selection** to fill the chart with it. Press ← → to step point by point (Shift for 10 points), or Home to jump to the earliest point on the chart. Press Esc or click × at the top of the cursor or beside the process table title to clear the cursor and selection.
 
-范围跨越夏令时切换时，时间后附 UTC 偏移；区间的两端分处切换前后时，两端各附其偏移，回拨时重复的时刻也可区分。
+When a range crosses a Daylight Saving Time transition, timestamps append UTC offsets; if a selection spans the transition, each end displays its own offset so repeated clock times during fall-back stay unambiguous.
 
-### 进程表
+### Process Table
 
-进程表有两种模式：
+The process table has two modes:
 
-- **此刻**：跟随最新且未固定游标时，列出正在运行的进程（占用最高的 40 组），每秒更新；固定游标或暂停跟随后，列出该时刻一帧中记录的进程。
-- **区间**：列出所选区间内的进程，未选择区间时为图表显示的部分。读数包括 CPU 平均与最高、内存最高、磁盘与网络的读写量、GPU 平均、电源使用情况、记录时长，以及跟随最上方轨道读数的趋势。
+- **Moment**: While live with no pinned cursor, lists currently running processes (top 40 groups) updated every second; with a pinned cursor or paused tracking, lists processes recorded in that moment's frame.
+- **Range**: Lists processes across the selected range (or the visible chart span if no range is selected), showing average and peak CPU, peak memory, disk and network totals, average GPU, power usage, recorded duration, and a sparkline following the top lane's metric.
 
-同名进程合并为一行，单击可展开占用最高的 4 个实例与其余实例的合计。
+Same-named processes merge into one row; click to expand the top 4 instances plus a summary row for the rest.
 
-所选列的总宽度超过表格宽度时，表格底部显示横向滚动条，表头与各行一同平移；也可按 Shift+滚轮或在触控板上横向滑动。
+When the selected columns exceed the table width, a horizontal scrollbar appears at the bottom so headers and rows scroll together; Shift+wheel and horizontal touchpad scrolling also work.
 
-按名称排序时，与进程页相同，分为**应用**、**后台进程**和 **Windows 进程**三组，组标题显示数量与合计，单击可折叠，搜索时全部展开。记录中不再运行的程序，按 Argus 此前见到它运行时的类别归组，从未见过的归入后台进程。清除历史记录时，一并清除这些类别。
+When sorted by Name, rows group into **Apps**, **Background processes**, and **Windows processes** just like the Processes page, with counts and totals on each header, collapsible on click, and auto-expanded during search. Exited programs are grouped by the category Argus last observed for them (or Background processes if never seen live); clearing history clears these cached categories too.
 
-搜索框按名称筛选（按 Ctrl+F 或 / 可定位到搜索框，按 Esc 清除搜索）；**列**选择显示的列，两种模式分别保存。右键菜单可将该进程的曲线以虚线叠加到对应轨道，或复制名称与 PID。页面栏**更多操作**菜单中的**快捷键说明**列出图表的按键与鼠标操作。
+The search box filters by name (press Ctrl+F or / to focus, Esc to clear), and **Columns** chooses visible columns saved independently for each mode. Right-click a process to overlay its curve as a dashed line on matching lanes, or copy its name and PID. **Keyboard shortcuts** in the page bar's **More actions** menu lists all keyboard and mouse chart controls.
 
-### 转到进程
+### Going to a Process
 
-双击单个实例，或在右键菜单中选择**转到进程**，当 PID、名称与创建时间均与当前运行实例一致时转到进程页；缺少创建时间的旧记录不提供跳转。
+Double-clicking a single instance or choosing **Go to process** from its context menu jumps to the Processes page when PID, name, and creation time match a currently running instance; older recordings without creation times do not offer jumping.
 
-## 存储位置与保留策略
+## Storage Location and Retention Policy
 
-历史记录默认按 UTC 日保存在 `%LOCALAPPDATA%\dev.argus.taskmanager\history`，默认保留 30 天、上限 2 GB，早于 7 天的记录合并为每分钟一帧；保存位置、保留上限、合并时机与记录内容均可在[数据与历史](settings/data.md)中调整。
+History is stored by UTC day in `%LOCALAPPDATA%\dev.argus.taskmanager\history` by default, keeping up to 30 days and 2 GB and compacting records older than 7 days to one frame per minute. Storage location, retention limits, compaction age, and recorded metrics can all be adjusted in [Data and history](settings/data.md).
 
-## 文件格式
+## File Format
 
-0.6 及之后版本写下的历史文件均可直接读取，0.6 之前的旧格式不再读取。降级回旧版前的备份注意事项见[旧版升级与数据](settings/updates.md#旧版升级与数据)，二进制格式与量化实现见[历史记录与进程观察](../architecture/core/history.md)。
+History files written by Argus 0.6 and later are read directly, while older pre-0.6 formats are no longer read. For backup notes before downgrading to an older version, see [Upgrading from older versions and data](settings/updates.md#upgrading-from-older-versions-and-data); for binary layout and quantization details, see [History and process observation](../architecture/core/history.md).
 
-## 观察进程
+## Process Observation
 
-在进程列表中右键单击进程并选择**观察进程**，或在详细信息面板中单击**取消选中**下方的观察按钮，即可开始观察，并跳转到历史页的**进程观察**子页。历史页顶部的切换控件可在**系统历史**与**进程观察**之间切换。
+Right-click a process in the process list and choose **Watch process**, or click the watch button below **Deselect** in the Details pane, to start observing it and open the **Process observation** subpage in History. A toggle at the top of the History page switches between **System history** and **Process observation**.
 
-### 观察的读数
+### Observed Metrics
 
-即使该进程未进入系统历史的排行榜，Argus 也会随主采样器读取它的以下读数：专用工作集、专用提交量、工作集、CPU、GPU、专用显存、磁盘读写、I/O 读写、网络收发（已启用每进程网络采集时）、线程数与句柄数。
+Even when the process does not appear in System history's top lists, Argus records its readings alongside the main sampler: private working set, private commit, working set, CPU, GPU, dedicated GPU memory, disk read/write, I/O read/write, network receive/send (when per-process network collection is active), threads, and handles.
 
-专用工作集是进程独占且驻留在物理内存中的部分；工作集另含可与其他进程共享的页面；专用提交量是进程专用的已提交内存。
+Private working set is physical memory used exclusively by the process; working set also includes pages shareable with other processes; private commit is private committed memory.
 
-### 观察的图表
+### Observation Charts
 
-图表与系统历史页相同：读数标签、阶梯曲线与多轨道、第二读数与右轴、悬停提示、时间范围与预览条、实时跟随与平滑过渡。时间范围默认为 5 分钟，也可选择 1 小时、3 小时、1 天或全部。
+Charts match System history: metric pills, step curves and multiple lanes, right-axis overlays, hover tooltips, time range and navigator bar, live tracking, and smooth transitions. The default range is 5 minutes, with options for 1 hour, 3 hours, 1 day, or All.
 
-图表显示所选运行实例的记录，最新的读数在右端；实例已结束时，图表停在其最后记录，不显示**实时**。缺少有效采样的时段以斜线标出。
+The chart displays the selected launch instance with the newest readings on the right; once an instance exits, the chart stops at its last record and hides **Live**. Intervals lacking valid samples appear with diagonal hatching.
 
-图表下方列出观察的程序（名称、路径、状态、停止与删除）及其各次运行实例，单击实例即在图表中显示其记录。
+Below the chart, Argus lists the observed program (name, path, status, stop, and delete) and each of its launch instances; click an instance to display its recording in the chart.
 
-### 程序身份与采样
+### Program Identity
 
-观察按可执行文件的完整路径识别程序，记录当前及后续启动的同路径实例，不同目录的同名程序不合并；若无法读取路径，仅记录当前实例直至退出。程序全部退出后保持等待，直到后续启动或手动停止。
+Observation identifies a program by its full executable path, recording current and future launches from that same path without merging same-named executables in different folders; if the path cannot be read, only the selected instance is recorded until it exits. Once all instances exit, observation waits for future launches or manual stop.
 
-最近 10 分钟在内存中保留每次采样，较早时段与重启后读取磁盘记录（通常约每 5 秒一笔）。采样中断或系统时钟倒退的时段以空缺标出。
+### Sampling and Gaps
 
-### 观察记录的文件
+Every sample from the last 10 minutes is kept in memory, while older spans and sessions reloaded after a restart read on-disk records (typically one every ~5 seconds). Interrupted sampling or backward clock jumps appear as gaps.
 
-观察记录单独保存在历史目录中（独立于排行榜开关，但计入总历史占用），最多保留 7 天、文件不超过 32 MiB，超出后自动清理最旧记录；0.8.0 写下的旧观察文件会在打开时自动升级。存储结构与编码细节见[进程观察](../architecture/core/history.md#进程观察)。
+### Observation File
 
-### 停止与删除记录
+Observation records are stored separately inside the history folder (independent of the top-processes history toggle, though counted toward total history size), keeping up to 7 days and 32 MiB before automatically evicting the oldest records; legacy observation files written by 0.8.0 upgrade automatically when opened. For storage layout and encoding details, see [Process observation](../architecture/core/history.md#process-observation).
 
-**停止记录**保留已有数据；**删除记录**停止观察并删除该条文件。开始另一条记录前，需删除已有记录。
+### Stopping and Deleting Recordings
 
-退出或重启 Argus 不会自动继续旧观察，保留的未完成记录显示为中断。未知格式或损坏的记录也可删除。**清除历史记录**同时停止并删除观察。
+**Stop recording** preserves collected data; **Delete recording** stops observation and removes the file. Delete any existing recording before starting a new one.
+
+Exiting or restarting Argus does not automatically resume a previous observation; unfinished recordings are marked as interrupted. Unrecognized or damaged recordings can also be deleted. **Clear history** stops and deletes any active observation as well.

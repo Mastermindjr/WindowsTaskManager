@@ -175,7 +175,7 @@
 
 - **Привілейована служба**: Оновлення встановленої редакції намагається також оновити вже встановлену привілейовану службу. Якщо портативна редакція й далі використовує стару службу або інсталятор не зміг її оновити, натисніть «Оновити службу» в розділі «Налаштування → Дозволи → Привілейована служба» й підтвердьте підвищення прав. До оновлення служби залежні від неї показники недоступні, а ручні дії та правила виконуються з поточними правами Argus.
 - **Температура CPU**: Починаючи з цього випуску, нові показники температури CPU не збираються, якщо датчики ядра вимкнено. Раніше записана історія залишається доступною. На сумісних комп’ютерах x64 увімкніть «Датчики ядра» в розділі «Налаштування → Дозволи», щоб продовжити показ і запис температури CPU.
-- **Оновлення з версії 0.5.0**: Файли історії, записані версією 0.5.0, не можна переглянути. Продовження запису того самого дня також перезапише старий файл цього дня. Щоб зберегти дані, закрийте Argus і зробіть резервну копію папки історії перед оновленням. Див. документацію з оновлення старіших версій і збереження даних (китайською мовою). ([Upgrading older versions and preserving data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据))
+- **Оновлення з версії 0.5.0**: Файли історії, записані версією 0.5.0, не можна переглянути. Продовження запису того самого дня також перезапише старий файл цього дня. Щоб зберегти дані, закрийте Argus і зробіть резервну копію папки історії перед оновленням. Див. документацію з оновлення старіших версій і збереження даних (китайською мовою). ([Upgrading older versions and preserving data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data))
 - **Оновлення з версії 0.4.x або старішої**: Глобальне сполучення клавіш, вимкнене лише порожнім значенням, знову ввімкнеться зі стандартною комбінацією Ctrl+Alt+Esc. За потреби повторно вимкніть його в «Налаштування → Сполучення клавіш». Якщо було задано тільки «Анімації інтерфейсу», параметр «Переходи вікон» тепер відповідає Windows; виберіть його повторно в «Налаштування → Анімації». Якщо Argus не запускається під час входу до Windows, вимкніть і знову ввімкніть параметр запуску під час входу в системі в розділі «Налаштування → Автозапуск і трей».
 - **Перегляд історії кількох GPU у старішій версії**: Версія 0.8.0 читає історію 0.7.0. Після повернення до 0.7.0 кадри вимірювань або агреговані періоди, що містять нові дані за окремими GPU, не показуватимуть список процесів. Системні показники залишаться доступними.
 
@@ -483,7 +483,7 @@ This release adds Run new task, Windows Explorer restart and copying PC specific
 
 ### Breaking changes
 
-- **History**: After upgrading, the History page starts with new recordings. The old file for the current day is replaced. To keep old recordings, [back up the history folder](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史) first.
+- **History**: After upgrading, the History page starts with new recordings. The old file for the current day is replaced. To keep old recordings, [back up the history folder](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history) first.
 
 ### Upgrading
 
@@ -608,5 +608,5 @@ The first public release of Argus.
 ### Known issues
 
 - The program is not code-signed yet, so Windows SmartScreen may warn about an "unknown publisher" the first time it runs.
-- The CPU's internal sensors need kernel sensors (the privileged service and the PawnIO driver); for supported processors and motherboards, see [hardware data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围) (in Chinese).
+- The CPU's internal sensors need kernel sensors (the privileged service and the PawnIO driver); for supported processors and motherboards, see [hardware data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility) (in Chinese).
 - For other known issues, see [known issues](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md) (in Chinese).

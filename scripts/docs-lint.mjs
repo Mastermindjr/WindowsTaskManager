@@ -1,4 +1,4 @@
-// Checks the documents as docs/development/docs-style.md#检查工具 describes:
+// Checks the documents as docs/development/docs-style.md#linting-tools describes:
 // markdownlint-cli2 with the repository's rules (.markdownlint-cli2.jsonc and
 // scripts/lib/docs-lint), AutoCorrect for the Chinese typography
 // (.autocorrectrc), and every reference to docs/ in the repository's files.

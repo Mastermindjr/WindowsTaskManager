@@ -4,7 +4,7 @@
 // to it). The rules carry out docs/development/docs-style.md: change the two
 // together.
 {
-  "globs": ["docs/**/*.md", "docs-en/**/*.md", "README*.md", "readme/README*.md", "PRIVACY.md", ".github/**/*.md"],
+  "globs": ["docs/**/*.md", "README*.md", "readme/README*.md", "PRIVACY.md", ".github/**/*.md"],
   "ignores": ["**/AGENTS.md", "changelog/**", "vendor/**", "**/node_modules/**", "target/**", "website/content/**"],
   "customRules": ["./scripts/lib/docs-lint/rules.mjs"],
   "config": {
@@ -65,19 +65,19 @@
     // The repository's rules (scripts/lib/docs-lint): `include` is where a rule
     // applies, `exempt` lists pages (repository paths) left out while they are
     // brought in line. Limits are those of docs/development/docs-style.md.
-    "argus-lead": { "include": ["docs/**"], "exempt": [], "maximum": 150 },
-    "argus-headings": { "include": ["docs/**", "docs-en/**"], "exempt": [], "levels": 4 },
-    "argus-paragraph-length": { "include": ["docs/**"], "exempt": [], "maximum": 250, "sentences": 6 },
-    "argus-sentence-length": { "include": ["docs/**"], "exempt": [], "maximum": 120 },
-    "argus-list-item-length": { "include": ["docs/**"], "exempt": [], "maximum": 200, "depth": 2 },
-    "argus-table-cell-length": { "include": ["docs/**"], "exempt": [], "maximum": 80 },
-    "argus-section-blocks": { "include": ["docs/**"], "exempt": [], "maximum": 8 },
-    "argus-alerts": { "include": ["docs/**", "docs-en/**"], "exempt": [], "sentences": 3 },
+    "argus-lead": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 150 },
+    "argus-headings": { "include": ["docs/**"], "exempt": [], "levels": 4 },
+    "argus-paragraph-length": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 250, "sentences": 6 },
+    "argus-sentence-length": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 120 },
+    "argus-list-item-length": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 200, "depth": 2 },
+    "argus-table-cell-length": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 80 },
+    "argus-section-blocks": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 8 },
+    "argus-alerts": { "include": ["docs/**"], "exempt": [], "sentences": 3 },
     // An interface path in bold (with " → ") may run to path_maximum.
-    "argus-emphasis": { "include": ["docs/**"], "exempt": [], "maximum": 40, "path_maximum": 80 },
-    "argus-ui-path": { "include": ["docs/**", "docs-en/**"], "exempt": [] },
+    "argus-emphasis": { "include": ["readme/README.zh-*.md"], "exempt": [], "maximum": 40, "path_maximum": 80 },
+    "argus-ui-path": { "include": ["docs/**"], "exempt": [] },
     "argus-wording": {
-      "include": ["docs/**"],
+      "include": ["readme/README.zh-*.md"],
       "exempt": [],
       // A word quoted on its own (“你”) is a mention and passes; `except` names
       // longer words that contain a match and are fine.
@@ -96,10 +96,10 @@
       "patterns": [{ "regex": "([！？。，、；：])\\1+", "message": "不重复使用标点" }]
     },
     "argus-links": {
-      "include": ["docs/**", "docs-en/**", "README*.md", "readme/README*.md", "PRIVACY.md", ".github/**"],
+      "include": ["docs/**", "README*.md", "readme/README*.md", "PRIVACY.md", ".github/**"],
       "exempt": [],
       // Pages that link to the repository's files by relative path only.
-      "relative_only": ["docs/**", "docs-en/**"],
+      "relative_only": ["docs/**"],
       "prohibited_texts": ["这里", "此处", "点此", "链接", "更多"]
     }
   },

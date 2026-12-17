@@ -1,5 +1,5 @@
 {
-  "about": "在最小窗口（640×480 逻辑像素）中把界面放大到 150%（布局空间 427×320），用 `rowMenu` 打开带已知路径的单进程菜单。用 `menuClick` 和 `clickAnchor` 展开优先级面板并切到核心页，检查 `state.menuScroll`，用 `menuWheel` 滚动到底，再单击末尾的“复制”子菜单。全程使用模拟进程。",
+  "about": "At 640 × 480 and 150% (427 × 320 usable) open rowMenu for a mock process with a path. Expand priority and switch to cores via menuClick and clickAnchor. Inspect state.menuScroll, use menuWheel to reach the bottom and open Copy.",
   "window": [640, 480],
   "steps": [
     {

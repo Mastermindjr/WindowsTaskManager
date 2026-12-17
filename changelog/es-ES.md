@@ -175,7 +175,7 @@ La [guía de uso](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings
 
 - **Servicio privilegiado**: La actualización de la edición instalable intenta actualizar el servicio privilegiado ya instalado. Si la edición portátil sigue usando uno antiguo o el instalador no pudo actualizarlo, pulse «Actualizar servicio» en «Configuración → Permisos → Servicio privilegiado» y autorice la elevación. Hasta entonces faltarán las lecturas que dependan del servicio y las acciones manuales y reglas se ejecutarán con los privilegios de Argus.
 - **Temperatura de CPU**: Desde esta versión, con los sensores del kernel desactivados se dejan de recoger nuevas temperaturas de CPU. El historial registrado sigue disponible. En equipos x64 compatibles, active «Sensores del kernel» en «Configuración → Permisos» para seguir mostrando y registrando la temperatura.
-- **Actualización desde 0.5.0**: No se pueden consultar los archivos de historial escritos por v0.5.0. Continuar registrando el día de la actualización sobrescribe el archivo antiguo de ese día. Si desea conservarlos, salga de Argus y haga una copia de la carpeta de historial antes de actualizar. Consulte [Actualización desde versiones antiguas y datos](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据) (en chino).
+- **Actualización desde 0.5.0**: No se pueden consultar los archivos de historial escritos por v0.5.0. Continuar registrando el día de la actualización sobrescribe el archivo antiguo de ese día. Si desea conservarlos, salga de Argus y haga una copia de la carpeta de historial antes de actualizar. Consulte [Actualización desde versiones antiguas y datos](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data) (en chino).
 - **Actualización desde 0.4.x o anterior**: Los atajos globales desactivados únicamente con un valor vacío vuelven a habilitarse con Ctrl+Alt+Esc. Puede desactivarlos de nuevo en «Configuración → Atajos de teclado». Si solo configuró «Animaciones de la interfaz», «Transiciones de ventana» pasa a seguir a Windows. Puede volver a elegir el ajuste en «Configuración → Animaciones». Si Argus no arranca al iniciar sesión en Windows, desactive y vuelva a activar «Iniciar al iniciar sesión en Windows» en «Configuración → Inicio y bandeja».
 - **Consulta de historial de varias GPU en una versión anterior**: 0.8.0 puede leer el historial de 0.7.0. Al volver a 0.7.0, las muestras o periodos agregados con los nuevos datos por GPU no muestran la lista de procesos. Las lecturas del sistema siguen disponibles.
 
@@ -483,7 +483,7 @@ Se añaden la ejecución de nuevas tareas, el reinicio del Explorador y la copia
 
 ### Cambios incompatibles
 
-- **Historial**: Tras actualizar, Historial empieza con registros nuevos y se reemplaza el archivo anterior del día actual. Para conservar los registros anteriores, es necesario [hacer una copia de la carpeta de historial](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史) antes de actualizar.
+- **Historial**: Tras actualizar, Historial empieza con registros nuevos y se reemplaza el archivo anterior del día actual. Para conservar los registros anteriores, es necesario [hacer una copia de la carpeta de historial](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history) antes de actualizar.
 
 ### Notas de actualización
 
@@ -608,5 +608,5 @@ Primera versión pública de Argus.
 ### Limitaciones conocidas
 
 - El programa aún carece de firma de código; Windows SmartScreen puede advertir de un «editor desconocido» en el primer inicio.
-- Los sensores internos de CPU requieren activar los sensores del kernel (servicio privilegiado y controlador PawnIO). Los procesadores y placas base compatibles se enumeran en [datos de hardware](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围).
+- Los sensores internos de CPU requieren activar los sensores del kernel (servicio privilegiado y controlador PawnIO). Los procesadores y placas base compatibles se enumeran en [datos de hardware](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility).
 - Otras limitaciones figuran en [problemas conocidos](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md).

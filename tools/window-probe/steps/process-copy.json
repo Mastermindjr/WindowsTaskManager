@@ -1,5 +1,5 @@
 {
-  "about": "进程的复制与详细信息面板（模拟快照）。经 sample 写入一个进程的累计计数、工作集峰值、虚拟地址空间、电源使用情况与命令行，经 data 写入详细信息查询结果，选中后截取面板的进程、资源与累计各节（深浅主题）。Ctrl+C 复制名称，Ctrl+Shift+C 复制详细信息，核对 inspectLayout.lastCopy。在 CPU 列与名称列上右键，核对“复制”子菜单中有 CPU 列且名称无重复，经键盘选择 CPU 列与命令行。核对快捷键说明中的复制与 Shift+滚轮。按应用视图中对选中的应用组分两次单击，核对第一次松开后立即取消选中，第二次单击后展开并选中，再单击时立即取消选中。",
+  "about": "Inject totals, peak working set, virtual space, power, command line and details. Capture process, resources and totals in both themes. Verify Ctrl+C name and Ctrl+Shift+C details via lastCopy. Open CPU and name menus, check one name and CPU entry, copy CPU and command line by keyboard. Check copy and Shift-wheel help. First release deselects a selected group, second click expands and selects, next deselects immediately.",
   "window": [1500, 900],
   "steps": [
     {"control":{"page":"processes","view":"list","details":"open","motion":"off","sort":"name","pointerOutside":true,

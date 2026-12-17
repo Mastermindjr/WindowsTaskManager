@@ -52,7 +52,7 @@ export const editionSummary = (edition: Edition, docsLang: DocsLang = "zh") => {
 };
 
 export const isDocsHome = (page: DocsPage) =>
-  page.data.source === "docs/README.md" || page.data.source === "docs-en/README.md";
+  /^(?:docs|docs-en)\/README\.md$/.test(page.data.source);
 
 export const pageDescription = (page: DocsPage, docsLang: DocsLang = docsLangOf(page)) =>
   isDocsHome(page) ? editionSummary(editionOf(page, docsLang), docsLang) : page.data.description;

@@ -175,7 +175,7 @@ Bu sürüm ayrıca yeni görevler için kimlik seçimi, işlemlerde çoklu seçi
 
 - **Ayrıcalıklı hizmet**: Yüklü sürümü yükseltmek, zaten yüklü olan ayrıcalıklı hizmeti güncellemeye çalışır. Taşınabilir sürüm hâlâ eski bir hizmeti kullanıyorsa veya yükleyici onu güncelleyemediyse “Ayarlar → İzinler → Ayrıcalıklı hizmet” altında “Hizmeti güncelle”ye tıklayın ve yükseltmeyi onaylayın. Hizmet güncellenene kadar ona bağlı değerler kullanılamaz; elle yapılan eylemler ve kurallar Argus'un kendi ayrıcalıklarıyla çalışır.
 - **CPU sıcaklığı**: Bu sürümden itibaren çekirdek sensörleri kapalıyken yeni CPU sıcaklığı toplanmaz. Daha önce kaydedilen geçmiş kullanılabilir kalır. Desteklenen x64 bilgisayarlarda CPU sıcaklığını göstermeye ve kaydetmeye devam etmek için “Ayarlar → İzinler” altında “Çekirdek sensörleri”ni etkinleştirin.
-- **0.5.0'dan yükseltme**: v0.5.0'ın yazdığı geçmiş dosyaları görüntülenemez. Yükseltme gününde kayda devam etmek o günün eski dosyasının da üzerine yazar. Bu dosyaları korumak için yükseltmeden önce Argus'tan çıkıp geçmiş klasörünü yedekleyin. [Eski sürümleri yükseltme ve verileri koruma](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据) (Çince) bölümüne bakın.
+- **0.5.0'dan yükseltme**: v0.5.0'ın yazdığı geçmiş dosyaları görüntülenemez. Yükseltme gününde kayda devam etmek o günün eski dosyasının da üzerine yazar. Bu dosyaları korumak için yükseltmeden önce Argus'tan çıkıp geçmiş klasörünü yedekleyin. [Eski sürümleri yükseltme ve verileri koruma](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data) (Çince) bölümüne bakın.
 - **0.4.x veya daha eski bir sürümden yükseltme**: Yalnızca boş bir değerle devre dışı bırakılmış genel kısayol, varsayılan Ctrl+Alt+Esc bileşimiyle yeniden etkinleşir. “Ayarlar → Klavye kısayolları” altında yeniden devre dışı bırakın. Yalnızca “Arayüz animasyonları” ayarlanmışsa “Pencere geçişleri” artık Windows'u izler. “Ayarlar → Animasyonlar” altında yeniden seçin. Argus Windows oturum açılışında başlamazsa “Ayarlar → Başlangıç ve sistem tepsisi” altında “Windows'ta oturum açılınca başlat”ı kapatıp yeniden açın.
 - **Çoklu GPU geçmişini eski bir sürümde görüntüleme**: 0.8.0, 0.7.0 geçmişini okuyabilir. 0.7.0'a geri döndükten sonra, yeni GPU başına verileri içeren örnek kareleri veya birleştirilmiş dönemler işlem listesini göstermez. Sistem değerleri kullanılabilir kalır.
 
@@ -483,7 +483,7 @@ Bu sürüm Yeni görev çalıştır, Windows Gezgini'ni yeniden başlatma ve bil
 
 ### Uyumsuz değişiklikler
 
-- **Geçmiş**: Yükseltmeden sonra Geçmiş sayfası yeni kayıtlarla başlar. Geçerli günün eski dosyasının yerine yenisi yazılır. Eski kayıtları korumak için önce [geçmiş klasörünü yedekleyin](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史).
+- **Geçmiş**: Yükseltmeden sonra Geçmiş sayfası yeni kayıtlarla başlar. Geçerli günün eski dosyasının yerine yenisi yazılır. Eski kayıtları korumak için önce [geçmiş klasörünü yedekleyin](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history).
 
 ### Yükseltme notları
 
@@ -608,5 +608,5 @@ Argus'un ilk herkese açık sürümü.
 ### Bilinen sorunlar
 
 - Program henüz kod imzalı değil; bu yüzden Windows SmartScreen ilk çalıştırmada "bilinmeyen yayımcı" uyarısı verebilir.
-- CPU'nun dahili sensörleri çekirdek sensörlerine (ayrıcalıklı hizmet ve PawnIO sürücüsü) ihtiyaç duyar; desteklenen işlemciler ve anakartlar için [donanım verileri](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围) (Çince) sayfasına bakın.
+- CPU'nun dahili sensörleri çekirdek sensörlerine (ayrıcalıklı hizmet ve PawnIO sürücüsü) ihtiyaç duyar; desteklenen işlemciler ve anakartlar için [donanım verileri](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility) (Çince) sayfasına bakın.
 - Diğer bilinen sorunlar için [bilinen sorunlar](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md) (Çince) sayfasına bakın.

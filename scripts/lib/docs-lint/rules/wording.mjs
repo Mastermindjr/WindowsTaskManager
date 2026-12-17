@@ -1,4 +1,4 @@
-// argus-wording: words the documents do not use (docs/development/docs-style.md#语气与用词
+// argus-wording: words the documents do not use (docs/development/docs-style.md#tone-and-wording
 // and #中英文排版), from the list in .markdownlint-cli2.jsonc: `words` as
 // [{ match: [...], message, except?: [...] }] and `patterns` as
 // [{ regex, message }]. Only the prose is read, not code, link addresses or

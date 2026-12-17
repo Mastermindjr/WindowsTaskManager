@@ -1,94 +1,94 @@
-# 历史记录与进程观察
+# History and process observation
 
-本页说明历史记录的文件格式、写入、后台维护、查询与历史事件，以及进程观察的模块与观察文件。
+This page describes the history file format, writing, background maintenance, queries, and history events, as well as the process observation module and observation file.
 
-## 历史记录
+## History
 
-`history/` 把系统读数和资源占用靠前的进程汇总为五秒帧，按 UTC 日保存。新写入的原始日文件为 v5（`ARGH\x05`），按分钟合并后为 v6（`ARGH\x06`）。0.8 写下的 v3 原始日文件与 v4 分钟合并文件保持直接兼容读取：升级时当天已打开的 v3 日文件在当天内继续按 v3 追加，跨 UTC 日后切换为 v5。0.6 之前的 v1/v2 日文件不读取。默认保留 30 天、上限 2 GiB，超过七天的日文件按分钟合并。
+`history/` aggregates system readings and the top resource-using processes into 5-second frames stored by UTC day. Newly written raw daily files use v5 (`ARGH\x05`), and minute-merged files use v6 (`ARGH\x06`). Version 0.8 v3 raw daily files and v4 minute-merged files remain directly readable: on upgrade, an already-open v3 daily file for the current day continues appending in v3 through the end of that day and switches to v5 after UTC day rollover. Pre-0.6 v1/v2 daily files are not read. By default, history keeps 30 days with a 2 GiB cap, and daily files older than 7 days are merged to one frame per minute.
 
-每帧另在五秒窗口提交边界（`flush_window`）根据窗口末次采样的进程名列表汇总进程数最多的 8 个程序及程序总数，避免逐秒重复排序与计数；程序按名称合并，不区分大小写。合并后每分钟保留最后一帧的计数。记录组的开关和进程上限从下一次采样生效。
+At each 5-second window commit boundary (`flush_window`), each frame also summarizes the top 8 programs by process count and the total program count from the window's last sampled process-name list, avoiding per-second sorting and counting; programs are grouped by name case-insensitively. After minute merging, each minute retains the counts from its last frame. Changes to recorded groups and the process limit take effect on the next sample.
 
-历史记录支持按时间查找最近一帧、统计占用、清除及过期清理。采样空档在曲线上留白。
+History supports finding the nearest frame by time, computing usage summaries, clearing records, and expiring old data. Sampling gaps appear as breaks in charts.
 
-实时记录、原始日索引和跨日查询共用 `index::gap`，历史页与 MCP 使用相同的判定。先检查停录、重启及睡眠。没有退出标记且前后帧起点相距至多 35 秒时，结合启动时间、清醒时钟与帧边界识别 10 秒或 30 秒的后台采样，容差为一帧。短间隔证据不足时返回 `unknown`。判定不补写样本，不改变帧的覆盖时长。已合并日仍按文件中保存的空档读取。
+Live recording, raw daily indexes, and cross-day queries share `index::gap`, so the **History** page and MCP use identical gap evaluation. Stopping recording, system restarts, and sleep are checked first. When no exit marker is present and adjacent frame starts are at most 35 seconds apart, startup time, awake clock, and frame boundaries are combined to recognize 10-second or 30-second background sampling with a one-frame tolerance. When evidence for a short interval is insufficient, `unknown` is returned. Gap evaluation never backfills samples or alters a frame's covered duration. Merged days continue reading the gaps stored in the file.
 
-### 文件与模块
+### Files and modules
 
-`history/` 按子模块组织，父文件放入口与对外接口：
+`history/` is organized into submodules, with entry points and public interfaces in the parent file:
 
-| 子模块 | 职责 |
+| Submodules | Responsibility |
 | --- | --- |
-| `options.rs`、`catalog.rs`、`recorder/` | 记录选项、通道目录、五秒帧录制、按程序名汇总与最近 10 分钟内存快照 |
-| `quant/`、`lz.rs` | 无偏分档量化、变长与位掩码编码、CRC-32C 校验，以及开放块因果 LZ77 与块压缩 |
-| `v5/` | v5 原始日文件格式：包封装、字典、预测编码、15 分钟列式封块、`.tail` 预写日志、`.idx` 检查点与 `.roll` 汇总 |
-| `minute_v6/` | v6 分钟合并日文件：逐分钟汇总、规范化舍入、五分钟系统/进程块与十五分钟汇总 |
-| `encoding.rs`、`minute.rs`、`checkpoints.rs`、`gpu_shares.rs` | 0.8 兼容的 v3/v4 读写、兼容检查点与多显卡进程 GPU 占比编码 |
-| `writer/` | 日文件打开与写入：采样线程暂存、`.tail` 两代轮换、后台 `argus-hist-seal` 封块线程与断尾恢复 |
-| `index/`、`summaries.rs` | 日索引构建、有界 LRU 缓存与空闲回收、解码缓存及 `.tail` 叠加 |
-| `reading.rs`、`series.rs`、`table/`、`events.rs` | 跨日帧/曲线/空档查询、并行区间进程表累计与历史资源事件扫描 |
-| `files.rs`、`maintenance.rs`、`usage.rs`、`directory.rs`、`migration.rs`、`health.rs` | 日文件清理与保留、空间统计、目录迁移、写入健康与跨权限核对（`standard_access.rs`） |
+| `options.rs`, `catalog.rs`, `recorder/` | Recording options, channel catalog, 5-second frame recording, per-program aggregation, and last-10-minute in-memory snapshots |
+| `quant/`, `lz.rs` | Unbiased tiered quantization, variable-length and bitmask encoding, CRC-32C checksums, and open-block causal LZ77 with block compression |
+| `v5/` | v5 raw daily file format: packet framing, dictionary, predictive coding, 15-minute columnar block sealing, `.tail` write-ahead log, `.idx` checkpoints, and `.roll` summaries |
+| `minute_v6/` | v6 minute-merged daily files: per-minute aggregation, canonical rounding, 5-minute system/process blocks, and 15-minute summaries |
+| `encoding.rs`, `minute.rs`, `checkpoints.rs`, `gpu_shares.rs` | 0.8-compatible v3/v4 reading and writing, legacy checkpoints, and multi-GPU per-process GPU share encoding |
+| `writer/` | Opening and writing daily files: sampling-thread staging, two-generation `.tail` rotation, background `argus-hist-seal` sealing thread, and truncated-tail recovery |
+| `index/`, `summaries.rs` | Daily index construction, bounded LRU cache with idle reclamation, decode cache, and `.tail` overlay |
+| `reading.rs`, `series.rs`, `table/`, `events.rs` | Cross-day frame/curve/gap queries, parallel range process-table aggregation, and historical resource event scanning |
+| `files.rs`, `maintenance.rs`, `usage.rs`, `directory.rs`, `migration.rs`, `health.rs` | Daily file cleanup and retention, storage accounting, directory migration, write health, and cross-privilege verification (`standard_access.rs`) |
 
-### 写入与退出
+### Writing and exit
 
-v5 按 15 分钟（至多 180 帧）列式封块。封块前，每提交一个五秒帧即向 `YYYY-MM-DD.tail` 追加带 CRC-32C 校验的帧记录，触发封块的末帧也先写入 `.tail`。到达一刻钟边界、满 180 帧、间隔超过一分钟或正常关闭时，后台线程 `argus-hist-seal` 把块封存进 `.hist` 与 `.proc`，采样线程不等待磁盘。`.tail` 分 `.tail` 与 `.tail1` 两代轮换，封块写入并刷盘后才删除它所覆盖的一代。
+v5 seals columnar blocks every 15 minutes (up to 180 frames). Before sealing, each committed 5-second frame appends a CRC-32C-checked frame record to `YYYY-MM-DD.tail`, including the final frame that triggers a block seal. At each quarter-hour boundary, after 180 frames, after a gap exceeding 1 minute, or during clean shutdown, the background thread `argus-hist-seal` seals the block into `.hist` and `.proc` without blocking the sampling thread on disk I/O. `.tail` rotates across two generations (`.tail` and `.tail1`), deleting the covered generation only after the sealed block is written and flushed to disk.
 
-`.tail` 无法打开或写入失败时，限频记录日志，改为直接向 `.hist` 与 `.proc` 写入因果 LZ 帧，记录不中断。重开时先在索引副本上校验、去重并重放未封存的完整 `.tail` 帧，再检查提交边界与尾部校验、截去断尾。无法恢复的损坏 `.tail` 改名为 `.tail.bad` 或 `.tail1.bad` 留在磁盘上，不予删除。
+If `.tail` cannot be opened or a write fails, Argus logs a rate-limited diagnostic and falls back to writing causal LZ frames directly into `.hist` and `.proc` without interrupting recording. On reopen, complete unsealed `.tail` frames are validated, deduplicated, and replayed onto a copy of the index first, before checking commit boundaries and tail checksums and truncating any partial tail. Unrecoverable corrupt `.tail` files are renamed to `.tail.bad` or `.tail1.bad` and left on disk rather than deleted.
 
 > [!NOTE]
-> 退出时采集阻塞超过两秒，宿主继续退出，尚未提交的末帧可能丢失。
+> If collection blocks for more than 2 seconds on exit, the host proceeds with shutdown and the uncommitted final frame may be lost.
 
-正常退出和启动更新安装程序后的退出路径，均给采样线程两秒保存末帧。
+Both normal exits and exits triggered after launching an update installer give the sampling thread 2 seconds to flush the final frame.
 
-### 精度
+### Precision
 
-读数按单位量化保存：每个值的误差不超过该单位所在分档显示步长的十分之一与数值万分之一中的较大者，零保持为零，事件阈值两侧不变。进程的磁盘与 I/O 速率另按进程速率分档，16 B/s 至 1,000,000 B/s 之间误差不超过 100 B/s，宽于系统字节速率的分档。各单位的分档与界限由 `quant.rs` 测试中的 `promised_bound` 核对。
+Readings are quantized by unit before saving: each value's error does not exceed the larger of one-tenth of the display step for its unit tier or 1/10,000 of the value; zero stays zero, and values on either side of event thresholds do not cross the threshold. Per-process disk and I/O rates use separate process-rate tiers with an error of at most 100 B/s between 16 B/s and 1,000,000 B/s—wider than system byte-rate tiers. Unit tiers and error bounds are verified by `promised_bound` in the `quant.rs` tests.
 
-以下几项超出这一界限：
+The following items exceed that bound:
 
-- 合并后进程每分钟的平均内存沿用原始日文件的内存网格，最多相差一个网格步长：1 MiB 至 128 MiB 之间最多约为界限的 1.6 倍。
-- 磁盘读写合计由读、写两项分别量化后相加，原始日文件中最多约为界限的 1.6 倍，合并后再加上合并的舍入。
-- 一分钟内的读数跨越分档边界（如 CPU 占用跨越 10%）时，该分钟取较粗一侧的误差。
+- Minute-merged per-process average memory reuses the raw daily file's memory grid, differing by at most one grid step—up to roughly 1.6× the bound between 1 MiB and 128 MiB.
+- Combined disk read/write sums the separately quantized read and write values, reaching up to roughly 1.6× the bound in raw daily files plus merge rounding after minute merging.
+- When readings within a single minute cross a tier boundary (for example, CPU usage crossing 10%), that minute inherits the coarser side's error bound.
 
-### 后台维护
+### Background maintenance
 
-后台维护在启动、跨 UTC 日和设置更新时运行，记录期间约每小时运行一次。维护先按天数和总字节数，从最早的日期移除整组文件；当前 UTC 日和仍在写入的日文件始终保留。
+Background maintenance runs at startup, on UTC day rollover, on settings updates, and roughly once per hour while recording. Maintenance first removes whole sets of files from the oldest days to enforce the day count and total byte caps; the current UTC day and any daily file still being written are always kept.
 
-分钟合并逐日写入独立的临时文件，刷新后原子替换主文件，再移除原明细和索引。分钟帧保存各通道的均值与极值、CPU 峰值和进程汇总。子分钟查询可通过 60,000 ms 的帧跨度识别精度。
+Minute merging writes each day to a separate temporary file, flushes and atomically replaces the main file, and then removes the original detail and index files. Minute frames store per-channel averages and extrema, peak CPU, and process summaries. Sub-minute queries detect minute resolution from the 60,000 ms frame span.
 
-每日空间估算以实际写入的五秒帧字节数乘以 17,280；缺少同配置的样本时，按开关和进程数折算。
+Daily storage usage is estimated by multiplying actual 5-second frame bytes written by 17,280; when no sample with the same configuration is available, it is estimated from the enabled groups and process count.
 
-### 查询
+### Queries
 
-曲线和区间进程表使用有效汇总，缺失或损坏时读取原始帧。最近十分钟的样本通过不可变快照供查询线程读取。
+Curves and range process tables read from valid summaries and fall back to raw frames if summaries are missing or damaged. The last 10 minutes of samples are exposed to the query thread through an immutable snapshot.
 
-历史曲线单次最多查询 100,000 个时间桶，区间进程表每行最多 4,096 个趋势点。
+A single history curve query returns at most 100,000 time buckets, and each row in the range process table carries at most 4,096 trend points.
 
-### 历史事件
+### History events
 
-历史事件按 UTC 自然分钟汇总已落盘的帧。CPU、温度、内存占用率、GPU、接收速率和磁盘读写合计各自按持续时间触发，阈值集中在 `history/events.rs` 的 `RULES`。
+History events aggregate flushed frames by UTC calendar minute. CPU, temperature, memory usage, GPU, receive rate, and combined disk read/write each trigger by sustained duration, with thresholds centralized in `RULES` in `history/events.rs`.
 
-两段均达标且中间相隔至多三分钟时合并，峰值和进程归属覆盖合并后的整个区间。十分钟及以上的记录空档沿用会话标记，逐段返回。
+Two qualifying segments separated by at most 3 minutes are merged, with peak values and process attribution spanning the merged interval. Recording gaps of 10 minutes or longer follow session markers and are returned as separate segments.
 
-扫描复用日索引，完整日期的分钟判定保存在有界的内存缓存中。日索引按最近使用保留在 24 MiB 以内，超出时先淘汰最久未读的一天；因此读过一次长范围后，短范围仍命中最近几天的索引。超过 45 秒未被查询的日索引由 `history::sweep_index_cache` 回收并回缩表容量，避免查看历史页后长期驻留内存。
+Scanning reuses daily indexes, and minute evaluations for completed days are stored in a bounded in-memory cache. Daily indexes are kept within 24 MiB on a least-recently-used basis, evicting the least-recently-read day first so short-range queries still hit recent days after a long-range query. Daily indexes unread for more than 45 seconds are evicted and their table capacity shrunk by `history::sweep_index_cache` so viewing the **History** page does not leave memory resident indefinitely.
 
-最近 500 个事件确定后，按需读取对应时段的进程汇总或明细，按进程名合并实例。
+Once the latest 500 events are determined, process summaries or detail records for those intervals are loaded on demand and instances are merged by process name.
 
-## 进程观察
+## Process observation
 
-`history/watch.rs` 与 `history/watch/` 实现[观察进程](../../guide/history.md#观察进程)：持续记录用户选定的程序及其之后启动的实例，不受历史排行榜的限制。观察文件与历史记录共用目录的租约、保留策略与迁移，因此是历史模块的子模块；其他代码经 `argus_core::watch` 引用。观察在采样线程上随采样记录。
+`history/watch.rs` and `history/watch/` implement [Process observation](../../guide/history.md#process-observation): continuously recording a user-selected program and any instances launched afterward without being bounded by the history top-process limit. Because the observation file shares the history directory's lease, retention policy, and migration, it is a submodule of history; other code references it via `argus_core::watch`. Observation records on the sampling thread alongside sampling.
 
-磁盘文件为历史目录下的 `program-watch.v2.bin`（`ARGWCH02` 第 2 版格式）。0.8.0 的 `program-watch.v1.bin`（`ARGWCH01`）在只读查询时直接解析；在录制或维护打开时，经临时文件 `program-watch.v2.upgrade-tmp` 原子升级为第 2 版，读数按第 2 版的量化精度保存。
+On disk, records are stored in `program-watch.v2.bin` (`ARGWCH02` v2 format) inside the history directory. Version 0.8.0 `program-watch.v1.bin` (`ARGWCH01`) files are parsed directly during read-only queries; when opened for recording or maintenance, they are atomically upgraded to v2 via a temporary file `program-watch.v2.upgrade-tmp`, storing readings at v2 quantization precision.
 
-第 2 版文件由头部、预写日志与段存储区组成。新记录点先写入 256 个定长预写日志槽（两组轮换），每满 128 点封存为一个不可变的列式压缩段，写入段存储区的空闲位置。被替代的字节（已封存点的日志槽、淘汰或压实前的旧段）只在包含替代写入的刷盘批次确认落盘后才清零或复用。刷盘由每个文件一条的后台线程执行，采样线程从不等待刷盘；回收被慢速刷盘挡住时，新数据暂存在内存中。关闭时最多等待 1 秒，超时则不经写入屏障写出内存中的数据。
+A v2 file consists of a header, a write-ahead log, and a segment store. New sample points are written first into 256 fixed-size WAL slots (rotating across two groups) and sealed every 128 points into an immutable columnar compressed segment written to free space in the segment store. Superseded bytes (WAL slots of sealed points and old segments prior to eviction or compaction) are zeroed or reused only after the flush batch containing their replacement writes is confirmed on disk. Flushing runs on a dedicated background thread per file so the sampling thread never waits on disk flushes; if reclamation is held up by a slow flush, new samples buffer in memory. Shutdown waits up to 1 second before writing buffered in-memory data without waiting on the write barrier.
 
-重开时，一条日志记录只有落在某个完好段的序号区间内才视为已封存，其余的按序号恢复。完好段之间出现序号缺口时报告一次损坏，并在头部的双槽确认块中记下已报告的位置，之后不再重复报告。
+On reopen, a WAL entry is treated as already sealed only if its sequence number falls within the sequence range of an intact segment; remaining entries are recovered in sequence order. If a sequence gap is found between intact segments, corruption is reported once and the reported position is recorded in a dual-slot acknowledgement block in the header so it is not reported repeatedly.
 
-`WatchRecorder` 将活动目录登记到 `ArcSwap` 表，并按代次向共享 `RwLock` 发布由 `WatchEntryRing`（已封存的 128 点列式压缩段）与 `ChunkedRing`（最近 10 分钟实时样本）组成的观察快照。`WatchRecorder::query_series` 克隆按块引用计数的快照句柄即可完成只读曲线查询，并按查询时间窗口跳过无关段，不阻塞采样线程；观察未在采样线程打开时回退到只读文件读取。
+`WatchRecorder` registers active directories in an `ArcSwap` table and publishes generation-stamped observation snapshots—composed of `WatchEntryRing` (sealed 128-point columnar segments) and `ChunkedRing` (the last 10 minutes of live samples)—to a shared `RwLock`. `WatchRecorder::query_series` clones a chunk-refcounted snapshot handle to run read-only curve queries, skipping segments outside the requested time window without blocking the sampling thread, and falling back to read-only file reads when observation is not open on the sampling thread.
 
-`history/watch/` 按子模块分工如下：
+Submodules under `history/watch/` are organized as follows:
 
-| 子模块 | 职责 |
+| Submodules | Responsibility |
 | --- | --- |
-| `watch.rs`、`identity.rs`、`program.rs`、`chunks.rs`、`series.rs` | 观察操作入口、程序身份认定、运行实例跟踪、`ChunkedRing` 近期样本与曲线视图组装 |
-| `v2/` | 第 2 版格式：122 字节 WAL 槽位编解码、14 列布局与 128 点列式压缩段、`WatchEntryRing` 写时复制环 |
-| `store/` | 观察文件存储（上限 7 天 / 131,072 点 / 32 MiB）、后台刷盘、按批次回收与段压实、断尾恢复及 v1 原子升级 |
+| `watch.rs`, `identity.rs`, `program.rs`, `chunks.rs`, `series.rs` | Observation action entry points, program identity verification, running-instance tracking, `ChunkedRing` recent samples, and curve view assembly |
+| `v2/` | v2 format: 122-byte WAL slot codec, 14-column layout and 128-point columnar compressed segments, and `WatchEntryRing` copy-on-write ring |
+| `store/` | Observation file storage (capped at 7 days / 131,072 points / 32 MiB), background flushing, batch-gated reclamation and segment compaction, truncated-tail recovery, and atomic v1 upgrades |

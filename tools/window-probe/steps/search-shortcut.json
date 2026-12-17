@@ -1,5 +1,5 @@
 {
-  "about": "检查各页面的搜索快捷键（Ctrl+F 与 /）及搜索框聚焦后切页的焦点交还：服务、启动、连接页留在当前页聚焦标题栏搜索框（服务页另测 / 键），历史页系统历史聚焦进程表搜索框、进程观察子页无搜索框时回退到进程页，设置页与组件页聚焦左侧分组搜索框，性能页与关于页转到进程页并聚焦标题栏搜索框；进程页聚焦搜索框后按 Ctrl+2 切到性能页时焦点交回页面本身、再按 Ctrl+1 仍可切回进程页，设置页分组搜索框聚焦后按 Ctrl+Tab 切页同样交回焦点并保持快捷键可用。依赖 `page`、`preference`、`keys` 控制及 `inspectLayout` 的 `page`、`keyboardFocus`（`titleSearch`、`settingsSearch`、`componentsSearch`、`historySearch`、`page`、`other` 或 `null`）字段。",
+  "about": "Check Ctrl+F and slash via page, preference and keys. Services, Startup and Connections focus titleSearch in place. System History uses historySearch. Process watch, Performance and About fall back to Processes. Settings and Widgets use settingsSearch and componentsSearch. Verify page and keyboardFocus return to the page after Ctrl+2 then Ctrl+1 from process search and Ctrl+Tab from settings search. Shortcuts stay active.",
   "window": [1200, 760],
   "steps": [
     { "control": { "page": "services", "pointerOutside": true }, "wait": 300 },

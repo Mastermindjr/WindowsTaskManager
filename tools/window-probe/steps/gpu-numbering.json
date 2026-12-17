@@ -1,5 +1,5 @@
 {
-  "about": "用 sample 按核显、独显的顺序提供两块显卡，用 data 按相反的设备标识顺序提供历史通道。通过 preference 恢复两条轨道，核对 history.lanes、悬停进程和读数选择框的 history.chooser.devices。移除核显后核对原轨道显示型号、独显改为 GPU 0。通过 taskbarMonitor、desktopMonitor 和 monitors.taskbarLabels 核对任务栏编号、桌面读数与设备键。",
+  "about": "Supply integrated then discrete GPUs with history channels in reverse ID order. Restore both tracks and check history.lanes, hover processes and history.chooser.devices. Remove integrated graphics and check retained model and discrete GPU 0. Verify taskbarMonitor, desktopMonitor and monitors.taskbarLabels numbering, readings and keys.",
   "window": [1024, 768],
   "steps": [
     {"control":{"sample":{"set":{"/timestamp":1792731865000,"/hardware/gpus":[

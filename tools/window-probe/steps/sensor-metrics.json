@@ -1,5 +1,5 @@
 {
-  "about": "核对只有部分电脑提供的读数：GPU 热点温度、显存温度、内存温度与主板风扇。模拟快照没有这些读数时，组件页的表格与阈值表不列出它们；经 `sample` 加入后列出，分别勾选后桌面监控依次显示，偏高的热点温度（96 °C，内置阈值 95 °C）变色。多个主板风扇各占一行，首行取最高转速。随后去掉这些读数：已选中的选项保留，读数显示原因。捕获组件页、阈值表、桌面监控与替身任务栏。选项的测试锚点为 `desktopMetrics-<行>-<读数>`。",
+  "about": "Verify absent GPU hotspot, VRAM and RAM temperatures and board fans initially stay out of Widgets and thresholds. Add via sample and select desktopMetrics-<row>-<reading>. Check order, warning color at 96 °C above 95 °C and separate fan rows with maximum speed first. Remove metrics but retain selections and reasons. Capture Widgets, thresholds and both monitors.",
   "window": [1100, 900],
   "steps": [
     {"control":{"page":"components"}},

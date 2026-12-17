@@ -10,14 +10,14 @@ import { autocorrectSupported, maskFences, unmask } from "../lib/docs-lint/autoc
 import { clearListings, existence, globToRegExp } from "../lib/docs-lint/paths.mjs";
 import { checkReferences, findReferences, maskCode } from "../lib/docs-lint/references.mjs";
 import rules from "../lib/docs-lint/rules.mjs";
-import { AUTOCORRECT, EXCLUDED, PAGES, PAGES_EN, PUBLIC, isAutocorrectTarget, isMarkdownlintTarget, targets } from "../lib/docs-lint/scope.mjs";
+import { AUTOCORRECT, EXCLUDED, PAGES, PUBLIC, isAutocorrectTarget, isMarkdownlintTarget, targets } from "../lib/docs-lint/scope.mjs";
 import { sentences } from "../lib/docs-lint/tokens.mjs";
 
 const root = join(import.meta.dirname, "..", "..");
 const config = parseJsonc(readFileSync(join(root, ".markdownlint-cli2.jsonc"), "utf8"));
 
-/** The errors one rule reports for a page of docs/ (its parameters from the repository's configuration, then `options`). */
-async function check(rule, markdown, options = {}, name = "docs/guide/sample.md") {
+/** The errors one rule reports for a matching fixture (its parameters from the repository's configuration, then `options`). */
+async function check(rule, markdown, options = {}, name = config.config[rule].include.includes("docs/**") ? "docs/guide/sample.md" : "readme/README.zh-CN.md") {
   const results = await lint({ strings: { [name]: markdown }, config: { default: false, [rule]: { ...config.config[rule], ...options } }, customRules: rules });
   return results[name].filter((error) => error.ruleNames.includes(rule));
 }
@@ -38,7 +38,7 @@ function repository(files) {
 }
 
 test("the configuration lists the files scope.mjs checks and configures every rule", () => {
-  assert.deepEqual(config.globs, [...PAGES, ...PAGES_EN, ...PUBLIC]);
+  assert.deepEqual(config.globs, [...PAGES, ...PUBLIC]);
   assert.deepEqual(config.ignores, EXCLUDED);
   assert.deepEqual(config.overrides[0].filter, PUBLIC);
   for (const rule of rules) {
@@ -49,18 +49,16 @@ test("the configuration lists the files scope.mjs checks and configures every ru
   }
 });
 
-test("each tool's files: docs pages for everything, public Markdown for structure, AGENTS.md and the changelog for neither", () => {
-  assert(isMarkdownlintTarget("docs/guide/settings.md"));
-  assert(isMarkdownlintTarget("docs-en/guide/settings.md") && !isAutocorrectTarget("docs-en/guide/settings.md"));
-  assert(isMarkdownlintTarget("readme/README.ja.md") && isMarkdownlintTarget(".github/CONTRIBUTING.md") && isMarkdownlintTarget(".github/contributing/CONTRIBUTING.ja.md"));
+test("each tool's files: English docs for structure and links, public Markdown for structure, AGENTS.md and the changelog for neither", () => {
+  assert(isMarkdownlintTarget("docs/guide/settings.md") && !isAutocorrectTarget("docs/guide/settings.md"));
+  assert(isMarkdownlintTarget("readme/README.ja.md") && isMarkdownlintTarget(".github/CONTRIBUTING.md"));
   assert(!isMarkdownlintTarget("docs/AGENTS.md") && !isMarkdownlintTarget("changelog/zh-CN.md") && !isMarkdownlintTarget("crates/argus-core/README.md"));
   assert(isAutocorrectTarget("readme/README.zh-TW.md") && !isAutocorrectTarget("readme/README.ja.md") && !isAutocorrectTarget(".github/AGENTS.md"));
-  assert(isAutocorrectTarget(".github/contributing/CONTRIBUTING.zh-TW.md") && !isAutocorrectTarget(".github/contributing/CONTRIBUTING.ja.md"));
   assert(AUTOCORRECT.every((glob) => !globToRegExp(glob).test("changelog/zh-CN.md")));
   assert(globToRegExp("docs/**/*.md").test("docs/x.md") && globToRegExp("docs/**/*.md").test("docs/a/b/x.md") && !globToRegExp("README*.md").test("docs/README.md"));
-  const all = ["docs/a.md", "docs/AGENTS.md", "README.md", "readme/README.en.md", "src/x.rs"];
-  assert.deepEqual(targets(all), { markdownlint: ["docs/a.md", "README.md", "readme/README.en.md"], autocorrect: ["docs/a.md", "README.md"], outside: [] });
-  assert.deepEqual(targets(all, ["src/x.rs", "readme/README.en.md"]), { markdownlint: ["readme/README.en.md"], autocorrect: [], outside: ["src/x.rs"] });
+  const all = ["docs/a.md", "docs/AGENTS.md", "README.md", "readme/README.zh-CN.md", "src/x.rs"];
+  assert.deepEqual(targets(all), { markdownlint: ["docs/a.md", "README.md", "readme/README.zh-CN.md"], autocorrect: ["readme/README.zh-CN.md"], outside: [] });
+  assert.deepEqual(targets(all, ["src/x.rs", "readme/README.zh-CN.md"]), { markdownlint: ["readme/README.zh-CN.md"], autocorrect: ["readme/README.zh-CN.md"], outside: ["src/x.rs"] });
   assert.deepEqual(targets(all, []).markdownlint, [], "named files that are all missing check nothing");
 });
 

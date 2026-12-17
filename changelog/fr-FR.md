@@ -175,7 +175,7 @@ Le [guide d’utilisation](https://github.com/Ray-lea/Argus/blob/main/docs/guide
 
 - **Service privilégié**: La mise à niveau de la version installée tente de mettre à jour le service privilégié déjà installé. Si la version portable utilise toujours un ancien service ou si son actualisation par le programme d’installation a échoué, cliquez sur « Mettre le service à jour » dans « Paramètres → Autorisations → Service privilégié » et accordez l’autorisation d’administrateur. D’ici là, les mesures qui dépendent du service manquent et les actions manuelles et règles s’exécutent avec les privilèges d’Argus.
 - **Température du CPU**: À partir de cette version, aucune nouvelle température du CPU n’est recueillie lorsque les capteurs du noyau sont désactivés. L’historique enregistré reste consultable. Sur les ordinateurs x64 compatibles, activez « Capteurs du noyau » dans « Paramètres → Autorisations » pour continuer à afficher et enregistrer la température.
-- **Mise à niveau depuis la version 0.5.0**: Les fichiers d’historique écrits par v0.5.0 ne sont pas consultables. Poursuivre l’enregistrement le jour de la mise à niveau écrase aussi l’ancien fichier du jour. Pour les conserver, quittez Argus et sauvegardez le dossier d’historique avant la mise à niveau. Voir [Mise à niveau des anciennes versions et données](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据) (en chinois).
+- **Mise à niveau depuis la version 0.5.0**: Les fichiers d’historique écrits par v0.5.0 ne sont pas consultables. Poursuivre l’enregistrement le jour de la mise à niveau écrase aussi l’ancien fichier du jour. Pour les conserver, quittez Argus et sauvegardez le dossier d’historique avant la mise à niveau. Voir [Mise à niveau des anciennes versions et données](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data) (en chinois).
 - **Mise à niveau depuis la version 0.4.x ou antérieure**: Un raccourci global désactivé uniquement par une valeur vide est réactivé avec la combinaison par défaut Ctrl+Alt+Esc. Vous pouvez le désactiver de nouveau dans « Paramètres → Raccourcis clavier ». Si seul « Animations de l’interface » avait été réglé, « Transitions de fenêtres » suit Windows. Vous pouvez refaire ce choix dans « Paramètres → Animations ». Si Argus ne démarre pas à l’ouverture de session Windows, désactivez puis réactivez « Lancer à l’ouverture de session Windows » dans « Paramètres → Démarrage et zone de notification ».
 - **Consultation de l’historique de plusieurs GPU avec une ancienne version**: La version 0.8.0 peut lire l’historique de 0.7.0. Après un retour à 0.7.0, les échantillons ou périodes agrégées contenant les nouvelles données par GPU n’affichent pas de liste de processus. Les mesures du système restent consultables.
 
@@ -483,7 +483,7 @@ Ajout de l’exécution de nouvelles tâches, du redémarrage de l’Explorateur
 
 ### Changements incompatibles
 
-- **Historique**: Après mise à jour, la page Historique commence de nouveaux enregistrements et remplace l’ancien fichier du jour. Pour conserver les anciens enregistrements, une [sauvegarde du dossier d’historique](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史) est nécessaire au préalable.
+- **Historique**: Après mise à jour, la page Historique commence de nouveaux enregistrements et remplace l’ancien fichier du jour. Pour conserver les anciens enregistrements, une [sauvegarde du dossier d’historique](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history) est nécessaire au préalable.
 
 ### Remarques sur la mise à jour
 
@@ -608,5 +608,5 @@ Première version publique d’Argus.
 ### Limitations connues
 
 - Le programme n’est pas encore signé ; Windows SmartScreen peut signaler un « éditeur inconnu » au premier lancement.
-- Les capteurs internes du CPU nécessitent l’activation des capteurs du noyau (service privilégié et pilote PawnIO). Les processeurs et cartes mères compatibles figurent dans les [données matérielles](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围).
+- Les capteurs internes du CPU nécessitent l’activation des capteurs du noyau (service privilégié et pilote PawnIO). Les processeurs et cartes mères compatibles figurent dans les [données matérielles](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility).
 - Les autres limitations figurent dans les [problèmes connus](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md).

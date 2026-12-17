@@ -63,7 +63,7 @@ const manyEvents = {
   })),
 };
 const steps = {
-  about: '历史页的时间范围：快捷范围的下拉列表与键盘选择、自定义范围对话框，以及带 30 天热力图和事件列表的概览；最小窗口（640×480）中快捷范围、日历与事件依次向下排列，滚动对话框可见全部。随后不改变窗口大小，依次在界面缩放 100%、150% 与 125% 下经 `reveal` 滚到第一条事件（锚点 `history-event-first`）、最右一列中可选的最后一天（`history-day-right`）与今天（`history-day-today`）并单击，由检查字段 `history.pickerState` 核对范围随之改变（待应用的范围 `range`、其首日在日历中的列 `column`、是否等待选择末日 `picking`、是否显示概览 `overview`）：单击今天结束选择，事件列表列出范围首日起的事件，下一种缩放下仍有今天的事件可单击；放大后日历的七列等宽收窄。最后恢复 100%，单击“显示 30 天概览与事件”（`history-picker-overview`）收起概览，捕获只有日历的对话框。62 天的逐小时数据与事件按模拟快照的时间推算，由 fixtures/history-picker.mjs 生成，不要手改本文件。',
+  about: 'Check quick ranges by dropdown and keyboard, custom dates and the 30-day heatmap and events. At 640 × 480 scroll through stacked shortcuts, calendar and events. At 100%, 150% and 125% reveal and click history-event-first, history-day-right and history-day-today. Check history.pickerState range, column, picking and overview. Today completes selection and events start at the first day, keeping today available. Check seven equal columns. Restore 100%, collapse history-picker-overview and capture calendar only. Regenerate 62 days of hourly readings and events relative to mock time with fixtures/history-picker.mjs.',
   window: [1280, 900],
   steps: [
     // ui-shots waits for the instance to settle after each step; only the

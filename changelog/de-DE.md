@@ -175,7 +175,7 @@ Die [Anleitung](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/a
 
 - **Privilegierter Dienst**: Beim Upgrade der installierten Version versucht das Installationsprogramm, einen bereits installierten privilegierten Dienst zu aktualisieren. Nutzt die portable Version noch einen alten Dienst oder konnte das Installationsprogramm ihn nicht aktualisieren, klicken Sie unter „Einstellungen → Berechtigungen → Privilegierter Dienst“ auf „Dienst aktualisieren“ und bestätigen Sie die Administratorfreigabe. Bis dahin fehlen die vom Dienst abhängigen Werte. Manuelle Aktionen und Regeln laufen mit den Rechten von Argus.
 - **CPU-Temperatur**: Ab dieser Version werden bei ausgeschalteten Kernelsensoren keine neuen CPU-Temperaturen erfasst. Der bisherige Verlauf bleibt einsehbar. Schalten Sie auf unterstützten x64-Rechnern unter „Einstellungen → Berechtigungen“ die Option „Kernelsensoren“ ein, um die Temperatur weiter anzuzeigen und aufzuzeichnen.
-- **Upgrade von 0.5.0**: Verlaufsdateien aus v0.5.0 lassen sich nicht anzeigen. Wird am Tag des Upgrades weiter aufgezeichnet, wird auch die alte Datei dieses Tages überschrieben. Zum Erhalt der Dateien beenden Sie vor dem Upgrade Argus und sichern Sie den Verlaufsordner. Siehe [Upgrade von älteren Versionen und Daten](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据) (auf Chinesisch).
+- **Upgrade von 0.5.0**: Verlaufsdateien aus v0.5.0 lassen sich nicht anzeigen. Wird am Tag des Upgrades weiter aufgezeichnet, wird auch die alte Datei dieses Tages überschrieben. Zum Erhalt der Dateien beenden Sie vor dem Upgrade Argus und sichern Sie den Verlaufsordner. Siehe [Upgrade von älteren Versionen und Daten](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data) (auf Chinesisch).
 - **Upgrade von 0.4.x oder älter**: Ein nur durch einen leeren Wert deaktiviertes globales Tastenkürzel wird mit der Standardkombination Ctrl+Alt+Esc wieder aktiv. Unter „Einstellungen → Tastenkombinationen“ lässt es sich erneut deaktivieren. Wurde nur „Oberflächenanimationen“ eingestellt, folgt „Fensterübergänge“ jetzt Windows. Unter „Einstellungen → Animationen“ können Sie die Einstellung erneut wählen. Startet Argus nach der Windows-Anmeldung nicht, schalten Sie „Bei Windows-Anmeldung starten“ unter „Einstellungen → Autostart und Infobereich“ aus und wieder ein.
 - **Verlauf mehrerer GPUs mit älterer Version anzeigen**: 0.8.0 kann Verlaufsdaten aus 0.7.0 lesen. Nach der Rückkehr zu 0.7.0 erscheint für Messungen und zusammengefasste Zeiträume mit den neuen GPU-Einzeldaten keine Prozessliste. Die Systemmesswerte bleiben einsehbar.
 
@@ -483,7 +483,7 @@ Neu sind das Ausführen neuer Aufgaben, der Explorer-Neustart und das Kopieren d
 
 ### Inkompatible Änderungen
 
-- **Verlauf**: Nach dem Update beginnt die Verlaufsseite mit neuen Aufzeichnungen; die alte Datei des aktuellen Tages wird ersetzt. Zum Erhalten alter Aufzeichnungen muss zuvor der [Verlaufsordner gesichert](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史) werden.
+- **Verlauf**: Nach dem Update beginnt die Verlaufsseite mit neuen Aufzeichnungen; die alte Datei des aktuellen Tages wird ersetzt. Zum Erhalten alter Aufzeichnungen muss zuvor der [Verlaufsordner gesichert](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history) werden.
 
 ### Hinweise zur Aktualisierung
 
@@ -608,5 +608,5 @@ Die erste öffentliche Version von Argus.
 ### Bekannte Einschränkungen
 
 - Das Programm ist noch nicht codesigniert. Windows SmartScreen kann beim ersten Start vor einem „unbekannten Herausgeber“ warnen.
-- Interne CPU-Sensoren erfordern aktivierte Kernelsensoren (privilegierter Dienst und PawnIO-Treiber). Unterstützte Prozessoren und Mainboards stehen unter [Hardwaredaten](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围).
+- Interne CPU-Sensoren erfordern aktivierte Kernelsensoren (privilegierter Dienst und PawnIO-Treiber). Unterstützte Prozessoren und Mainboards stehen unter [Hardwaredaten](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility).
 - Weitere Einschränkungen stehen unter [Bekannte Probleme](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md).

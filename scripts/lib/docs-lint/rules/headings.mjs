@@ -1,4 +1,4 @@
-// argus-headings: how headings are used (docs/development/docs-style.md#页面结构).
+// argus-headings: how headings are used (docs/development/docs-style.md#page-structure).
 // A heading is followed by text before the next heading; a heading with
 // subsections has at least two of them; headings hold no links, have no
 // numbers in front, are not wholly bold or code, and go down to level 4 at
@@ -8,7 +8,7 @@ import { applies, blockKind, blocks, headingContent, headingLevel, ofType, setti
 
 // 1. 安装, 1、安装, 一、安装, 第一章 (a version such as 0.6 版 is not a number in front).
 const NUMBERED = /^(?:\d+[.、)）](?!\d)|[一二三四五六七八九十]+[、.．]|第[一二三四五六七八九十百\d]+[章节部分篇])/u;
-// Steps (docs-style.md#分步): "1. 标题", "2. 标题" in order at one level, which
+// Steps (docs-style.md#steps): "1. 标题", "2. 标题" in order at one level, which
 // the website shows as a step list. Any other heading at that level or above
 // ends the steps.
 const STEP = /^(\d+)\. \S/u;

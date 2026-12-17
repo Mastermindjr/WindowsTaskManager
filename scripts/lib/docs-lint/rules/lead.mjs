@@ -1,6 +1,6 @@
 // argus-lead: the block after the page's title is the lead, a paragraph of at
 // most 150 characters; the website shows it as the page's summary
-// (docs/development/docs-style.md#页面结构).
+// (docs/development/docs-style.md#page-structure).
 import { t } from "../../console-language.mjs";
 import { applies, blockKind, blocks, excerpt, headingContent, headingLevel, length, settings, textOf } from "../tokens.mjs";
 

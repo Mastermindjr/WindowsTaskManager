@@ -1,44 +1,44 @@
-# 设置
+# Settings
 
-本页介绍设置页的布局与通用行为。各分组的设置项、取值、默认值与作用分别在子页面中说明，**权限**分组中的内核传感器与系统任务管理器替换也各有一页。
+This page covers the layout and general behavior of the Settings page. Settings, options, defaults, and effects for each section are documented on their respective subpages, and Kernel sensors and Replace Task Manager under **Permissions** each have dedicated pages as well.
 
-设置页左侧列出各分组的完整名称，宽度随界面语言和字号调整，列表最上方提供搜索框，可输入关键词实时筛选当前页面的设置项（按 Ctrl+F 可直接定位到搜索框，按 Esc 清除搜索）。列表跟随滚动标出当前位置，单击分组可直接跳转。窗口较宽时，设置内容随窗口适当加宽，最宽 960 px，其余空间留在两侧；窗口较窄时，设置内容占满可用宽度。
+The left sidebar lists the full name of each section, sizing its width to the display language and font size. A search box at the top of the list filters settings on the page in real time (press Ctrl+F to focus it and Esc to clear). The sidebar highlights the current section as you scroll, and clicking a section jumps directly to it. In wide windows, settings content expands up to 960 px with remaining space centered on the sides; in narrow windows, it fills the available width.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="../images/guide/settings-dark.png">
-<img src="../images/guide/settings-light.png" alt="设置页：左侧列出语言与外观、启动与后台、快捷键、权限、动画、数据与历史、AI 访问、规则与更新等分组，右侧显示语言与外观分组的界面语言、主题、导航栏位置等设置项">
+<source media="(prefers-color-scheme: dark)" srcset="../images/guide/settings-en-dark.png">
+<img src="../images/guide/settings-en-light.png" alt="Settings page: the left sidebar lists Language and appearance, Startup and tray, Keyboard shortcuts, Permissions, Animations, Data and history, AI access, Rules, and Updates, while the right pane displays Language and appearance options including Display language, Theme, and Navigation position">
 </picture>
 
-功能关闭时，仅在功能开启时生效的设置项收起，分组中只保留开关，开启后展开；搜索时，收起的设置项照常列出。
+When a feature is off, settings that apply only while it is on collapse so the section shows just the toggle, expanding once turned on; searching still lists collapsed settings.
 
-进程、服务、启动项和连接列表分别记住排序列及方向；视图、常用筛选、导航栏、刷新间隔等偏好也随配置保存。
+The Processes, Services, Startup, and Connections lists each remember their sort column and direction; views, common filters, navigation layout, refresh intervals, and other preferences are also saved automatically.
 
-启动时设置文件持续被占用，Argus 会保留原文件，以默认值运行。解除占用后重新启动即可恢复设置。暂停的功能与等待时间见[已知问题](../known-issues.md)。
+If the settings file remains locked at startup, Argus leaves the existing file untouched and runs with default settings; once the lock is released, restart Argus to restore your settings. For paused features and wait times, see [Known issues](../known-issues.md).
 
-## 内核传感器
+## Kernel Sensors
 
-**权限**分组的**内核传感器**开关默认关闭，仅在 x64 系统上提供；开启、驱动准备与故障处理见[内核传感器](settings/kernel-sensors.md)。
+The **Kernel sensors** toggle under **Permissions** is off by default and available on x64 systems only. For enabling, driver preparation, and troubleshooting, see [Kernel sensors](settings/kernel-sensors.md).
 
-## AI 访问
+## AI Access
 
-**AI 访问**分组默认关闭；配置方法、可查询与不提供的数据见[AI 访问](settings/ai-access.md)。
+The **AI access** section is off by default. For client setup and what data is exposed or excluded, see [AI access](settings/ai-access.md).
 
-## 更新
+## Updates
 
-自动检查、更新通道、下载线路与签名校验见[更新](settings/updates.md)。
+For automatic checks, update channels, download sources, and signature verification, see [Updates](settings/updates.md).
 
-## 导入与导出
+## Import and Export
 
-以管理员身份运行时，选择配置文件或保存位置期间仍可操作主窗口。配置导入、导出与 CSV 导出一次只打开一个文件选择窗口。
+When running as administrator, the main window remains interactive while choosing a configuration file or save location. Only one file picker opens at a time across configuration import, export, and CSV export.
 
-**设置 → 导入与导出**的**配置文件**卡片可将设置与界面偏好保存为 `.json` 文件，在另一台电脑或重新安装后导入。单击**导出**并选择保存位置即可导出，文件包含改动过的设置、监控与托盘选项、进程规则，以及列宽、排序、筛选、导航栏、缩放与字体等界面偏好。
+The **Configuration file** card under **Settings → Import and export** saves settings and interface preferences to a `.json` file for importing on another computer or after reinstalling. Click **Export…** and choose a save location; the file includes modified settings, monitor and tray options, process rules, and interface preferences such as column widths, sort orders, filters, navigation layout, scale, and fonts.
 
-下列与本机、当前安装或隐私相关的项不会导出，导入时保留本机现有的值：
+The following machine-, installation-, or privacy-specific items are excluded from export and keep their existing local values on import:
 
-- 历史记录数据与历史记录文件夹
-- **登录 Windows 时启动**、管理员运行与内核传感器
-- **允许 AI 客户端访问**
-- **硬件加速**与**渲染 GPU**
-- 主窗口与桌面监控在屏幕上的位置
+- Recorded history data and the history folder
+- **Start when signing in to Windows**, **Run as administrator**, and **Kernel sensors**
+- **Allow AI clients**
+- **Hardware acceleration** and **Rendering GPU**
+- Screen positions of the main window and desktop monitor
 
-单击**导入**并选择配置文件后，Argus 校验文件并显示其导出版本与时间。单击**导入并重新启动**后，当前设置与界面偏好整体替换为文件中的配置，文件中未记录的设置恢复默认值，随后 Argus 重新启动以应用新配置。超过 4 MiB 的文件、其他程序的文件和由较新版本 Argus 导出的配置文件无法导入。
+Click **Import…** and select a configuration file; Argus validates it and shows the version and time it was exported from. Click **Import and restart** to replace current settings and interface preferences with the file's configuration (resetting unlisted settings to defaults) and restart Argus to apply them. Files over 4 MiB, files from other programs, and files exported by a newer version of Argus cannot be imported.

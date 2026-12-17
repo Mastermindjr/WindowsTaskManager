@@ -30,7 +30,7 @@ jobs:
       - name: Tag is on main
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
-            echo "::error::$GITHUB_REF_NAME 不在 main 上；用 git push --atomic origin main $GITHUB_REF_NAME 一起推送"
+            echo "::error::$GITHUB_REF_NAME is outside main. Push both with git push --atomic origin main $GITHUB_REF_NAME"
             exit 1
           }
 
@@ -131,22 +131,22 @@ jobs:
           # Installed for all users (the runner is an administrator), so the entry is under HKLM.
           $key = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Argus"
           $p = Start-Process $setup -ArgumentList "/S", "/D=$dir" -WindowStyle Hidden -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "安装程序退出码 $($p.ExitCode)" }
+          if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)" }
           foreach ($file in "argus.exe", "uninstall.exe") {
-            if (-not (Test-Path (Join-Path $dir $file))) { throw "安装后缺少 $file" }
+            if (-not (Test-Path (Join-Path $dir $file))) { throw "Missing $file after installation" }
           }
           $entry = Get-ItemProperty $key
-          if ($entry.DisplayVersion -ne $env:VERSION) { throw "卸载项的版本是 $($entry.DisplayVersion)" }
+          if ($entry.DisplayVersion -ne $env:VERSION) { throw "Unexpected uninstall entry version $($entry.DisplayVersion)" }
           $shown = (Get-Item (Join-Path $dir "argus.exe")).VersionInfo.ProductVersion
-          if ($shown -ne $env:VERSION) { throw "argus.exe 的版本是 $shown" }
-          if ($entry.Publisher -ne "Argus contributors") { throw "卸载项的发布者是 $($entry.Publisher)" }
+          if ($shown -ne $env:VERSION) { throw "Unexpected argus.exe version $shown" }
+          if ($entry.Publisher -ne "Argus contributors") { throw "Unexpected uninstall entry publisher $($entry.Publisher)" }
           # The installed image updates through the installer. Administrator and
           # Task Manager copies count by their protected folders and records
           # (unit tests in src-gpui/src/updater.rs), which the runner cannot set up.
           function Assert-UpdateKind($exe, $expected) {
             $probe = Start-Process $exe -ArgumentList "--argus-updater-check" -WindowStyle Hidden -PassThru
-            if (-not $probe.WaitForExit(30000)) { $probe.Kill(); throw "更新安装类型检查超时：$exe" }
-            if ($probe.ExitCode -ne $expected) { throw "更新安装类型错误：$exe（$($probe.ExitCode)）" }
+            if (-not $probe.WaitForExit(30000)) { $probe.Kill(); throw "Update installation type check timed out for $exe" }
+            if ($probe.ExitCode -ne $expected) { throw "Unexpected update installation type for $exe ($($probe.ExitCode))" }
           }
           Assert-UpdateKind (Join-Path $dir "argus.exe") 0
           $copies = Join-Path $env:RUNNER_TEMP "argus-update-copies"
@@ -306,7 +306,7 @@ jobs:
 
           ---
 
-          [代码签名策略（Code signing policy）](https://github.com/Ray-lea/Argus/blob/main/README.md#code-signing-policy) · [Code signing policy (English)](https://github.com/Ray-lea/Argus/blob/main/readme/README.en.md#code-signing-policy)
+          [Code signing policy](https://github.com/Ray-lea/Argus/blob/main/README.md#code-signing-policy)
           POLICY
           if [[ "$VERSION" == *-* ]]; then
             gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --prerelease \

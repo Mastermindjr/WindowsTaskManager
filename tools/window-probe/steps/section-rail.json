@@ -1,5 +1,5 @@
 {
-  "about": "检查组件页与设置页左侧的分组列表与顶部搜索框：单击分组跳转、滚轮滚动后标记跟随、从托盘设置入口打开时回到托盘分组，在两页搜索框输入关键词筛选设置项、核对无结果空态与清除按钮及 Esc 清除，核对宽窗口下卡片列不超过 960 px，并捕获深浅主题与窄窗口（不显示列表）的画面。`inspectLayout.sections` 记录两页列表当前标出的分组、卡片列左边与宽度以及筛选后的可见分组与卡片数；搜索框和分组的测试锚点为 `<页面>-search`、`<页面>-search-clear` 与 `<页面>-nav-<分组>`。",
+  "about": "Check Widgets and Settings side groups, click navigation, wheel tracking and tray group entry. Search cards, empty states, clear buttons and Escape. Cap card width at 960 px. Capture both themes and narrow layouts without rail. Inspect sections for highlighted group, left edge, width and filtered groups and counts. Use <page>-search, <page>-search-clear and <page>-nav-<group>.",
   "window": [1200, 760],
   "steps": [
     {"control":{"page":"components","pointerOutside":true},"inspect":"layout","label":"components-top","expect":{"sections.components":"tray"},"capture":"components-top-dark"},

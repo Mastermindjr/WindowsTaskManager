@@ -8,9 +8,9 @@
 
 <!-- languages:start · node scripts/lang-bar.mjs -->
 <p align="center">
-  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
+  <a href="README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
   <a href="README.zh-TW.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-TW-inactive-dark.svg"><img src="../docs/images/languages/zh-TW-inactive-light.svg" alt="繁體中文" height="32"></picture></a>
-  <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
   <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/es-inactive-dark.svg"><img src="../docs/images/languages/es-inactive-light.svg" alt="Español" height="32"></picture></a>
   <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/de-inactive-dark.svg"><img src="../docs/images/languages/de-inactive-light.svg" alt="Deutsch" height="32"></picture></a>
   <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/ja-inactive-dark.svg"><img src="../docs/images/languages/ja-inactive-light.svg" alt="日本語" height="32"></picture></a>
@@ -67,7 +67,7 @@
 | قراءات العتاد | حرارة المعالج (تتطلب مستشعرات النواة) واستهلاك الطاقة، وصحة الأقراص وخصائص SMART | لا يعرض حرارة المعالج ولا صحة الأقراص |
 | تشخيص المشكلات | أقفال الملفات، والاتصالات والمنافذ، وتنبيهات تسرب الموارد | غير متاح؛ تتطلب الاتصالات ومقابض الملفات «مراقب الموارد» |
 
-الأزمنة هي الوسيط على حاسوب خامل من نقرة الفأرة (وفي التشغيل البارد من لحظة تشغيل البرنامج) حتى اكتمال عرض الواجهة المطلوبة في النافذة. وعلى حاسوب مشغول يتسع الفارق: إذ يستغرق الترتيب في مدير مهام Windows نحو 2.5 ثانية، بينما يبقى Argus دون 100 ms. للاطلاع على المقارنة الكاملة وشروط القياس، انظر [المقارنة بمدير مهام Windows](../docs-en/start/comparison.md) (بالإنجليزية).
+الأزمنة هي الوسيط على حاسوب خامل من نقرة الفأرة (وفي التشغيل البارد من لحظة تشغيل البرنامج) حتى اكتمال عرض الواجهة المطلوبة في النافذة. وعلى حاسوب مشغول يتسع الفارق: إذ يستغرق الترتيب في مدير مهام Windows نحو 2.5 ثانية، بينما يبقى Argus دون 100 ms. للاطلاع على المقارنة الكاملة وشروط القياس، انظر [المقارنة بمدير مهام Windows](../docs/start/comparison.md) (بالإنجليزية).
 
 <a id="features"></a>
 
@@ -87,7 +87,7 @@
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-en-dark.svg"><img src="../docs/images/features/ports-en-light.svg" width="390" alt="يعثر البحث عن 8080 في صفحة الاتصالات على العملية التي تستمع إلى المنفذ والعملية المتصلة به، ثم يُغلق الاتصال"></picture><br><b>الاتصالات والمنافذ</b>: ابحث عن الاتصالات وعملياتها حسب المنفذ، وأغلقها</td>
 </tr>
 <tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-en-dark.svg"><img src="../docs/images/features/ai-en-light.svg" width="806" alt="يسأل عميل ذكاء اصطناعي عن سبب بطء الحاسوب بعد ظهر أمس، ويجيب بعد استدعاء أداتين من Argus عبر MCP؛ وبجانبه صفحة السجل في Argus تحدد الفترة من 15:05 إلى 15:20 وتعرض أكثر العمليات نشاطًا فيها"></picture><br><b>وصول الذكاء الاصطناعي</b>: يمكن لعملاء الذكاء الاصطناعي على هذا الحاسوب قراءة العمليات والأداء والسجل والخدمات وعناصر بدء التشغيل عبر MCP، للقراءة فقط ومعطّل افتراضيًا (<a href="../docs-en/guide/settings/ai-access.md">الدليل</a>، بالإنجليزية)</td>
+<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-en-dark.svg"><img src="../docs/images/features/ai-en-light.svg" width="806" alt="يسأل عميل ذكاء اصطناعي عن سبب بطء الحاسوب بعد ظهر أمس، ويجيب بعد استدعاء أداتين من Argus عبر MCP؛ وبجانبه صفحة السجل في Argus تحدد الفترة من 15:05 إلى 15:20 وتعرض أكثر العمليات نشاطًا فيها"></picture><br><b>وصول الذكاء الاصطناعي</b>: يمكن لعملاء الذكاء الاصطناعي على هذا الحاسوب قراءة العمليات والأداء والسجل والخدمات وعناصر بدء التشغيل عبر MCP، للقراءة فقط ومعطّل افتراضيًا (<a href="../docs/guide/settings/ai-access.md">الدليل</a>، بالإنجليزية)</td>
 </tr>
 </table>
 
@@ -97,12 +97,12 @@
 <td width="50%" valign="top"><b>منطقة الإعلام والمراقبات</b><br>تعرض أيقونة منطقة الإعلام استخدام المعالج لحظيًا، وتُبقي مراقبات سطح المكتب وشريط المهام القراءات ظاهرة؛ ويُظهر <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> النافذة أو يخفيها في أي وقت</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>استبدال مدير المهام</b><br>يمكنه <a href="../docs-en/architecture/task-manager.md">استبدال مدير مهام Windows</a> (بالإنجليزية) والفتح عند <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>؛ ويشغّل مهام جديدة ويعيد تشغيل Windows Explorer. يقدّم تشغيل مهمة جديدة خمسة خيارات ضمن «التشغيل بصفة».</td>
+<td width="50%" valign="top"><b>استبدال مدير المهام</b><br>يمكنه <a href="../docs/architecture/task-manager.md">استبدال مدير مهام Windows</a> (بالإنجليزية) والفتح عند <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>؛ ويشغّل مهام جديدة ويعيد تشغيل Windows Explorer. يقدّم تشغيل مهمة جديدة خمسة خيارات ضمن «التشغيل بصفة».</td>
 <td width="50%" valign="top"><b>المظهر واللغات</b><br>خلفية Mica تتبع لون التمييز في النظام وسمته الفاتحة أو الداكنة؛ 14 لغة للواجهة، منها العربية بتخطيط معكوس من اليمين إلى اليسار</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>التحديثات داخل التطبيق</b><br>قناتان مستقرة وتجريبية، وتنزيل في الخلفية، وملاحظات الإصدار داخل التطبيق</td>
-<td width="50%" valign="top"><b>الأذونات والخصوصية</b><br>كل العمليات ظاهرة للمستخدم العادي؛ والخدمة ذات الامتيازات وبدء التشغيل بصلاحيات المسؤول اختياريان. بلا قياس استخدام عن بُعد ولا تقارير أعطال تلقائية (<a href="../PRIVACY.md#english">سياسة الخصوصية</a>، بالإنجليزية)</td>
+<td width="50%" valign="top"><b>الأذونات والخصوصية</b><br>كل العمليات ظاهرة للمستخدم العادي؛ والخدمة ذات الامتيازات وبدء التشغيل بصلاحيات المسؤول اختياريان. بلا قياس استخدام عن بُعد ولا تقارير أعطال تلقائية (<a href="../PRIVACY.md">سياسة الخصوصية</a>، بالإنجليزية)</td>
 </tr>
 </table>
 
@@ -114,7 +114,7 @@
 
 احصل على أحدث إصدار من [GitHub Releases](https://github.com/Ray-lea/Argus/releases/latest) أو من [صفحة التنزيل الرسمية](https://argustask.com/en/download/).
 
-لمعرفة الفروق بين النسخة المثبّتة والنسخة المحمولة، والتحقق من التنزيلات، وطريقة التحديث، انظر [التثبيت والتحديثات](../docs-en/start/install.md) (بالإنجليزية).
+لمعرفة الفروق بين النسخة المثبّتة والنسخة المحمولة، والتحقق من التنزيلات، وطريقة التحديث، انظر [التثبيت والتحديثات](../docs/start/install.md) (بالإنجليزية).
 
 <a id="system-requirements"></a>
 
@@ -123,7 +123,7 @@
 - **نظام التشغيل**: Windows 10 الإصدار 22H2 (البنية 19045) أو أحدث، بما في ذلك Windows 11 (x64 وARM64)
 - **الرسوميات**: جهاز رسوميات ومشغّل يدعمان DirectX 11
 
-انظر [التوافق](../docs-en/guide/hardware-data.md#system-compatibility) (بالإنجليزية) لمعرفة إصدارات Windows التي جرى اختبارها، والفروق بين الميزات، ومتطلبات الأذونات.
+انظر [التوافق](../docs/guide/hardware-data.md#system-compatibility) (بالإنجليزية) لمعرفة إصدارات Windows التي جرى اختبارها، والفروق بين الميزات، ومتطلبات الأذونات.
 
 <a id="keyboard-shortcuts"></a>
 
@@ -139,22 +139,22 @@
 | إنهاء المهمة | <kbd>Alt</kbd>+<kbd>E</kbd> أو <kbd>Delete</kbd> (ويتخطى <kbd>Shift</kbd>+<kbd>Delete</kbd> التأكيد) |
 | إظهار النافذة أو إخفاؤها (عام) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
 
-القائمة الكاملة للاختصارات متاحة في **الإعدادات ← اختصارات لوحة المفاتيح ← عرض الاختصارات**، وتجد مزيدًا من تفاصيل الاستخدام في [دليل المستخدم](../docs-en/guide/README.md) (بالإنجليزية).
+القائمة الكاملة للاختصارات متاحة في **الإعدادات ← اختصارات لوحة المفاتيح ← عرض الاختصارات**، وتجد مزيدًا من تفاصيل الاستخدام في [دليل المستخدم](../docs/guide/README.md) (بالإنجليزية).
 
 <a id="documentation"></a>
 
 ## 📚 التوثيق
 
-التوثيق التفصيلي متاح بالإنجليزية (`docs-en/`) والصينية (`docs/`)؛ وتتوفر أيضًا [وثائق على الإنترنت](https://argustask.com/en/docs/) (للإصدار المستقر وإصدار التطوير).
+التوثيق التفصيلي متاح بالإنجليزية (`docs/`)؛ وتتوفر أيضًا [وثائق على الإنترنت](https://argustask.com/en/docs/) (للإصدار المستقر وإصدار التطوير).
 
 | الوثيقة | نبذة |
 | --- | --- |
-| [البدء](../docs-en/start/quick-start.md) | بدء سريع، ومدخل إلى Argus، والتثبيت والتحديث، والمقارنة بمدير مهام Windows |
-| [دليل المستخدم](../docs-en/guide/README.md) | الواجهة والعمليات، ومنطقة الإعلام والاختصارات، والإعدادات، ومصادر بيانات العتاد وحدودها |
-| [دليل التطوير](../docs-en/development/README.md) | البيئة والأوامر، والبناء والذاكرات المؤقتة، ومرجعيات الأداء وقياسه |
-| [البنية](../docs-en/architecture/README.md) | طبقات النظام وتدفق البيانات، والتقنيات، ومسؤوليات الوحدات |
-| [التصميم](../docs-en/design/README.md) | مبادئ التصميم، وحركة الرسوم البيانية، ومظهر النافذة ومواد الخلفية |
-| [المشكلات المعروفة](../docs-en/known-issues.md) | القيود المعروفة في الإصدار الحالي |
+| [البدء](../docs/start/quick-start.md) | بدء سريع، ومدخل إلى Argus، والتثبيت والتحديث، والمقارنة بمدير مهام Windows |
+| [دليل المستخدم](../docs/guide/README.md) | الواجهة والعمليات، ومنطقة الإعلام والاختصارات، والإعدادات، ومصادر بيانات العتاد وحدودها |
+| [دليل التطوير](../docs/development/README.md) | البيئة والأوامر، والبناء والذاكرات المؤقتة، ومرجعيات الأداء وقياسه |
+| [البنية](../docs/architecture/README.md) | طبقات النظام وتدفق البيانات، والتقنيات، ومسؤوليات الوحدات |
+| [التصميم](../docs/design/README.md) | مبادئ التصميم، وحركة الرسوم البيانية، ومظهر النافذة ومواد الخلفية |
+| [المشكلات المعروفة](../docs/known-issues.md) | القيود المعروفة في الإصدار الحالي |
 | [سجل التغييرات](../changelog/ar-SA.md) | التغييرات التفصيلية في كل إصدار |
 
 <a id="community"></a>
@@ -186,17 +186,17 @@
 
 </div>
 
-لفحص الشيفرة وتحزيم برنامج التثبيت وتنظيف الذاكرات المؤقتة، انظر [دليل التطوير](../docs-en/development/README.md) (بالإنجليزية).
+لفحص الشيفرة وتحزيم برنامج التثبيت وتنظيف الذاكرات المؤقتة، انظر [دليل التطوير](../docs/development/README.md) (بالإنجليزية).
 
 ## 🤝 المساهمة
 
-نرحّب بالمشكلات وطلبات الدمج؛ يُرجى قراءة [دليل المساهمة](../.github/contributing/CONTRIBUTING.en.md) (بالإنجليزية) أولًا. وأبلغ عن الثغرات الأمنية على نحو خاص كما توضح [سياسة الأمان](../.github/SECURITY.md) (بالصينية).
+نرحّب بالمشكلات وطلبات الدمج؛ يُرجى قراءة [دليل المساهمة](../.github/CONTRIBUTING.md) (بالإنجليزية) أولًا. وأبلغ عن الثغرات الأمنية على نحو خاص كما توضح [سياسة الأمان](../.github/SECURITY.md).
 
 ## 🧭 خارطة الطريق
 
-انظر [سجل التغييرات](../changelog/ar-SA.md) للتغييرات التي صدرت، و[خارطة الطريق](../docs-en/roadmap.md) (بالإنجليزية) للأعمال المخطط لها. ومن الأولويات الحالية ما يأتي.
+انظر [سجل التغييرات](../changelog/ar-SA.md) للتغييرات التي صدرت، و[خارطة الطريق](../docs/roadmap.md) (بالإنجليزية) للأعمال المخطط لها. ومن الأولويات الحالية ما يأتي.
 
-- [ ] **توسيع مستشعرات العتاد**: مواصلة توسيع تغطية مستشعرات عتاد المستهلكين عبر مشغّل PawnIO الرسمي (انظر [تغطية العتاد](../docs-en/guide/hardware-data.md)، بالإنجليزية)
+- [ ] **توسيع مستشعرات العتاد**: مواصلة توسيع تغطية مستشعرات عتاد المستهلكين عبر مشغّل PawnIO الرسمي (انظر [تغطية العتاد](../docs/guide/hardware-data.md)، بالإنجليزية)
 - [ ] **توسيع اختصارات لوحة المفاتيح**: التمييز بين مفاتيح التعديل اليسرى واليمنى، ودعم التركيبات المكوّنة من مفاتيح التعديل وحدها أو من مفتاحين غير تعديليين
 
 <a id="code-signing-policy"></a>
@@ -211,7 +211,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 - **المُودِعون والمراجعون**: [@Ray-lea](https://github.com/Ray-lea)، المسؤول عن صيانة الشيفرة ومراجعة المساهمات الخارجية.
 - **المعتمِدون**: [@Ray-lea](https://github.com/Ray-lea)، المسؤول عن الموافقة يدويًا على كل طلب توقيع إنتاجي.
-- **سياسة الخصوصية**: [English](../PRIVACY.md#english) · [简体中文](../PRIVACY.md#简体中文). وتغطي فحوص التحديث المفعّلة افتراضيًا، والرجوع إلى الوكيل، وتنزيلات PawnIO عند الطلب، وملاحظات المستخدمين الطوعية، والتعامل مع بيانات الأطراف الخارجية.
+- **سياسة الخصوصية**: [English](../PRIVACY.md) · [简体中文](https://argustask.com/privacy/). وتغطي فحوص التحديث المفعّلة افتراضيًا، والرجوع إلى الوكيل، وتنزيلات PawnIO عند الطلب، وملاحظات المستخدمين الطوعية، والتعامل مع بيانات الأطراف الخارجية.
 
 تستخدم التحديثات داخل التطبيق مفتاح إصدار Minisign مستقلًا للتحقق من برامج التثبيت وأرقام الإصدارات؛ أما Windows Authenticode فيحدد هوية موقّع الملف التنفيذي.
 

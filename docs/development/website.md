@@ -1,66 +1,66 @@
-# 官网与发行镜像
+# Website and Release Mirror
 
-本页说明官网 `argustask.com` 与发行镜像的组成、页面内容、构建与部署，以及面向搜索引擎和语言模型的输出、邮件与软件源清单。
+This page describes the architecture of `argustask.com` and the release mirror, page content sources, build and deployment, search-engine and language-model outputs, email routing, and package manager manifests.
 
-## 站点组成
+## Site Architecture
 
-`argustask.com` 由四个 Workers Static Assets 服务组成。站点使用 Free 套餐，只发布静态文件和重定向规则；区域上另有一条按 `Accept` 改写路径的规则，见[搜索引擎与语言模型](#搜索引擎与语言模型)。
+`argustask.com` consists of four Workers Static Assets services running on the Free plan, serving only static files and redirect rules, plus one zone-level rule that rewrites paths based on `Accept` (see [Search Engines and Language Models](#search-engines-and-language-models)).
 
-服务配置在 [`website/`](../../website/)，构建产物位于 `target/official-web/dist/`。各域名提供的内容：
+Service configurations live in [`website/`](../../website/) and build outputs go to `target/official-web/dist/`. Domains and their contents:
 
-| 域名 | 内容 |
+| Domain | Contents |
 | --- | --- |
-| `argustask.com` | 十一语言首页、下载、更新日志、政策、中英文稳定版与开发版文档、文档搜索、`/llms.txt` 和 `/.well-known/security.txt` |
-| `www.argustask.com` | 永久跳转到主域名的相同路径 |
-| `dl.argustask.com` | 按版本提供安装包、免安装版和 `SHA256SUMS.txt` |
-| `update.argustask.com` | `latest.json` 与 `beta.json`，缓存时间为两分钟 |
+| `argustask.com` | Eleven-language homepage, downloads, changelog, policies, English stable and development guides, doc search, `/llms.txt`, and `/.well-known/security.txt` |
+| `www.argustask.com` | Permanent redirect to the same path on the apex domain |
+| `dl.argustask.com` | Versioned installers, portable executables, and `SHA256SUMS.txt` |
+| `update.argustask.com` | `latest.json` and `beta.json` with a 2-minute cache TTL |
 
-主域名的首页含常见问题与交互演示，`/llms.txt` 供语言模型读取。早先的 `/questions/` 地址永久跳转到首页的常见问题。
+The apex homepage includes the FAQ and interactive demos, and `/llms.txt` serves language models. Legacy `/questions/` URLs permanently redirect to the homepage FAQ.
 
-## 页面内容
+## Page Content
 
-各部分内容的来源如下：
+Sources for each part of the site:
 
-| 内容 | 来源 |
+| Content | Source |
 | --- | --- |
-| `/docs/`、`/en/docs/` | 稳定版标签（稳定版标签尚无 `docs-en/` 时，`/en/docs/` 回退到开发版提交） |
-| `/docs/dev/`、`/en/docs/dev/`、下载页的系统要求、链接预览图 | 部署时读取的同一 `main` 提交 |
-| 首页数据 | 见[采样说明](../../website/src/data/README.md) |
-| 首页、下载页和更新日志页的版本说明 | 稳定版标签中各语言的 `changelog/<语言标签>.md` |
-| 提交统计 | 开发版提交 |
-| GitHub 星标、复刻与下载次数 | 构建时读取 GitHub API |
+| `/docs/`, `/en/docs/` | Stable release tag (older releases use the English edition when available) |
+| `/docs/dev/`, `/en/docs/dev/`, download page system requirements, link preview images | The same `main` commit read at deploy time |
+| Homepage data | See [sampling notes](../../website/src/data/README.md) |
+| Release notes on homepage, download page, and changelog page | Per-language `changelog/<locale>.md` from the stable tag |
+| Commit statistics | Development commit |
+| GitHub stars, forks, and download counts | Fetched from the GitHub API at build time |
 
-稳定版标签早于 `changelog/` 目录时，版本说明读取根目录的中英文两份。稳定版标签缺少某种语言时，取 `main` 提交中该语言已发布版本的条目。
+When a stable tag predates the `changelog/` directory, release notes fall back to the root Chinese and English files. When a stable tag lacks a language, published-version entries for that language are taken from the `main` commit.
 
-本地预览每小时最多读取一次 GitHub API，读取失败时沿用上次结果；没有结果时，页面不显示星标、复刻与下载次数。
+Local previews query the GitHub API at most once per hour and reuse the previous result on failure; if no result is available, stars, forks, and download counts are omitted.
 
-### 文档
+### Documentation
 
-文档使用 Fumadocs，提供中文与英文两套。搜索索引只包含文档，在 Web Worker 中下载与搜索。中英文的稳定版与开发版分别导出精简索引：`docs-search/` 下的 `stable.json`、`dev.json`、`en-stable.json` 与 `en-dev.json`。
+Documentation uses Fumadocs and uses one English source for both route prefixes. Search indexes cover docs only and are downloaded and searched inside a Web Worker. Stable and development routes under each prefix export separate compact indexes under `docs-search/`: `stable.json`, `dev.json`, `en-stable.json`, and `en-dev.json`.
 
-文档页加载完成后，在浏览器空闲时预先下载当前语言与版本的索引，首次搜索无需等待；其他页面在打开搜索框时才下载。索引允许过期后先用旧副本再后台更新（`stale-while-revalidate`），格式不符时绕过缓存重新下载。
+After a doc page loads, the browser prefetches the index for the active language and version during idle time so the first search does not wait on download; other pages download the index when the search dialog opens. Index caching uses `stale-while-revalidate` and bypasses cache to redownload if the format does not match.
 
-搜索按所选版本进行；清除版本筛选时同时搜索两版，两版各占一半结果名额，正在阅读的版本在前。文档侧栏顶部可切换到另一版本的同一篇。官网与文档共用跟随系统、浅色和深色的主题偏好。
+Search targets the selected version; clearing the version filter searches both versions with half the result slots each and the active version listed first. The top of the docs sidebar switches to the same page in the other version. The website and docs share the System, Light, and Dark theme preference.
 
-文档引用的图片在构建时随页面复制，由 Fumadocs 与页面一同打包，带尺寸并按内容命名。按主题提供的截图（`<picture>`）显示为与站点当前主题相同的一张；页面的 Markdown 副本只保留浅色的一张，链接到 GitHub 上的原文件。
+Images referenced by docs are copied alongside pages at build time and bundled by Fumadocs with dimensions and content hashes. Theme-aware screenshots (`<picture>`) display the variant matching the active site theme; Markdown copies of pages keep only the light variant and link to the original file on GitHub.
 
-### 多语言
+### Multilingual Support
 
-官网支持 11 种语言：简体中文、繁体中文、英文、西班牙文、德文、日文、韩文、法文、俄文、土耳其文和乌克兰文。详细文档提供简体中文（`/docs/`）与英文（`/en/docs/`）：简体中文与繁体中文页面的文档入口指向中文文档，其余语言指向英文文档。各语言 README 顶部互相链接。
+The website supports 11 languages: Simplified Chinese, Traditional Chinese, English, Spanish, German, Japanese, Korean, French, Russian, Turkish, and Ukrainian. Both `/docs/` and `/en/docs/` serve the English guide. The app opens `/en/docs/` for every UI language. Language READMEs cross-link at the top.
 
-每种语言有独立网址，简体中文不带前缀。官网不按浏览器语言自动跳转：根地址仅对选择过其他语言的访客转到该语言首页；页面语言与访客的语言不同时，在页头下方提示对应版本。
+Each language has its own URL prefix, with Simplified Chinese unprefixed. The site does not auto-redirect by browser language: the root URL redirects only visitors who previously selected another language, and when a page's language differs from the visitor's preference, a banner below the header offers the matching version.
 
-更新日志正文使用各语言自己的译文。缺少译文时，繁体中文页面回退为简体中文，其余语言回退为英文，并在正文前说明。日期与页面控件按所选语言显示。
+Changelog bodies use each language's own translation. When a translation is missing, Traditional Chinese falls back to Simplified Chinese and other languages fall back to English, with a notice before the body. Dates and UI controls follow the selected language.
 
-## 构建与部署
+## Build and Deployment
 
-本地开发运行仓库根目录的 `start-website.bat`，默认地址为 `http://localhost:4321`。开发服务器将工作区的 `docs/` 与 `docs-en/` 分别映射到 `/docs/dev/` 与 `/en/docs/dev/`，保存后可在浏览器查看；`/docs/` 与 `/en/docs/` 保留稳定版文档。
+For local development, run `start-website.bat` in the repository root (default URL `http://localhost:4321`). The dev server uses the workspace `docs/` for both development routes for live preview on save, while `/docs/` and `/en/docs/` retain the stable docs.
 
-依次运行 `start-website.bat build` 和 `start-website.bat preview`，可预览完整的静态站点。目录分工、本地预览和浏览器检查命令见 [website/README.md](../../website/README.md)。
+Run `start-website.bat build` followed by `start-website.bat preview` to preview the full static site. For directory layout, local preview, and browser check commands, see [website/README.md](../../website/README.md).
 
-### 构建
+### Building
 
-在具有完整发行标签的检出目录执行以下命令：
+In a checkout with complete release tags, run:
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -68,98 +68,98 @@ pnpm site:build
 pnpm site:check
 ```
 
-Next.js 以经校验的发行数据静态导出下载页和版本信息，构建脚本再为每个页面写入只允许其内联脚本哈希的内容安全策略。
+Next.js statically exports the download page and version metadata from verified release data, and the build script writes a Content Security Policy per page allowing only that page's inline script hashes.
 
-### 发行镜像
+### Release Mirror
 
-构建按公开 SHA-256 核对两种 EXE，并用客户端的公钥校验安装包及签名发布说明；清单带有 [ML-DSA 签名](release.md#后量子签名)时一并校验。当前通道的文件优先由镜像提供；超过 25 MiB 的单个文件及历史版本，链接回相同版本的 GitHub 发行文件。Free 额度变化时，同步核对 [Cloudflare 限制](https://developers.cloudflare.com/workers/platform/limits/)。
+The build verifies both executables against the published SHA-256 checksums and validates the installer and signed release notes with the client's public key; if the manifest includes [ML-DSA signatures](release.md#post-quantum-signatures), those are verified as well. Files for current channels are served preferentially from the mirror; individual files over 25 MiB and historical versions redirect to the matching GitHub Release assets. Whenever Free-plan quotas change, check [Cloudflare Limits](https://developers.cloudflare.com/workers/platform/limits/).
 
-构建产物 `release.json` 保留稳定版与测试版通道的下载元数据。本地静态校验与部署后的 `downloads` 公网校验，均检查两个通道引用的安装包和免安装版，包括大小、SHA-256 与大文件的上游重定向；两个通道指向同一版本时只检查一次。
+The build output `release.json` retains download metadata for both the stable and beta channels. Both local static validation and post-deploy `downloads` public verification check the installers and portable binaries referenced by both channels—size, SHA-256, and upstream redirects for oversized files—checking once when both channels point to the same version.
 
-测试版文件缺失或损坏会使下载镜像阶段失败，后续更新清单与官网部署随之停止。
+A missing or corrupted beta file fails the download mirror stage and halts subsequent update-manifest and website deployments.
 
-### 部署
+### Deploying
 
-生产配置为 `website/cloudflare/<服务>.jsonc`。依次部署 `downloads`、`updates`、`site`、`www`，每一步使用 `node website/scripts/verify.mjs <服务>` 从公网验证结果，再继续下一步；官网页面须与本次构建逐字节一致。
+Production configs live in `website/cloudflare/<service>.jsonc`. Deploy `downloads`, `updates`, `site`, and `www` in order, running `node website/scripts/verify.mjs <service>` against the public endpoint after each step before continuing; website pages must match the current build byte for byte.
 
-部署前可先试运行：
+Run a dry run before deploying:
 
 ```powershell
 pnpm dlx wrangler@4.156.2 deploy --dry-run --config website/cloudflare/site.jsonc
 ```
 
-正式部署使用相同命令，去掉 `--dry-run`。
+For production deployment, run the same command without `--dry-run`.
 
-撤回发布后，从最新正式发布重新运行构建与部署，并视需要在 Cloudflare 清除被撤回的缓存文件。
+After rolling back a release, rebuild and redeploy from the latest official release, and purge cached files on Cloudflare for the withdrawn release if needed.
 
-### 部署工作流
+### Deployment Workflow
 
-工作流通过 `website/scripts/deploy.mjs` 调用固定版本的 Wrangler。对 429、部分 5xx 网关错误及明确的连接超时，最多尝试三次，间隔 5 秒、15 秒。认证、权限与配置错误立即终止；部署成功后，仍逐阶段进行公网校验。
+The workflow invokes a pinned version of Wrangler through `website/scripts/deploy.mjs`. For 429 responses, select 5xx gateway errors, and explicit connection timeouts, it retries up to three times with 5-second and 15-second delays. Authentication, permission, and configuration errors fail immediately; after deployment succeeds, public verification still runs stage by stage.
 
-GitHub Actions 使用 Secret `CLOUDFLARE_API_TOKEN` 和变量 `CLOUDFLARE_ACCOUNT_ID`。部署令牌对四个 `argustask-*` Worker 使用 `Individual Workers Editor`，对 `argustask.com` 使用 `Workers Routes Write`。
+GitHub Actions uses the Secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`. The deploy token grants `Individual Workers Editor` on the four `argustask-*` Workers and `Workers Routes Write` on `argustask.com`.
 
-`ARGUS_WEBSITE_DEPLOY=true` 时，GitHub Release 发布完成后调用 [`website.yml`](../../.github/workflows/website.yml)；也可从 Actions 对 `main` 手动部署。工作流只从 `main` 或版本标签发布，来源不符或缺少令牌、账户 ID 时，在构建前终止。
+When `ARGUS_WEBSITE_DEPLOY=true`, completing a GitHub Release invokes [`website.yml`](../../.github/workflows/website.yml); it can also be triggered manually from Actions on `main`. The workflow deploys only from `main` or version tags and aborts before building if the ref does not match or the token or account ID is missing.
 
-## 搜索引擎与语言模型
+## Search Engines and Language Models
 
-页面的标题、描述、规范地址、语言互链和结构化数据在构建时生成。结构化数据按页面声明：
+Page titles, descriptions, canonical URLs, language alternates, and structured data are generated at build time. Structured data is declared per page:
 
-- 首页声明网站、应用及常见问题
-- 下载页声明应用
-- 文档页声明文章与面包屑
+- Homepage: WebSite, SoftwareApplication, and FAQPage
+- Download page: SoftwareApplication
+- Documentation pages: Article and BreadcrumbList
 
-开发版中稳定版也有的页面，以稳定版为规范地址；只在开发版中的页面，以自身为规范地址。站点地图只列出规范地址，并以发布日期或文档最后提交日期标注更新时间。
+Pages present in both dev and stable use the stable URL as canonical; dev-only pages use their own URL as canonical. The sitemap lists canonical URLs only, with last-modified dates taken from the release date or the doc's last commit date.
 
-文档的描述取正文第一段，截至 150 字以内的最后一个完整句子。
+Documentation descriptions take the first paragraph of body text up to the last complete sentence within 150 characters.
 
-### 供工具读取的文件
+### Machine-Readable Files
 
-`/llms.txt` 按 [llms.txt](https://llmstxt.org/) 的格式汇总首页的介绍、与任务管理器的差异、常见问题和英文稳定版各文档的 Markdown 地址，并在末尾列出中文文档入口。内容取自首页与文档的数据，随构建更新。`/llms-full.txt` 是英文稳定版文档全文。
+`/llms.txt` follows the [llms.txt](https://llmstxt.org/) format, summarizing the homepage overview, differences from Task Manager, FAQ, and Markdown URLs for English stable documentation, with a link to the unprefixed documentation route listed at the end. Its content is drawn from homepage and doc data and updates on every build. `/llms-full.txt` contains the full text of English stable documentation.
 
-中英文各文档的 Markdown 副本（`/llms.mdx/docs/…/content.md` 与 `/llms.mdx/en/docs/…/content.md`）供工具读取，响应头 `X-Robots-Tag: noindex` 使副本不出现在搜索结果中。
+Markdown copies of both documentation routes (`/llms.mdx/docs/.../content.md` and `/llms.mdx/en/docs/.../content.md`) are provided for tools, with the response header `X-Robots-Tag: noindex` so they do not appear in search results.
 
-`robots.txt` 允许抓取全部页面，仅排除 Next.js 的导航数据文件和下文的 `index.md`。它按 [Content Signals](https://contentsignals.org/) 声明 `ai-train=yes, search=yes, ai-input=yes`：内容可用于搜索、AI 回答和 AI 训练，与提供 `/llms.txt` 的用意一致。
+`robots.txt` allows crawling all pages, excluding only Next.js navigation data files and `index.md` below. It declares `ai-train=yes, search=yes, ai-input=yes` per [Content Signals](https://contentsignals.org/), matching the intent of serving `/llms.txt`.
 
-### Markdown 协商
+### Markdown Negotiation
 
-请求头 `Accept` 含 `text/markdown` 时，页面的地址返回该页的 Markdown。
+When a request's `Accept` header includes `text/markdown`, a page URL returns that page's Markdown.
 
-Cloudflare 的 Markdown for Agents 仅限 Pro 及以上套餐；Worker 的 `run_worker_first` 在 Free 额度用尽后对匹配的请求返回 429，会使整站不可用。因此，构建时由 `website/scripts/markdown.mjs` 在每个页面旁写入 `index.md`：
+Cloudflare's Markdown for Agents requires a Pro plan or higher, and `run_worker_first` on Workers returns 429 once the Free quota is exhausted, taking down the entire site. Instead, `website/scripts/markdown.mjs` writes an `index.md` next to every page at build time:
 
-- 文档沿用 `/llms.mdx/` 下的副本。
-- 其他页面转换 `<main>` 的内容，跳过控件、隐藏元素和带 `data-markdown="skip"` 的交互演示。
-- 开头的 YAML 写明标题、描述和地址。
+- Documentation reuses the copies under `/llms.mdx/`.
+- Other pages convert `<main>`, skipping controls, hidden elements, and interactive demos marked `data-markdown="skip"`.
+- Frontmatter YAML records the title, description, and URL.
 
-`_headers` 为页面和副本加上 `Vary: Accept`。请求由区域上的一条 URL 重写规则转到 `index.md`，创建方法见[创建 URL 重写规则](#创建-url-重写规则)。
+`_headers` adds `Vary: Accept` to both pages and Markdown copies. Requests are routed to `index.md` by a zone-level URL Rewrite Rule; see [Creating the URL Rewrite Rule](#creating-the-url-rewrite-rule).
 
-不带结尾斜杠的地址先由静态资源服务跳转到带斜杠的地址，再按该规则改写。部署后的 `site` 校验以 `/en/download/` 检查协商结果；规则缺失时只输出警告，不中止部署。
+URLs without a trailing slash are redirected by static assets to the trailing-slash URL first, then rewritten by the rule. Post-deploy `site` verification tests negotiation against `/en/download/`; a missing rule emits a warning rather than aborting deployment.
 
-新增页面时同样会生成副本，含交互演示的区块加 `data-markdown="skip"`。
+New pages automatically get Markdown copies; mark interactive demo sections with `data-markdown="skip"`.
 
-### 创建 URL 重写规则
+### Creating the URL Rewrite Rule
 
 > [!IMPORTANT]
-> 该规则不随部署发布，须在官网部署出 `index.md` 之后创建一次。先于部署创建时，Markdown 请求会得到 404。
+> This rule is not managed by deployment and must be created once after the site deploys `index.md`. Creating it before deployment causes Markdown requests to return 404.
 
-在 Cloudflare 控制台的 `argustask.com` 区域中，按以下步骤创建 URL Rewrite Rule：
+In the Cloudflare dashboard under the `argustask.com` zone, create a URL Rewrite Rule:
 
-1. 依次选择 **Rules → Overview**，再选择 **Create rule → URL Rewrite Rule**。
-2. 匹配方式选择 **Custom filter expression**，在 **Edit expression** 中填入以下表达式。表达式限定主域名，避免改写同一区域下 `dl`、`update` 与 `www` 的请求。
+1. Select **Rules → Overview**, then **Create rule → URL Rewrite Rule**.
+2. Choose **Custom filter expression** and enter the following under **Edit expression**. Restricting to the apex host avoids rewriting `dl`, `update`, and `www` requests in the same zone.
 
    ```text
    http.host eq "argustask.com" and any(http.request.headers["accept"][*] contains "text/markdown") and ends_with(http.request.uri.path, "/")
    ```
 
-3. **Path** 选择 **Rewrite to → Dynamic**，填入以下表达式；**Query** 保持不变。
+3. Under **Path**, select **Rewrite to → Dynamic** and enter the following expression; leave **Query** unchanged.
 
    ```text
    concat(http.request.uri.path, "index.md")
    ```
 
-## 邮件与分发清单
+## Email and Package Manifests
 
-`contact@argustask.com` 接收一般联系，`security@argustask.com` 接收私密漏洞报告。两个地址通过 Cloudflare Email Routing 转发至已验证的收件箱，目的地址在 Cloudflare 中管理。
+`contact@argustask.com` receives general inquiries and `security@argustask.com` receives private vulnerability reports. Both forward to verified inboxes via Cloudflare Email Routing, with destination addresses managed in Cloudflare.
 
-`website/public-settings.json` 中的 `emailRoutingVerified` 控制各语言页脚、安全报告页和 `security.txt` 的邮件入口。`security.txt` 的有效期在构建时刷新。
+`emailRoutingVerified` in `website/public-settings.json` controls whether email links appear in the multilingual footer, security reporting page, and `security.txt`. The `security.txt` expiration date is refreshed on each build.
 
-构建同时复用 `scripts/lib/packages.mjs` 在 `target/official-web/dist/packages/` 生成 WinGet（1.28.0，默认 `en-US` 并附 `zh-CN`）和 Scoop 清单草案。清单使用版本化的上游 URL 与对应文件的 SHA-256。WinGet 清单可用 `node scripts/packages.mjs validate <清单目录>` 核对，自动提交配置见[发布到 WinGet](release.md#发布到-winget)。软件源审核合并并验证安装后，再公布相应安装命令。
+The build also reuses `scripts/lib/packages.mjs` to generate draft WinGet (1.28.0, default `en-US` plus `zh-CN`) and Scoop manifests in `target/official-web/dist/packages/`, using versioned upstream URLs and matching SHA-256 hashes. Validate WinGet manifests with `node scripts/packages.mjs validate <manifest-dir>`; for automated submission setup, see [Publishing to WinGet](release.md#publishing-to-winget). Publish the corresponding install commands only after the package repository merges the PR and installation is verified.

@@ -1,617 +1,617 @@
-# 原生宿主
+# Native Host
 
-本页说明原生宿主的模块职责与机制：启动与采样调度、窗口与快捷键、托盘与两种监控窗口、设置与数据、磁盘读取标记、重新启动资源管理器、以普通权限启动程序与更新。
+This page describes the modules and mechanisms of the native host: startup and sampling scheduling, window and shortcut handling, system tray and both monitor windows, settings and data, disk-read markers, restarting Explorer, launching programs with standard permissions, and updates.
 
-## 启动与运行时
+## Startup and Runtime
 
-`src-gpui/src/lib.rs` 负责应用启动：先处理安装、任务启动、服务和任务管理器辅助模式，再加载设置、诊断日志、单实例通信、采样器与 GPUI 窗口。退出或更新重启前通过 `shutdown_all` 依次关闭采样器、外壳线程与单实例通信。更新安装程序启动后，`exit_now` 做完与正常退出相同的收尾（写入窗口位置与界面偏好、结束磁盘读取标记、调用 `shutdown_all`），再立即结束进程。
+`src-gpui/src/lib.rs` orchestrates application startup: it first dispatches installer, task-launch, service, and Task Manager helper modes, then loads settings, diagnostic logging, single-instance IPC, the sampler, and the GPUI window. Before exiting or restarting for an update, `shutdown_all` tears down the sampler, shell threads, and single-instance IPC in order. After the update installer starts, `exit_now` performs the same cleanup as a normal exit (persisting window placement and UI preferences, clearing the disk-read marker, and calling `shutdown_all`) before terminating immediately.
 
-### 进程与线程优先级
+### Process and Thread Priorities
 
-启动入口将主进程优先级提升至 `HIGH_PRIORITY_CLASS`。采样器、异步运行时、托盘、启动诊断探针及核心采集工作线程则运行于 `THREAD_PRIORITY_BELOW_NORMAL`，确保高 CPU 负载下界面交互优先获得时间片。
+At entry, the main process raises its priority to `HIGH_PRIORITY_CLASS`. The sampler, async runtime, system tray, startup diagnostic probes, and core collector worker threads run at `THREAD_PRIORITY_BELOW_NORMAL` so UI interactions take scheduling priority under heavy CPU load.
 
-### 核心运行时与端口
+### Core Runtime and Ports
 
-`admin.rs` 在创建窗口前处理管理员启动和权限交接。设置页立即应用切换，引导在结束时应用，详见[管理员启动](administrator-startup.md)。安装和卸载前，`argus.exe --argus-close-copies` 结束管理员启动和任务管理器替换目录中的界面副本，释放单实例锁和待替换的文件。
+`admin.rs` handles administrator startup and privilege handoff before window creation. The Settings page applies switches immediately, while onboarding applies them upon completion; see [Administrator Startup](administrator-startup.md). Before installation or uninstallation, `argus.exe --argus-close-copies` terminates UI copies in the administrator startup and Task Manager replacement directories to release the single-instance lock and files pending replacement.
 
-`native_runtime.rs` 提供静态类型的 `HostServices`（`Host`）、合并的 `HostEvent` 队列及主线程调度，不使用动态服务定位器。`Host` 持有的状态定义在不引用它的模块中：快捷键的规则与状态机在 `hotkey.rs`，更新的状态在 `update_state.rs`，托盘锚点的几何在 `tray_anchor.rs`。
+`native_runtime.rs` provides the statically typed `HostServices` (`Host`), a coalesced `HostEvent` queue, and main-thread scheduling without a dynamic service locator. State owned by `Host` is defined in modules that do not reference it: shortcut rules and state machines live in `hotkey.rs`, update state in `update_state.rs`, and tray anchor geometry in `tray_anchor.rs`.
 
-`app_command.rs` 定义强类型的 `AppCommand`、`AppReply` 与 `HostActionError`，`commands/dispatch.rs` 的 `execute` 把每条命令交给对应的用例。后台命令在 `cx.background_executor` 上直接调度，密码凭据以 `SecretString` 按值传递。系统调试器查询等轮询命令以 `AppReply::OptionalText` 返回可选文本，界面以 `Heard<String>` 区分尚未回答、已回答为空与已有文本，并去重复用同一回答。
+`app_command.rs` defines strongly typed `AppCommand`, `AppReply`, and `HostActionError`, and `execute` in `commands/dispatch.rs` routes each command to its use case. Background commands are scheduled directly on `cx.background_executor`, and password credentials are passed by value as `SecretString`. Polling commands such as system debugger queries return optional text via `AppReply::OptionalText`; the UI uses `Heard<String>` to distinguish unanswered, answered empty, and populated text, deduplicating identical replies.
 
-`commands.rs` 与 `commands/`（`dispatch`、`history`、`process`、`services`、`settings`、`updates`）通过端口适配器连接应用层用例。`errors.rs` 在宿主与界面边界将各类结构化错误译为界面文案，`autostart.rs` 管理登录启动项。平台职责见 [GPUI 开发](../development/gpui.md#平台边界)。
+`commands.rs` and `commands/` (`dispatch`, `history`, `process`, `services`, `settings`, `updates`) connect application use cases through port adapters. `errors.rs` translates structured errors into localized UI copy at the host-UI boundary, and `autostart.rs` manages the sign-in startup entry. For platform responsibilities, see [GPUI Development](../development/gpui.md#platform-boundaries).
 
-`crates/argus-app` 作为不依赖界面的应用层，通过 `ports.rs` 定义 `PrivilegeRouter`、`ShellPort`、`GraphicsPort` 与 `DialogPromptPort` 端口。`commands.rs` 返回 `AppActionError`，设置模块拆分为 `settings/{store,monitors,graphics,transfer}.rs`。界面偏好由 `preferences.rs` 的 `FilePreferenceStore` 持久化。
+`crates/argus-app` serves as the UI-independent application layer, defining the `PrivilegeRouter`, `ShellPort`, `GraphicsPort`, and `DialogPromptPort` ports in `ports.rs`. `commands.rs` returns `AppActionError`, the settings module is split into `settings/{store,monitors,graphics,transfer}.rs`, and UI preferences are persisted by `FilePreferenceStore` in `preferences.rs`.
 
-`crates/argus-service` 使用第 14 版协议（`PROTOCOL = 14`）与 `Reply::ProtocolMismatch`。`VerifiedService` 缓存已校验的服务 PID 与同步句柄（5 秒 TTL），`HostSnapshotPoller<T>` 为网络、磁盘和传感器客户端提供非阻塞工作线程与双缓冲缓存。
+`crates/argus-service` uses protocol version 14 (`PROTOCOL = 14`) with `Reply::ProtocolMismatch`. `VerifiedService` caches the verified service PID and synchronization handle (5-second TTL), and `HostSnapshotPoller<T>` provides a non-blocking worker thread and double-buffered cache for the network, disk, and sensor clients.
 
-服务与驱动维护由 `ServiceState`、`ManageServiceAction`、`install/{scm,health,tx,uac}.rs`、`driver/{probe,plan}.rs`、`pe_version.rs` 与 `uac.rs` 负责。它们向宿主返回结构化的 `ServiceIssue`、`DriverError`、`AdminError` 与 `HandleFailure`。
+Service and driver maintenance is handled by `ServiceState`, `ManageServiceAction`, `install/{scm,health,tx,uac}.rs`, `driver/{probe,plan}.rs`, `pe_version.rs`, and `uac.rs`. They return structured `ServiceIssue`, `DriverError`, `AdminError`, and `HandleFailure` values to the host.
 
-## 采样调度
+## Sampling Scheduling
 
-采集器完成基线准备后，采样器在最短采样间隔（250 ms）结束时生成首次快照。启动期间加载的前台、后台间隔与暂停设置保留这一期限；后续快照从首次采样时刻起按所选间隔调度。
+Once the collector finishes its baseline setup, the sampler produces the first snapshot at the end of the shortest sampling interval (250 ms). Foreground, background, and pause settings loaded during startup preserve this initial deadline; subsequent snapshots are scheduled from the first sample timestamp at the chosen interval.
 
-任务管理器替换在首份快照进入界面后开始[就绪握手](task-manager.md#就绪握手与单实例交接)。后台核验启动器身份并等待许可。显示请求由界面线程显示窗口，经过重绘再确认。自检请求直接应答。专为自检启动并取得单实例锁的进程暂缓创建托盘图标与任务栏监控，应答成功后正常退出。
+Task Manager replacement begins its [readiness handshake](task-manager.md#readiness-handshake-and-single-instance-handoff) once the first snapshot enters the UI, verifying the launcher's identity in the background and waiting for display permission. Show requests display the window on the UI thread and confirm after a repaint, while self-test requests reply directly. A process started solely for the self-test that holds the single-instance lock defers creating the tray icon and taskbar monitor, exiting cleanly once its reply succeeds.
 
-自检期间收到显示请求或登录时的隐藏启动请求，进程继续运行并恢复这两项功能。普通启动和隐藏启动接手后，即使自检超时，进程也会保留并记录失败。自检进程决定退出后立即关闭接收窗口，清理结束后释放实例锁。发送端遇到明确拒收或窗口句柄失效时重新尝试取得实例锁或转交请求。
+If a show request or a sign-in hidden-start request arrives during the self-test, the process stays running and restores both features; once taken over by a normal or hidden start, the process remains alive and logs the failure even if the self-test times out. Once a self-test process decides to exit, it closes its receiver window immediately and releases the instance lock after cleanup finishes. If a sender encounters an explicit rejection or an invalid window handle, it retries acquiring the instance lock or forwarding the request.
 
-启用硬件加速时，宿主在进入图形事件循环前，在应用的本地数据目录创建当前版本的空文件 `graphics-start-<版本>.pending`。首份快照进入界面并经过绘制后，或正常退出时，宿主清除标记。若进程异常终止并留下标记，下次启动时消耗此标记，临时请求 Windows 软件渲染器，不更改已保存的设置。
+When **Hardware acceleration** is enabled, before entering the graphics event loop, the host creates an empty versioned marker file `graphics-start-<version>.pending` in the application's local data directory. The host clears the marker once the first snapshot reaches the UI and is painted, or on a clean exit. If the process terminates abnormally and leaves the marker behind, the next launch consumes it and temporarily requests the Windows software renderer without modifying saved settings.
 
-注册显卡过滤器时，宿主先检查上次启动的标记，再由普通优先级的后台线程查找首选显卡并读取 NVIDIA 驱动配置。检测到 [NVIDIA Smooth Motion](core/hardware.md#显卡) 生效后，宿主启动同一程序的 `--probe-hwnd-presentation <LUID>` 内部模式，与采集器初始化并行。子进程只创建隐藏窗口，用相同的 Direct3D 11 渲染器在两种尺寸下各提交三帧，检查设备状态后退出。子进程不读取用户设置、不争用单实例锁，也不启动采集器。
+When registering the GPU adapter filter, the host checks the previous launch's marker first, then uses a normal-priority background thread to look up the preferred GPU and read NVIDIA driver configuration. When [NVIDIA Smooth Motion](core/hardware.md#gpus) is detected as active, the host launches its internal `--probe-hwnd-presentation <LUID>` mode in parallel with collector initialization. The child process creates only a hidden window, submits three frames at each of two sizes using the same Direct3D 11 renderer, checks device status, and exits—without reading user settings, contesting the single-instance lock, or starting the collector.
 
-子进程在创建时加入宿主持有的作业对象，探测超时或宿主退出时由系统终止。选卡时只等待该次探测 3 秒期限中的剩余时间。若实际候选显卡的 LUID 与预先查到的不同，按实际候选显卡探测。子进程异常退出、超时或选中其他设备时，主进程跳过这块显卡。测试通过后，主进程只对同一 LUID 启用 [HWND 交换链](../design/window.md#图形设备与硬件加速)，结果仅在本进程复用。关闭硬件加速或从启动中断恢复时跳过测试。
+The child process is placed in a host-owned Job object at creation so the OS terminates it on probe timeout or host exit. Adapter selection waits only for the time remaining in that probe's 3-second deadline, probing the actual candidate LUID if it differs from the pre-queried one. If the child exits abnormally, times out, or another device is chosen, the main process skips that GPU. Once the probe passes, the main process enables the [HWND swap chain](../design/window.md#graphics-device-and-hardware-acceleration) for that LUID only, reusing the result for the current process lifetime. Probing is skipped when hardware acceleration is off or when recovering from an interrupted startup.
 
-窗口最小化或隐藏时，曲线暂停绘制，采样按相应的后台间隔继续，并通过 `Collector::set_background` 复用各运行实例已缓存的优先级与效率模式属性；周期采样同时定时触发历史日索引与服务配置的过期回收。恢复窗口时请求新快照，按采样时间显示这段间隔。
+When the window is minimized or hidden, charts pause rendering while sampling continues at the corresponding background interval, calling `Collector::set_background` to reuse cached priority and efficiency-mode properties for running instances. Periodic sampling also triggers idle reclamation of daily history indices and stale service configuration caches. When the window is restored, a fresh snapshot is requested so the elapsed interval is shown using actual sample timestamps.
 
-托盘弹出窗口打开期间，以及桌面监控或任务栏监控显示期间，采样器的窗口探针按窗口显示的状态计算间隔，读数随前台刷新频率更新。
+While the tray flyout is open, or while the desktop monitor or taskbar monitor is visible, the sampler's window probe calculates the interval as if the window were visible so readings update at the foreground refresh rate.
 
-## 启动与卡顿诊断
+## Startup and Stall Diagnostics
 
-`argus.log` 的启动行记录隐藏状态 `hidden` 与本进程的入口 `entry`。隐藏状态包括从托盘更新后隐藏重启的情况。显示请求为 `show`，开启替换时的自检为 `probe`，任务管理器入口参数无效时为 `invalid`，其他启动为 `none`。普通权限实例因交给管理员副本而退出时记录 `handed over to an administrator start`。仅转发请求的进程在初始化日志前退出。
+The startup line in `argus.log` records the `hidden` flag (including hidden restarts after updating from the tray) and the process `entry`: `show` for display requests, `probe` for the enable-time replacement self-test, `invalid` for malformed Task Manager entry arguments, and `none` for all other launches. A standard-permission instance exiting after handing off to an administrator copy logs `handed over to an administrator start`, while processes that merely forward a request exit before initializing logging.
 
-持有单实例锁的任务管理器启动进程写一行 `startup timeline`。各时间均为自进入程序起累计的毫秒数，并行步骤按时间值判断先后。`-` 表示跳过或尚未完成。自检应答超时和窗口重绘超时分别报告，时间线的 `last` 标出最后完成的步骤。
+A Task Manager launch process holding the single-instance lock writes a `startup timeline` line. All timestamps are cumulative milliseconds since process entry (with parallel stages ordered by timestamp value and `-` marking skipped or incomplete steps). Self-test reply timeouts and window repaint timeouts are reported separately, with `last` naming the final completed stage.
 
-| 字段 | 记录时刻 |
+| Field | Recorded moment |
 | --- | --- |
-| `log_ready` | 宿主日志初始化完成 |
-| `presentation_probe`、`presentation_result` | 选卡时得到呈现测试结果。探测日志另记 `elapsed_ms` |
-| `device_ready`、`window_created` | 首次成功创建设备（含回退设备）、首次成功创建原生窗口 |
-| `collector_built`、`network_ready` | 采集器构造完成、进程网络初始化返回 |
-| `first_snapshot_sent`、`first_snapshot_accepted` | 采样器送出首份快照、界面接受首份快照 |
-| `ready_set`、`commit_received` | 通知启动器就绪、收到启动器许可 |
-| `shown`、`done` | 已请求显示窗口、已确认完成。纯自检跳过显示 |
+| `log_ready` | Host logging initialized |
+| `presentation_probe`, `presentation_result` | Presentation probe outcome obtained during adapter selection (probe logs also record `elapsed_ms`) |
+| `device_ready`, `window_created` | First successful device creation (including fallback devices) and first native window creation |
+| `collector_built`, `network_ready` | Collector construction completed and per-process network initialization returned |
+| `first_snapshot_sent`, `first_snapshot_accepted` | First snapshot sent by the sampler and accepted by the UI |
+| `ready_set`, `commit_received` | Readiness signaled to the launcher and display permission received from the launcher |
+| `shown`, `done` | Window show requested and completion confirmed (pure self-tests skip display) |
 
-启动器成功且总耗时超过 2 秒时，在 `taskmgr.log` 写一行 `slow activation`。`ready_ms` 和 `done_ms` 分别从启动器开始处理请求计至就绪和应答，包含创建进程与交接的时间。
+When the launcher succeeds but total elapsed time exceeds 2 seconds, it writes a `slow activation` line to `taskmgr.log`, where `ready_ms` and `done_ms` measure from when the launcher started handling the request through readiness and final confirmation (including process creation and handoff).
 
-低优先级线程每秒检查一次正在处理的消息或绘制的帧，窗口显示前也会检查。单次处理达到 2 秒时，记录一次 `ui thread stalled`，恢复后用 `ui thread recovered` 记录总时长。`stage` 标明派发、绘帧、呈现、合成提交、设备创建或恢复、握手结果处理及同步外壳调用。`ready_worker` 标明此时后台是否正在核验启动器。
+A low-priority watchdog thread checks in-flight message handling or frame painting once per second—including before the window is shown. If a single operation reaches 2 seconds, it logs `ui thread stalled` once and logs total duration via `ui thread recovered` once responsive again. `stage` identifies message dispatch, frame painting, presentation, composition commit, device creation or recovery, handshake result handling, or synchronous shell calls, while `ready_worker` indicates whether launcher verification is running in the background.
 
-系统睡眠、休眠和等待消息的时间不计入卡顿。移动窗口、调整大小和打开菜单时，循环中的每次派发单独计时，退出循环后外层重新计时。普通派发持续至少 500 毫秒时，观察线程从进程硬缺页快照中检查界面线程的等待原因。若正在等待用户消息，则重新计时。标明具体操作的阶段继续计时，以便发现同步调用外壳时的阻塞。
+System sleep, hibernation, and idle message waits are excluded from stall timing. During window move, resize, and menu loops, each inner dispatch is timed individually and the outer timer resets once the modal loop exits. When a regular dispatch runs for at least 500 ms, the watchdog inspects the UI thread's wait reason from a process hard-fault snapshot and resets the timer if the thread is simply waiting for user messages, while named stages continue timing so blocking synchronous shell calls are still caught.
 
-`sample_ms` 为计数器的观测间隔。`cycles_ms` 为界面线程平均每毫秒消耗的 CPU 周期数，`cpu_ms` 为该线程的 CPU 时间增量。`page_faults` 和 `hard_faults` 分别为进程总缺页和硬缺页增量。`available_mb` 为系统可用物理内存。缺少读数时记为 `-`。
+`sample_ms` is the counter observation window, `cycles_ms` is the UI thread's average CPU cycles consumed per millisecond, `cpu_ms` is that thread's CPU time delta, `page_faults` and `hard_faults` are process-wide total and hard page-fault deltas, and `available_mb` is available system physical memory (`-` when unavailable).
 
-## 窗口与快捷键
+## Window and Shortcuts
 
-平台宿主管理窗口、托盘和全局快捷键。快捷键在主窗口上的注册与 `WM_HOTKEY` 的处理在 `shell/hotkey.rs`，经 `hotkey.rs` 的 `Registrar` 接入状态机。
+The platform host manages the window, system tray, and global shortcut. Hotkey registration on the main window and `WM_HOTKEY` handling live in `shell/hotkey.rs`, wired into the state machine via `Registrar` in `hotkey.rs`.
 
-### 显示与隐藏的判断
+### Deciding Whether to Show or Hide
 
-按快捷键时，主窗口为正在使用的窗口则隐藏，否则显示到最前。正在使用指主窗口为前台窗口，或前台为任务栏（含隐藏图标区域）或为空、而此前最近的其他前台窗口是主窗口。
+Pressing the global shortcut hides the main window if it is currently in use, or brings it to the front otherwise. "In use" means either the main window is the foreground window, or the foreground window is the taskbar (including the hidden icons overflow) or null while the most recent other foreground window was the main window.
 
-单击任务栏会先让任务栏成为前台窗口，宿主因此用 `EVENT_SYSTEM_FOREGROUND` 记录任务栏以外最近的前台窗口。
+Because clicking the taskbar makes the taskbar the foreground window first, the host tracks the most recent non-taskbar foreground window via `EVENT_SYSTEM_FOREGROUND`.
 
-单击托盘图标或任务栏监控时另按可见性判断：任务栏监控是不取得激活的子窗口，单击后前台窗口不一定反映用户刚才使用的程序。主窗口同时满足以下条件时隐藏：
+Clicking the tray icon or taskbar monitor additionally checks visibility: the taskbar monitor is a non-activating child window, so the foreground window after a click does not necessarily reflect the app the user was just using. The main window is hidden only when all of the following hold:
 
-- 显示且未最小化。
-- 未被隐藏（`DWMWA_CLOAKED`），位于其他虚拟桌面也算作隐藏。
-- 没有被其他应用的普通窗口遮挡。
+- It is visible and not minimized.
+- It is not cloaked (`DWMWA_CLOAKED`), which includes windows on other virtual desktops.
+- It is not covered by another app's normal window.
 
-遮挡指位于其上、盖住其中心且至少三分之一面积的窗口（`activation::covered`）；置顶窗口、工具窗口与鼠标穿透的叠加层不计。
+Being covered means a window above it overlaps its center and at least one third of its area (`activation::covered`); topmost windows, tool windows, and click-through overlays do not count.
 
-### 恢复后的页面
+### Page After Restore
 
-宿主的 `HostEvent::Restored` 事件（跟踪名为 `argus-restored`）区分托盘隐藏、最小化和本进程首次显示。界面按 `trayPage` 偏好处理后续托盘恢复：默认保留当前页，选择 `default` 时打开 `startPage` 指定的默认页；未关闭的对话框保留原上下文。
+The host's `HostEvent::Restored` event (traced as `argus-restored`) distinguishes restoring from the tray, restoring from minimized, and the first show of the process. On subsequent tray restores, the UI follows the `trayPage` preference: by default it keeps the current page, and when set to `default` it switches to the page configured by `startPage`; open dialogs keep their context.
 
-首次显示沿用启动页选择，因此更新重启仍回到更新前的页面。
+The first show follows the startup page selection, so restarting after an update still returns to the page shown before the update.
 
-### 窗口淡入淡出
+### Window Transitions
 
-`window_motion.rs` 让窗口在显示、隐藏到托盘、最小化和还原时原地淡入淡出（显示 180 ms，离开 140 ms），由独立的 `motion.window` 偏好控制。
+`window_motion.rs` fades the window in place when showing, hiding to the tray, minimizing, and restoring (180 ms in, 140 ms out), controlled by the standalone `motion.window` preference.
 
-开启期间，仅在淡入淡出进行中和窗口最小化或隐藏时抑制 DWM 窗口过渡，使各种还原途径都以淡入呈现。窗口显示期间保留 DWM 过渡，最大化、从最大化还原和贴靠沿用系统动画。
+While enabled, DWM window transitions are suppressed only during a fade and while the window is minimized or hidden, so every restore path presents a fade-in. While the window is visible, DWM transitions stay enabled so maximizing, restoring from maximized, and snapping keep native system animations.
 
-标题栏的最小化按钮发送 `SC_MINIMIZE`；开启时，任务栏还原和其他程序直接显示窗口也会淡入。其他线程的请求转到窗口线程执行。
+The title bar minimize button sends `SC_MINIMIZE`; when transitions are enabled, restoring from the taskbar or direct show requests from other programs also fade in. Requests from other threads are dispatched to the window thread.
 
-关闭该偏好时，宿主结束当前淡入淡出、移除自身的临时透明样式并停止时钟，释放 DWM 过渡及原生最小化／还原消息的处理。
+When the preference is turned off, the host ends any active fade, removes its temporary layered opacity style, stops the timer, and releases DWM transition suppression and native minimize/restore interception.
 
-### 窗口位置
+### Window Placement
 
-`src-gpui/src/window_state.rs` 保存 `WINDOWPLACEMENT` 的普通窗口矩形与最大化标记：移动或缩放结束后保存，关闭和退出前补写。窗口位置与界面偏好保存在同一文件中，见[界面偏好](#界面偏好)。
+`src-gpui/src/window_state.rs` saves the normal window rectangle and maximized flag from `WINDOWPLACEMENT`: it saves after moving or resizing ends and flushes again before closing or exiting. Window placement is stored in the same file as UI preferences; see [UI Preferences](#ui-preferences).
 
-隐藏启动时，最大化延迟到首次显示时恢复，最小化状态不恢复。测试实例不恢复窗口位置。
+When started hidden, restoring the maximized state is deferred until the first show, and minimized state is never restored. Test instances do not restore window placement.
 
-GPUI 上下文正在更新时，窗口将显示器变更通知合并并延后处理，避免原生回调重入导致启动崩溃：恢复跨显示器的位置可在 `SetWindowPlacement` 内同步触发显示器变更回调。窗口释放借用后读取最新显示器及刷新间隔；上下文空闲时仍立即处理通知。
+If the GPUI context is mid-update, the window coalesces and defers display-change notifications to avoid native callback re-entrancy crashes at startup: restoring a cross-monitor placement can synchronously trigger display-change callbacks inside `SetWindowPlacement`. Once the window borrow is released, it reads the latest display and refresh interval; when the context is idle, notifications are handled immediately.
 
-## 文件选择
+## File Picker
 
-CSV 导出、配置导入与导出共用文件选择入口，同时只允许一个请求。文件对话框在专用线程上打开。普通权限下以主窗口为所有者。管理员模式下使用独立对话框，主窗口置顶时由同线程的隐藏置顶窗口持有对话框，避免文件选择期间禁用主窗口。
+CSV export and configuration import and export share a single file-picker entry point, allowing at most one active request at a time on a dedicated thread. Under standard permissions, the main window owns the dialog. Under administrator permissions, the dialog runs unowned—or owned by a hidden topmost window on the same thread when the main window is set to always on top—so the main window is not disabled while choosing a file.
 
-诊断日志记录对话框开始、等待超过 10 秒、返回及 CSV 写入结果。记录中只包含操作类型、窗口状态、耗时与结果，不包含文件路径或内容。
+Diagnostic logs record dialog start, waits exceeding 10 seconds, dialog return, and CSV write results, logging only the operation kind, window state, elapsed time, and outcome without file paths or contents.
 
-## 文件拖放
+## File Drag and Drop
 
-文件拖放由前端的 OLE 接收与 Windows 原生文件消息共同接入。管理员窗口使用原生文件消息通道接收普通权限程序的文件投递；解码限制文件数量、单路径长度及总长度，随后交给现有文件占用查询。
+File drag and drop is handled jointly by frontend OLE drop targets and native Windows file-drop messages. An administrator window uses the native file-drop channel to accept drops from standard-permission programs; decoding caps file count, single-path length, and total length before forwarding to the existing file-lock query.
 
-窗口销毁时移除消息子类并释放宿主引用。接口见 [DragAcceptFiles](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragacceptfiles) 与 [ChangeWindowMessageFilterEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changewindowmessagefilterex)。
+When the window is destroyed, the message subclass is removed and the host reference is released. See [DragAcceptFiles](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragacceptfiles) and [ChangeWindowMessageFilterEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changewindowmessagefilterex).
 
-## 托盘
+## System Tray
 
-`shell.rs` 以静态 `ShellRuntime` 集中管理外壳状态，并与 `shell/{gdi_icon,foreground,main_wndproc,flyout}.rs` 分工处理窗口过程、前台跟踪、GDI 图标绘制和弹出层行为。托盘的创建、提示与图标更新由 `shell/tray.rs` 在独立线程调用 Windows Shell，采样线程和界面只提交最新状态。Explorer 卡顿期间不累积旧提示，恢复后应用最新状态；`TaskbarCreated` 通知与后续更新负责重建托盘图标。
+`shell.rs` centralizes shell state in a static `ShellRuntime`, splitting window procedures, foreground tracking, GDI icon drawing, and flyout behavior across `shell/{gdi_icon,foreground,main_wndproc,flyout}.rs`. Tray creation, tooltip updates, and icon updates run on a dedicated thread in `shell/tray.rs` calling Windows Shell, while the sampling thread and UI only submit the latest state. Stale tooltips never queue up if Explorer stalls—the latest state is applied once it recovers—and `TaskbarCreated` plus subsequent updates rebuild the tray icon.
 
-关闭**显示托盘图标**时，托盘线程保留运行，以 `NIM_DELETE` 删除图标并释放图标句柄，此后的读数只更新状态、不唤醒线程；重新显示时按最新状态 `NIM_ADD`。
+When **Show tray icon** is turned off, the tray thread remains alive, removes the icon via `NIM_DELETE`, and frees icon handles; subsequent readings update state without waking the thread, and re-enabling calls `NIM_ADD` with the latest state.
 
-退出时给予删除请求最多 100 ms 的等待时间，托盘故障不会阻止窗口退出。
+On exit, icon removal is given at most 100 ms so tray failures never block window shutdown.
 
-### 托盘 GUID
+### Tray GUID
 
-托盘 GUID 由应用标识和规范化的程序路径稳定派生，创建、修改、Explorer 重建和删除均携带同一 `guidItem` 与 `NIF_GUID`。
+The tray GUID is stably derived from the application identifier and normalized executable path; creation, modification, Explorer rebuilds, and removal all pass the same `guidItem` and `NIF_GUID`.
 
-版本、提示文字、语言和更新角标不参与标识计算；同路径覆盖升级沿用已有标识，开发／测试标识和不同程序位置相互隔离。Windows 将托盘 GUID 与程序路径绑定，参见 [NOTIFYICONDATA 的标识与路径规则](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#troubleshooting)。
+Version, tooltip text, language, and update badges do not affect the GUID. In-place upgrades at the same path keep the existing identity, while development/test identifiers and different executable locations stay isolated. Windows binds tray GUIDs to the executable path; see [NOTIFYICONDATA Troubleshooting](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw#troubleshooting).
 
-### 实时托盘图标
+### Live Tray Icon
 
-实时托盘图标（`shell/tray_icon.rs`）在托盘线程中按 `SM_CXSMICON` 的尺寸绘制：
+The live tray icon (`shell/tray_icon.rs`) is rasterized on the tray thread at `SM_CXSMICON` dimensions:
 
-- 走势与占比的点阵在 16、20、24、32 px 各有整像素布局；其他尺寸取能按整数倍放大、余量最小的布局并居中，点始终落在整像素上。
-- 托盘线程保留最近 6 次读数，供走势逐列显示。
-- 数字由 `shell/gdi_icon.rs` 的 GDI 灰度抗锯齿文字取覆盖率，启用数字样式期间复用单份 GDI DC、DIB 与字体句柄，切换样式或销毁托盘时立即释放。
-- 字形颜色读取 `SystemUsesLightTheme`，在 `WM_SETTINGCHANGE` 时更新。
+- Trend and share dot matrices have integer-pixel layouts for 16, 20, 24, and 32 px; other sizes pick the layout that scales by an integer factor with the least leftover margin and center it so dots always land on whole pixels.
+- The tray thread keeps the latest 6 readings to display columns in Trend mode.
+- Digits in Number mode extract coverage from GDI grayscale antialiased text in `shell/gdi_icon.rs`, reusing a single GDI DC, DIB, and font handle while Number style is active and releasing them immediately when switching styles or destroying the tray icon.
+- Glyph color reads `SystemUsesLightTheme` and updates on `WM_SETTINGCHANGE`.
 
-提交更新前先比较量化的视觉键（`VisualKey`）与提示文字同步状态，可见状态未变时直接跳过后台线程唤醒、画布光栅化及 `Shell_NotifyIconW` 调用。
+Before submitting an update, the quantized visual key (`VisualKey`) and tooltip sync state are compared; if the visible state is unchanged, waking the background thread, canvas rasterization, and `Shell_NotifyIconW` are all skipped.
 
-### 托盘回调
+### Tray Callbacks
 
-图标添加后切换到 `NOTIFYICON_VERSION_4`，回调随之改为以下形式：
+After adding the icon, it is switched to `NOTIFYICON_VERSION_4`, changing callbacks to:
 
-- 回调的低位为事件，`wParam` 为锚点坐标。
-- 右键单击以 `WM_CONTEXTMENU` 到达。
-- 悬停以 `NIN_POPUPOPEN` / `NIN_POPUPCLOSE` 到达。
+- Low word of the callback parameter carries the event, and `wParam` carries anchor coordinates.
+- Right-clicks arrive as `WM_CONTEXTMENU`.
+- Hover arrives as `NIN_POPUPOPEN` / `NIN_POPUPCLOSE`.
 
-开启悬停卡片时不设 `NIF_SHOWTIP`：系统提示让位于卡片，提示文字仍供屏幕阅读器使用。
+When the hover card is enabled, `NIF_SHOWTIP` is omitted so the system tooltip yields to the card while keeping the tooltip string available to screen readers.
 
-## 托盘弹出窗口
+## Tray Flyout Window
 
-悬停卡片、快捷面板与任务栏监控的面板（`frontend/tray.rs`）共用一个 GPUI 弹出窗口（`WindowKind::PopUp`），按需创建并在两次使用之间隐藏。
+The hover card, quick panel, and taskbar monitor panel (`frontend/tray.rs`) share a single GPUI popup window (`WindowKind::PopUp`), created on demand and hidden between uses.
 
-### 预先创建
+### Pre-Creation
 
-新建窗口要建立渲染器、交换链和字形图集。开发构建在进程中第一次建立渲染器时还要现场编译着色器，约 0.6 s，之后的窗口复用编译结果（`shader_cache.rs`）。在 i5-13500HX 上，新建窗口在发布构建中约 30 ms，在开发构建中约 35–40 ms；而显示已有窗口到开始淡入约 10–20 ms。
+Creating a new window initializes a renderer, swap chain, and glyph atlas; in development builds, the first renderer created in the process also compiles shaders on the fly (~0.6 s), with subsequent windows reusing the compiled shaders (`shader_cache.rs`). On an i5-13500HX, creating a window takes ~30 ms in a release build and ~35–40 ms in a development build, whereas showing an existing window up to the start of its fade-in takes ~10–20 ms.
 
-托盘图标或任务栏监控收到指针移动（`WM_MOUSEMOVE`）时，弹出窗口按需提前创建，并在屏幕外以完全透明排一次快捷面板，预先完成文字排版、字形栅格化并记下高度。隐藏到托盘或以后台模式启动时不主动创建弹出窗口，避免额外建立第二个 GPUI 窗口、交换链与字形图集。
+When the tray icon or taskbar monitor receives pointer movement (`WM_MOUSEMOVE`), the popup window is pre-created on demand and lays out the quick panel once off-screen at full transparency, completing text layout and glyph rasterization ahead of time and recording its height. Hiding to the tray or starting in background mode does not pre-create the popup window, avoiding a second GPUI window, swap chain, and glyph atlas while unused.
 
-弹出窗口收起后立即释放缓存的曲线、进程列表与任务栏预览纹理并刷新渲染缓存。主窗口隐藏或最小化时，`memory_pressure.rs` 仅压缩生命周期恒定的 `GetProcessHeap` 默认堆（避免触及工作线程并发销毁的私有堆），并经 `HeapOptimizeResources` 释放未用段与低碎片堆缓存。达到**隐藏时释放内存**时限后，宿主销毁隐藏的弹出窗口、清理 DirectWrite 预览状态与剩余图标解码缓冲，并修剪工作集。
+Once the flyout closes, cached curves, process lists, and taskbar preview textures are released immediately and render caches are flushed. When the main window is hidden or minimized, `memory_pressure.rs` compacts only the process-lifetime `GetProcessHeap` default heap (avoiding private heaps destroyed concurrently by worker threads) and releases unused segments and LFH caches via `HeapOptimizeResources`. After the **Free memory when hidden** timeout elapses, the host destroys the hidden popup window, clears DirectWrite preview state and remaining icon decode buffers, and trims the working set.
 
-### 定位与淡入
+### Positioning and Fade-In
 
-宿主以 `Shell_NotifyIconGetRect` 和所在显示器的工作区计算锚点（`tray_anchor.rs`）。弹出窗口按以下顺序显示：
+The host computes the anchor from `Shell_NotifyIconGetRect` and the monitor's work area (`tray_anchor.rs`). The popup displays in this sequence:
 
-1. 以上次的高度完全透明显示，并完成布局。
-2. 高度不同时，按内容高度与客户区（不含不可见边框）重新定位到托盘图标旁、离任务栏 12 px 处。
-3. 以分层窗口的不透明度淡入。
+1. Show fully transparent at the previous height and complete layout.
+2. If the height changed, reposition next to the tray icon, 12 px from the taskbar, using content height and client area (excluding invisible borders).
+3. Fade in using layered window opacity.
 
-窗口不受非活动窗口的帧率上限约束，淡入淡出按显示器刷新率绘制。
+The flyout is exempt from the inactive-window frame rate cap, so fade-in and fade-out render at the display's refresh rate.
 
-### 激活与右键单击
+### Activation and Right-Click
 
-面板在测试实例外取得前台，失去激活时关闭；悬停卡片不取得激活。
+Outside test instances, the panel takes foreground activation and closes when deactivated; the hover card does not take activation.
 
-右键单击用于关闭还是打开面板，按右键按下的时刻判断。右键在托盘图标上按下时任务栏先取得前台，面板因此在随后的右键单击事件到达前已经关闭。宿主记下右键按下的时刻：版本 4 回调的 `WM_RBUTTONDOWN`，或任务栏监控的同名消息。
+Whether a right-click closes or opens the panel is decided at the moment the right mouse button is pressed. Pressing right-click on the tray icon first activates the taskbar, closing the panel before the subsequent right-click event arrives. The host records the button-down timestamp from `WM_RBUTTONDOWN` in the version 4 callback or from the taskbar monitor's matching message.
 
-面板在按下时显示、或在按下前 100 ms 内开始关闭，即视为这次右键单击用于关闭；否则立即打开，与上次关闭相隔多久无关。
+If the panel was visible at button-down, or began closing within 100 ms before button-down, that right-click counts as a close; otherwise the panel opens immediately regardless of how recently it closed.
 
-### 悬停卡片
+### Hover Card
 
-Shell 报告 `NIN_POPUPOPEN` 后，主窗口的原生计时器（`SetTimer`）再等待 400 ms 打开悬停卡片；`NIN_POPUPCLOSE` 或单击时取消。GPUI 执行器的计时在界面线程繁忙时会推迟数百毫秒，因此不用于此。
+After Shell reports `NIN_POPUPOPEN`, a native timer (`SetTimer`) on the main window waits 400 ms before opening the hover card; `NIN_POPUPCLOSE` or a click cancels it. The GPUI executor's timer can be delayed by hundreds of milliseconds when the UI thread is busy, so it is not used here.
 
-### 隐藏图标区
+### Hidden Icons Overflow
 
-图标位于隐藏图标弹出区时，锚点改用弹出区的矩形，卡片与面板放在它上方。弹出区是 `WindowFromPoint` 处属于任务栏进程、又不是任务栏的顶层窗口，Windows 11 为 `TopLevelWindowForOverflowXamlIsland`。
+When the icon sits in the hidden icons overflow flyout, the anchor switches to the overflow window's rectangle, placing the card or panel above it. The overflow is identified as a top-level window at `WindowFromPoint` belonging to the taskbar process that is not the taskbar itself (`TopLevelWindowForOverflowXamlIsland` on Windows 11).
 
-该弹出区失去激活即收起，面板因此不取得前台。弹出窗口的子类过程把 `WM_MOUSEACTIVATE` 答为 `MA_NOACTIVATE`（GPUI 默认在单击时激活窗口），并以 `EVENT_SYSTEM_FOREGROUND` 的 WinEvent 钩子在其他窗口取得前台时关闭面板。
+Because that overflow closes as soon as it loses activation, the panel does not take foreground focus. The popup window's subclass answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE` (GPUI otherwise activates on click) and installs an `EVENT_SYSTEM_FOREGROUND` WinEvent hook to close the panel when another window takes the foreground.
 
-## 桌面监控
+## Desktop Monitor
 
-桌面监控（`frontend/monitors.rs`）是另一个 GPUI 弹出窗口，开启时创建、关闭时移除。
+The desktop monitor (`frontend/monitors.rs`) is another GPUI popup window, created when enabled and removed when turned off.
 
-### 读数的绘制
+### Rendering Readings
 
-界面只绘制读数，绘制在 `frontend/monitors/desk.rs`：面板的列表、曲线与仪表样式和横条共用同一套分组与数值排版，组件页的样式预览调用同一函数。曲线取主窗口的时间线，磁盘与网络的两项速率按同一刻度归一化。
+The UI draws only the readings, implemented in `frontend/monitors/desk.rs`: the **Panel** (**List**, **Curves**, and **Gauges**) and **Strip** layouts share the same grouping and value formatting, and style previews on the Components page call the same function. Curves pull from the main window's timeline, and paired disk or network rates normalize to a shared scale.
 
-读数的偏高与严重等级按设置中的阈值判定（`argus-view-logic` 的 `heat`）。`monitor_projection::gauges` 给出每项读数的数值与即时等级，`frontend/monitors.rs` 的 `Heat` 再按持续时间逐次采样结算，桌面监控与任务栏监控共用结算结果。托盘图标的 CPU 等级由宿主在 `shell::set_tray_reading` 中另行结算，阈值在创建托盘与修改阈值时同步过去。
+High and critical severity levels are evaluated against the configured thresholds (`heat` in `argus-view-logic`). `monitor_projection::gauges` computes each reading's value and instantaneous level, and `Heat` in `frontend/monitors.rs` settles them across samples using the hold duration; the desktop monitor and taskbar monitor share the settled results. The tray icon's CPU level is settled separately by the host in `shell::set_tray_reading`, with thresholds synced at tray creation and whenever thresholds change.
 
-`frontend/monitors.rs` 以视觉等价判定与有界字宽缓存过滤亚像素浮点抖动，避免逐拍重复完整布局和无样式变更的 `SWP_FRAMECHANGED` 调用。关闭监控或显示器变更时，一并清理子类化钩子、预览图集纹理与空闲堆页。
+`frontend/monitors.rs` uses visual-equivalence checks and a bounded glyph-width cache to filter subpixel floating-point jitter, avoiding redundant full layouts and unnecessary `SWP_FRAMECHANGED` calls when styles have not changed. Closing the monitor or changing displays cleans up subclass hooks, preview atlas textures, and idle heap pages.
 
-### 窗口行为
+### Window Behavior
 
-宿主的 `shell/desk.rs` 子类过程处理窗口在系统一侧的行为：
+The host's subclass procedure in `shell/desk.rs` handles system-side window behavior:
 
-- `WM_MOUSEACTIVATE` 答为 `MA_NOACTIVATE`。
-- 左键按下后由宿主捕获指针，按指针在屏幕上的位移移动窗口，并限制在指针所在显示器的工作区内。越过系统拖动阈值才算拖动。
-- 松开后以 `HostEvent::DesktopMonitor` 事件交给界面，保存客户区左上角的物理坐标。
-- 双击显示主窗口。
-- 右键单击的原生菜单在子类过程中运行，与托盘菜单一样，不在 GPUI 的事件处理中嵌套消息循环。
+- Replies `MA_NOACTIVATE` to `WM_MOUSEACTIVATE`.
+- Captures the pointer on left-button down, moves the window by screen pointer delta clamped to the work area of the pointer's display, and treats motion as a drag only after crossing the system drag threshold.
+- Emits `HostEvent::DesktopMonitor` on release to save the physical coordinates of the client area's top-left corner.
+- Double-clicking shows the main window.
+- Right-clicking runs a native menu inside the subclass procedure—just like the tray menu—without nesting a message loop inside GPUI event handling.
 
-置顶以 `HWND_TOPMOST` / `HWND_NOTOPMOST` 切换，不透明度与鼠标穿透使用分层窗口的 `LWA_ALPHA` 与 `WS_EX_TRANSPARENT`。
+Always-on-top toggles `HWND_TOPMOST` / `HWND_NOTOPMOST`, while opacity and click-through use layered window `LWA_ALPHA` and `WS_EX_TRANSPARENT`.
 
-### 位置与尺寸
+### Position and Size
 
-窗口先在屏幕外显示并完成布局，再按内容的宽度与高度和客户区（不含不可见边框）放到保存的位置。横条的宽度取各组实际排到的最右处，换行宽度为工作区宽度减去两侧各 24 px。保存的位置不在任何显示器上时，窗口放到主显示器工作区的右上角。
+The window first shows off-screen to finish layout, then moves to the saved position using its content width, content height, and client area (excluding invisible borders). Strip width uses the rightmost extent laid out across groups, wrapping at the work-area width minus 24 px on each side. If the saved position does not fall on any display, the window is placed at the top-right corner of the primary display's work area.
 
-尺寸改变时，窗口中心在显示器右半边则保持右边缘，否则保持左边缘，再移回工作区内。移到缩放比例不同的显示器后，按新的比例重新定位。
+When the size changes, the window keeps its right edge if its center lies in the right half of the display, or its left edge otherwise, then clamps back into the work area. Moving to a display with a different scale factor repositions the window for the new scale.
 
-### 读数卡片
+### Reading Cards
 
-绘制时各组记下所在的区域（`desk::Spots`，以组的第一项读数为键），换算为客户区的物理坐标交给宿主（`shell::desk::set_spots`）。子类过程在指针移动时请求 `TME_HOVER` 与 `TME_LEAVE`（`shell/desk/hover.rs`）。指针在一组上停留达到系统的悬停时间后，以 `DesktopMonitorEvent::Rest` 请求该组设备的读数卡片。停留之后移到另一组时立即请求，组间的空隙不改变卡片；卡片与任务栏监控的一样滑到新的组旁（见[切换与关闭卡片](#切换与关闭卡片)）。
+During painting, each group records its bounds (`desk::Spots`, keyed by the group's first reading), converts them to client physical coordinates, and passes them to the host (`shell::desk::set_spots`). The subclass requests `TME_HOVER` and `TME_LEAVE` on pointer movement (`shell/desk/hover.rs`). Once the pointer rests over a group for the system hover duration, it emits `DesktopMonitorEvent::Rest` to request that device group's reading card. Moving to another group after resting requests the new card immediately, while gaps between groups leave the card unchanged; the card slides to the new group just like the taskbar monitor's card (see [Switching and Closing Cards](#switching-and-closing-cards)).
 
-卡片与任务栏监控的读数卡片相同（`Kind::Detail`），经 `Desktop::desk_card` 打开。锚点带上小窗口的客户区（`Anchor::aside`），卡片放在窗口旁而不是任务栏旁：
+The card is the same reading card (`Kind::Detail`) used by the taskbar monitor, opened via `Desktop::desk_card`. The anchor carries the monitor window's client rect (`Anchor::aside`), positioning the card beside the window rather than beside the taskbar:
 
-- 窗口的宽不到高的两倍（面板）：开在窗口右侧，右侧放不下时开在左侧，与组的顶端对齐。
-- 其余（横条，或读数很少的矮面板）：开在窗口下方，下方放不下时开在上方，与组居中对齐。
+- When the window is less than twice as wide as it is tall (a panel): opens to the right of the window, or to the left if it does not fit, aligned with the top of the group.
+- Otherwise (a strip, or a short panel with few readings): opens below the window, or above if it does not fit, centered on the group.
 
-`WM_MOUSELEAVE` 照常交给 GPUI，卡片不随之关闭。界面读取指针位置，指针离开小窗口与卡片 350 ms 后关闭卡片（`Desktop::watch_monitor_card`）。左键或右键按下时以 `DesktopMonitorEvent::Press` 立即关闭。鼠标穿透时窗口收不到指针消息，不打开卡片。
+`WM_MOUSELEAVE` is forwarded to GPUI as usual and does not close the card. The UI polls pointer position and closes the card 350 ms after the pointer leaves both the monitor window and the card (`Desktop::watch_monitor_card`). Left- or right-button press emits `DesktopMonitorEvent::Press` to close immediately. In click-through mode the window receives no pointer messages and opens no cards.
 
-## 任务栏监控
+## Taskbar Monitor
 
-任务栏监控（`shell/taskbar.rs`）是所选显示器任务栏的分层子窗口，运行在独立线程 `argus-taskbar` 的消息循环中。单独的线程使界面线程繁忙时不阻塞任务栏，Explorer 卡顿也只影响这个线程。窗口带 `WS_EX_NOPARENTNOTIFY`，创建与销毁不向 Explorer 发送通知。
+The taskbar monitor (`shell/taskbar.rs`) is a layered child window of the chosen display's taskbar, running on its own message-loop thread `argus-taskbar`. Isolating it on a dedicated thread keeps a busy UI thread from blocking the taskbar and limits any Explorer stall to that thread. The window uses `WS_EX_NOPARENTNOTIFY` so creation and destruction do not notify Explorer.
 
-创建其他线程窗口的子窗口时，系统把两个线程的输入状态关联在一起（同 `AttachThreadInput`）。Argus 以管理员身份运行时，任务栏随之不再接受普通权限程序以 `SendInput` 发来的输入（UIPI 将其丢弃）：鼠标手势、按键映射等工具重发的右键打不开任务栏菜单，单击也无效（#398）。监控的线程创建窗口后随即解除这一关联（`taskbar/input.rs`），监控自身照常接收指针消息。
+Creating a child window of another thread's window attaches the two threads' input states (equivalent to `AttachThreadInput`). When Argus runs as administrator, that attachment causes the taskbar to stop accepting `SendInput` events from standard-permission programs (dropped by UIPI), breaking right-clicks and clicks replayed by mouse-gesture or key-remapping utilities (#398). The monitor thread detaches input state immediately after creating the window (`taskbar/input.rs`) while continuing to receive pointer messages on the monitor itself.
 
-### 多显示器
+### Multiple Displays
 
-组件页的**显示器**默认为**主显示器**，始终跟随系统设置的主显示器；也可选择某一台显示器，按其设备路径记住（Windows 不报告路径时用 GDI 名称）。用户可见的行为见[显示器](../guide/resident-mode.md#显示器)。监控按所选显示器附着到以下任务栏：
+On the Components page, **Display** defaults to **Main display** and always follows the system's primary monitor, or a specific display can be chosen and remembered by device path (falling back to GDI name when Windows omits the path). For user-facing behavior, see [Display](../guide/resident-mode.md#display). The monitor attaches to the taskbar matching the chosen display:
 
-- **所选显示器是主显示器**：`Shell_TrayWnd`。
-- **所选显示器是其他显示器**：`Shell_SecondaryTrayWnd` 中位于该显示器上的一个（`MonitorFromWindow`）。
+- **Main display selected**: `Shell_TrayWnd`.
+- **Another display selected**: the `Shell_SecondaryTrayWnd` located on that display (`MonitorFromWindow`).
 
-所选显示器未连接或未显示任务栏时，监控暂时附着到主显示器的任务栏，并每 2 s 重新查找；收到 `WM_DISPLAYCHANGE` 或 `WM_SETTINGCHANGE` 时立即查找。找到所选显示器的任务栏后，监控从原任务栏上移除，改为附着到它。
+If the chosen display is disconnected or has no taskbar, the monitor temporarily attaches to the primary display's taskbar and searches again every 2 s, or immediately on `WM_DISPLAYCHANGE` or `WM_SETTINGCHANGE`. Once the chosen display's taskbar is found, the monitor detaches from the fallback taskbar and reattaches to it.
 
-Explorer 只有一个 `Shell_TrayWnd`，主显示器改变时把它移到新的主显示器。因此收到 `WM_DISPLAYCHANGE` 后，监控核对所选显示器是否仍在、是否仍是（或仍不是）主显示器；与附着时不同则重新查找。例如 Win+P 切换投影模式时，所选的其他显示器可能暂时成为唯一的显示器，监控附着到其上的 `Shell_TrayWnd`；恢复扩展后 `Shell_TrayWnd` 回到原主显示器，监控改为附着到所选显示器的 `Shell_SecondaryTrayWnd`。
+Explorer maintains a single `Shell_TrayWnd` and moves it when the primary display changes. On `WM_DISPLAYCHANGE`, the monitor checks whether the chosen display is still present and whether its primary status changed; if it differs from when it attached, it re-searches. For example, switching projection modes with Win+P can temporarily make a secondary display the sole display so the monitor attaches to `Shell_TrayWnd` on it; restoring Extended mode moves `Shell_TrayWnd` back to the original primary display and reattaches the monitor to the chosen display's `Shell_SecondaryTrayWnd`.
 
-其他显示器的任务栏没有托盘区窗口，读数放在末端的时钟之前。Windows 11 原生任务栏上，时钟的位置经 UI 自动化读取（见[读取原生任务栏的按钮](#读取原生任务栏的按钮)）；读不到时，在任务栏末端为时钟留出 160 px（垂直任务栏为 72 px，均按 DPI 缩放）。build 26300 上其他显示器的任务栏同样显示小组件按钮。在经典任务栏上，监控同样收窄该任务栏的按钮区，见 [Windows 11 与 Windows 10 上的位置](#windows-11-与-windows-10-上的位置)。
+Secondary taskbars lack a tray-area window, placing readings before the trailing clock. On the native Windows 11 taskbar, the clock's bounds are read via UI Automation (see [Reading Native Taskbar Buttons](#reading-native-taskbar-buttons)), falling back to reserving 160 px at the end of the taskbar (72 px on a vertical taskbar, both DPI-scaled) when unavailable; on build 26300, secondary taskbars also display the widgets button. On classic taskbars, the monitor likewise shrinks the taskbar's button band; see [Position on Windows 11 and Windows 10](#position-on-windows-11-and-windows-10).
 
-### 文字渲染
+### Text Rendering
 
-任务栏监控的文字与界面一样由 DirectWrite 设置。界面每次采样提交各读数的名称、数值与最大宽度（`argus-view-logic` 的 `taskbar_layout`，经 `shell/taskbar_draw.rs` 绘制），线程按任务栏的 DPI 排版：
+Taskbar monitor text is configured via DirectWrite to match the main UI. On every sample, the UI submits each reading's label, value, and maximum width (`taskbar_layout` in `argus-view-logic`, rendered by `shell/taskbar_draw.rs`), and the taskbar thread lays them out at the taskbar's DPI:
 
-- 默认使用界面的 Segoe UI Variable Text，设置了任务栏监控的字体（`TaskbarMonitor::font`）时改用该字体；系统没有该字体，或它为符号字体、不含拉丁字母时仍用默认字体。数字取等宽数字，字体回退随界面语言。字体变化时重建绘制器，并放弃按旧字体为数值留出的宽度。
-- 名称为 Regular，数值为 Medium，经字重轴精确取 500；Semibold 在任务栏字号下笔画粘连。
-- 字形按每像素三个采样取覆盖率并合成一个值，再按系统文字渲染参数的 Gamma 与对比度校正。
-- 着色为预乘 BGRA，经 `UpdateLayeredWindow` 显示。
+- Defaults to Segoe UI Variable Text like the main UI, or uses the configured taskbar monitor font (`TaskbarMonitor::font`); if that font is missing, a symbol font, or lacks Latin characters, it falls back to the default font. Tabular digits are enabled and font fallback follows the UI language. Changing the font rebuilds the painter and discards widths reserved under the previous font.
+- Labels use Regular and values use Medium, targeting weight 500 precisely on the weight axis; Semibold strokes bleed together at taskbar font sizes.
+- Glyphs sample coverage at three subpixels per pixel, combine into a single value, and apply the system text rendering parameters' gamma and contrast correction.
+- Pixels are tinted as premultiplied BGRA and presented via `UpdateLayeredWindow`.
 
-最初的 GDI 灰度抗锯齿只有少量覆盖等级，字形曲线被提示成台阶，覆盖率也未经校正，深色任务栏上的浅色文字显得模糊、带锯齿。
+Earlier GDI grayscale antialiasing offered only a few coverage levels, snapped curves to coarse steps, and skipped gamma correction, making light text on dark taskbars look blurry and jagged.
 
-### 样式与排版
+### Styles and Sizing
 
-任务栏监控由 `argus-view-logic::taskbar_layout` 按任务栏高度自适应缩放（0.85–1.25×）并排版四种样式（**标签**、**曲线**、**胶囊**、**大数字**），垂直任务栏改为纵向堆叠。标签、胶囊与大数字按最近 60 秒最宽值预留数值宽度（`Reserve`），避免频繁抖动与长期留白；仅排入完整读数（磁盘与网络成对速率不拆开），溢出的读数收为“+N”并记入 `Layout::cut` 供卡片与面板显示。
+`argus-view-logic::taskbar_layout` scales dimensions adaptively with taskbar height (0.85–1.25×) across the four styles (**Labels**, **Curves**, **Capsules**, and **Large figures**), switching to vertical stacking on vertical taskbars. **Labels**, **Capsules**, and **Large figures** reserve value widths using the widest value seen in the last 60 seconds (`Reserve`) to avoid both frequent jitter and permanent padding; only complete readings that fit are laid out (paired disk or network rates are never split), folding overflowing items into "+N" and recording them in `Layout::cut` for cards and the panel.
 
-### 放置位置
+### Placement
 
-线程计算任务栏可用空余（`taskbar::rooms`）：Windows 11 原生任务栏且按钮居中时存在开始按钮前后两处空余（优先所选一端，放不下时改用另一端）；其他情况取开始按钮到托盘/小组件之间的空余（经典任务栏同时收窄按钮区）。
+The taskbar thread computes available room (`taskbar::rooms`): on the native Windows 11 taskbar with centered buttons, slots exist both before and after the Start button (trying the chosen end first and falling back to the other if nothing fits); in all other cases, available room spans from after the Start button to before the tray/widgets area (while also narrowing the button band on classic taskbars).
 
-### 读取原生任务栏的按钮
+### Reading Native Taskbar Buttons
 
-Windows 11 原生任务栏的按钮、小组件与时钟由 XAML 绘制，无独立窗口。线程 `argus-taskbar-parts`（`taskbar/parts.rs`）通过 UI 自动化原始视图（`RawViewCondition`）读取 `TaskbarFrameRepeater` 与 `InputSite` 首个通知图标的矩形。元素缓存后每秒读取位置、每 30 秒或设置变更时重查，仅读坐标与 Explorer 按钮标识（不读含窗口标题/路径的任务按钮名称），读不到时按开始按钮对称关系回退。
+Buttons, widgets, and the clock on the native Windows 11 taskbar are drawn by XAML without individual `HWND`s. The `argus-taskbar-parts` thread (`taskbar/parts.rs`) queries the bounding rectangles of `TaskbarFrameRepeater` and the first notification icon in `InputSite` through the UI Automation raw view (`RawViewCondition`). Once cached, element positions are read once per second and re-queried every 30 seconds or on settings changes, reading only coordinates and Explorer button identifiers (never task-button names containing window titles or paths) and falling back to Start-button symmetry when unavailable.
 
-### 偏移与调整位置
+### Offsets and Adjusting Position
 
-设置偏移（`TaskbarOffsets`，100% 缩放像素）作用在监控所在一端，超出可容纳范围时经 `taskbar/offset.rs` 二分退至仍能放下读数与“+N”的最大偏移（保存值不变）。偏移行所需的 `Reach` 仅在界面询问后 5 秒内计算。
+Configured offsets (`TaskbarOffsets`, in 100%-scale pixels) apply from the monitor's end; when an offset exceeds available room, `taskbar/offset.rs` bisects back to the largest offset that still fits the readings and "+N" without altering the saved value. The `Reach` bounds needed by the offset row are computed only within 5 seconds of a UI query.
 
-面板的**调整位置**（`taskbar/adjust.rs`）让监控窗口覆盖整段空余并支持拖动、端点吸附与方向键微调，期间暂停单击/右键/悬停交互。因按下监控时 Explorer 会激活任务栏，浮动条（`Kind::Adjust`）不以失去前台关闭，而由 `EVENT_SYSTEM_FOREGROUND` 在浮动条与监控所在任务栏之外的窗口激活时完成保存。
+**Adjust position** in the panel (`taskbar/adjust.rs`) expands the monitor window across the entire available slot for dragging, endpoint snapping, and arrow-key nudging while pausing click, right-click, and hover interactions. Because pressing the monitor activates the taskbar in Explorer, the floating bar (`Kind::Adjust`) does not close on losing foreground focus; instead, `EVENT_SYSTEM_FOREGROUND` commits and closes it once a window outside both the floating bar and the monitor's taskbar activates.
 
-### 指针与自动隐藏
+### Pointer Input and Auto-Hide
 
-全部像素保留 1/255 不透明度以接收指针，图像未变时跳过更新。任务栏自动隐藏被移出显示器边缘时（`taskbar::tucked_away`），监控窗口加上 `WS_EX_TRANSPARENT` 使指针穿透唤出任务栏（跨线程窗口的 `HTTRANSPARENT` 对 Explorer 无效），每 500 ms 同步状态。
+All pixels retain at least 1/255 opacity to receive pointer input, skipping updates when the frame is unchanged. When an auto-hidden taskbar slides off the display edge (`taskbar::tucked_away`), the monitor window adds `WS_EX_TRANSPARENT` so pointer input passes through to wake the taskbar (cross-thread `HTTRANSPARENT` has no effect on Explorer), syncing state every 500 ms.
 
-### Windows 11 与 Windows 10 上的位置
+### Position on Windows 11 and Windows 10
 
-Windows 11 原生任务栏位置参考 `TaskbarAl`、`TaskbarDa`、组策略 `AllowNewsAndInterests` 与小组件包状态，通过 `RegNotifyChangeKeyValue` 与 `WM_SETTINGCHANGE` 监视变更。
+Native Windows 11 taskbar placement consults `TaskbarAl`, `TaskbarDa`, the `AllowNewsAndInterests` Group Policy, and widgets package presence, watching for changes via `RegNotifyChangeKeyValue` and `WM_SETTINGCHANGE`.
 
-经典任务栏（Windows 10、StartAllBack 等无 XAML 容器）收窄按钮区（`MSTaskSwWClass` / `MSTaskListWClass`）腾出空间，并避开 Windows 10 资讯和兴趣子窗口（`DynamicContent2`）。监控记录自身收窄前后的边界，与 TrafficMonitor 等第三方工具共存时保留对方的收窄（#176）。关闭时若按钮区仍归自身收窄则恢复原边界。
+Classic taskbars (Windows 10, StartAllBack, and other taskbars without a XAML container) narrow the button band (`MSTaskSwWClass` / `MSTaskListWClass`) to make room while avoiding the Windows 10 News and interests child window (`DynamicContent2`). The monitor records its pre- and post-narrowing bounds so it preserves narrowing applied by third-party tools such as TrafficMonitor when coexisting (#176), restoring original bounds on close only if the button band still matches Argus's layout.
 
-### 跟踪任务栏
+### Tracking the Taskbar
 
-线程每 500 ms 核对任务栏与 `TrayNotifyWnd` 位置、DPI 与子窗口层次，Windows 11 原生任务栏另结合每秒 UIA 读数校正边界；读数、几何与预留宽度不变时跳过重绘并复用 `LayeredSurface`。管理员实例通过 `ChangeWindowMessageFilterEx` 放行 `TaskbarCreated` 等广播以响应 Explorer 重启；放置方式或边界偏差变化时写入限频诊断日志。关闭监控时释放定时器、预览纹理与 DirectWrite 绘制器。
+Every 500 ms the thread checks the position, DPI, and child-window hierarchy of the taskbar and `TrayNotifyWnd`, combining 1-second UIA readings to refine bounds on the native Windows 11 taskbar; when readings, geometry, and reserved widths are unchanged, it skips redrawing and reuses `LayeredSurface`. Elevated instances allow `TaskbarCreated` broadcasts through `ChangeWindowMessageFilterEx` to reattach after Explorer restarts, logging rate-limited diagnostics when placement mode or boundary deltas change. Turning off the monitor releases timers, preview textures, and the DirectWrite painter.
 
-### 单击、面板与读数卡片
+### Clicks, Panel, and Reading Cards
 
-单击沿用托盘图标路径显示或隐藏主窗口，指针到达时提前创建弹出窗口。右键单击开关监控面板（`frontend/tray/monitor.rs`）；指针悬停触发读数卡片（`Kind::Detail`）或未排入读数卡片（`Kind::Cut`），与托盘悬停卡片共用弹出窗口且不取得前台。
+Left-clicking shows or hides the main window through the same path as the tray icon, and pointer arrival pre-creates the popup window. Right-clicking toggles the monitor panel (`frontend/tray/monitor.rs`), while pointer hover opens either a device reading card (`Kind::Detail`) or the hidden-readings card (`Kind::Cut`), sharing the tray hover card's popup window without taking foreground focus.
 
-#### 悬停与读数卡片
+#### Hover and Reading Cards
 
-相邻且属同一设备的读数合并为同一悬停块（`Spot::target`），悬停时整块高亮并居中锚定卡片（电池与正常运行时间无卡片）。卡片内容由 `argus_view_logic::reading_card` 算出主读数、三项指标、60 点时间线与按应用聚合的前 5 名占用（GPU 按单适配器最忙引擎聚合，磁盘与网络注明整机口径或未连接状态）。
+Adjacent readings belonging to the same device merge into a single hover block (`Spot::target`) that highlights together and centers the card on hover (battery and up time have no card). `argus_view_logic::reading_card` computes the primary reading, three summary stats, a 60-point sparkline, and the top 5 applications aggregated by application (GPU cards aggregate by busiest engine on that adapter, while disk and network cards note system-wide scope or disconnected state).
 
-#### 切换与关闭卡片
+#### Switching and Closing Cards
 
-指针在监控上移到另一块时，开启系统与窗口动画后卡片以 200 ms 平滑滑移（换设备时内容 150 ms 淡入），关闭动画则原地切换。指针离开监控（`WM_MOUSELEAVE`）不立即关闭，由界面每 100 ms 轮询指针位置，离开监控与卡片 350 ms 后关闭；单击、右键或监控隐藏时立即关闭。
+Moving the pointer to another block on the monitor slides the card smoothly over 200 ms when system and window animations are enabled (fading in new content over 150 ms when switching devices), or swaps in place when animations are off. Leaving the monitor (`WM_MOUSELEAVE`) does not close the card immediately; instead, the UI polls pointer position every 100 ms and closes the card 350 ms after the pointer leaves both the monitor and the card, or immediately on left-click, right-click, or hiding the monitor.
 
-### 样式预览与替身任务栏
+### Style Previews and Stand-In Taskbar
 
-面板与组件页的样式卡片共用 `shell::taskbar_preview`（按 48 px 任务栏排版生成，仅在前两项读数、深浅色或缩放变化时重绘）。测试实例（`--test`）不触碰 Explorer，附着到不激活置底的替身任务栏 `ArgusTestTaskbar`，相关测试控制（`taskbarEdge`、`taskbarLength`、`taskbarDisplays`）见[测试控制](../development/gpui/test-controls.md)。
+Style cards in the panel and on the Components page share `shell::taskbar_preview` (laid out for a 48 px taskbar and redrawn only when the first two readings, light/dark theme, or scale factor change). Test instances (`--test`) never touch Explorer and attach instead to a non-activating bottom-Z-order stand-in taskbar `ArgusTestTaskbar`; for test controls (`taskbarEdge`, `taskbarLength`, `taskbarDisplays`), see [Test Controls](../development/gpui/test-controls.md).
 
-## 设置与界面偏好
+## Settings and UI Preferences
 
-`crates/argus-app/src/settings.rs` 与 `settings/{store,monitors,graphics,transfer}.rs` 管理 `settings.json`。其中仅保存与默认值不同的设置，桌面监控、任务栏监控与历史记录内容等分组内同样只保存改动过的项。未保存的设置按读取它的版本的默认值处理，调整默认值时无需迁移。
+`crates/argus-app/src/settings.rs` and `settings/{store,monitors,graphics,transfer}.rs` manage `settings.json`. Only values differing from defaults are saved—including inside nested groups such as desktop monitor, taskbar monitor, and history content. Unsaved settings take the reading version's defaults, so changing defaults requires no migration.
 
-界面线程不写入、刷盘或替换 `settings.json`。在后台执行的设置命令（托盘、监控、历史记录等）经 `SettingsStore::update` 保存：先把文件写入磁盘，成功后才让读取方看到新值；写入失败时设置保持原值。
+The UI thread never writes, flushes, or replaces `settings.json`. Settings commands executed in the background (tray, monitors, history, etc.) save through `SettingsStore::update`: the file is written to disk first, and readers see the new value only after the write succeeds; on failure, settings stay unchanged.
 
-主题、界面语言与快捷键的命令在界面线程执行，经 `SettingsStore::change` 立即改动内存中的设置并生效，再由后台执行器经 `SettingsStore::save` 写入文件。每次写入取当时内存中的全部设置，保存之间排队进行，因此无论各次保存以何种顺序开始，文件最终都是最新的设置；`update` 从较早的副本写入时，把副本之后在内存中做的改动重新施加到结果上，不会撤销它们。
+Commands for theme, display language, and global shortcuts run on the UI thread, mutating in-memory settings immediately via `SettingsStore::change` and persisting asynchronously on the background executor via `SettingsStore::save`. Each write snapshots all current in-memory settings and writes are serialized, so regardless of start order the file ends up with the latest state; when `update` writes from an older copy, it reapplies any subsequent in-memory changes so they are never clobbered.
 
-- 主题与语言的命令立即回复。保存失败时仍以原来的提示告知，改动在本次运行中保持生效，由下一次保存写入。
-- 快捷键先注册新组合，保存完成后才回复：成功时注销旧组合；失败时注销新组合、恢复内存中的设置，设置页显示保存失败。
+- Theme and language commands reply immediately. If saving fails, the error is still surfaced as a notice while the change stays active for the current session and is written on the next save.
+- Global shortcuts register the new combination first and reply only after saving finishes: on success the old combination is unregistered; on failure the new combination is unregistered, in-memory settings are restored, and Settings reports the save failure.
 
-退出前（应用的退出处理、`run` 返回后、更新安装前的 `exit_now`）经 `SettingsStore::flush` 等待正在进行的保存，并写入尚未保存的改动。读取设置不等待正在进行的保存，窗口过程与界面线程因此不受刷盘耗时影响。
+Before exiting (in the app quit handler, after `run` returns, and in `exit_now` before launching an update), `SettingsStore::flush` waits for in-flight saves and writes any unsaved changes. Reading settings never blocks on an in-flight save, keeping the window procedure and UI thread unaffected by disk flushes.
 
-经宿主请求的退出（托盘菜单、关闭窗口、关于页的退出按钮等）先等界面在途的设置命令回复，排队的设置命令（见[设置命令的先后](#设置命令的先后)）随之依次发出并回复，再进入应用的退出处理。等待最多 2 秒（`src-gpui/src/frontend/backend/settings_edit.rs` 的 `QUIT_WAIT`），超时照常退出，未发出的改动不保存。超时时，诊断日志记下是否有设置命令在途、排队的设置命令数，以及是否有任务栏监控的修改待发。更新安装前的 `exit_now` 与 Windows 会话结束不经此等待。
+Host-requested exits (tray menu, window close, Exit button on About, etc.) first wait for in-flight UI settings commands to reply so queued settings commands (see [Settings Command Ordering](#settings-command-ordering)) can flush in order before entering app shutdown. This wait is capped at 2 seconds (`QUIT_WAIT` in `src-gpui/src/frontend/backend/settings_edit.rs`); on timeout, exit proceeds normally without saving unsent edits, and the diagnostic log records whether a settings command was in flight, how many were queued, and whether taskbar monitor edits were pending. `exit_now` before update installation and Windows session shutdown bypass this wait.
 
-v0.5.0 及更早版本写下的完整文件在下次保存时精简；新版本首次启动、记录已处理的版本（`seenVersion`）时即保存一次。
+Full files written by v0.5.0 and earlier are pruned on the next save; on first launch of a new version, recording `seenVersion` triggers one save.
 
-### 启动时读不出设置文件
+### Unreadable Settings File at Startup
 
-启动时 `settings.json` 不存在则使用默认值；内容无法解析时改名为 `settings.json.bad` 保留，同样使用默认值。文件存在却读不出（例如被其他程序独占打开）时每隔 100 ms 重试，期间读出即照常启动。重试的时长按启动方式而定（`SettingsStore::read_patience`）：以 `--hidden` 启动（多为登录时自启）时最多约 30 秒，此时多为暂时的独占扫描，且无人等待窗口；显示窗口的启动最多约 3 秒。
+If `settings.json` does not exist at startup, defaults are used; if its contents fail to parse, it is renamed to `settings.json.bad` and defaults are used. If the file exists but cannot be read (for example, held open exclusively by another program), startup retries every 100 ms and proceeds normally as soon as a read succeeds. Retry duration depends on launch mode (`SettingsStore::read_patience`): up to ~30 seconds for `--hidden` launches (typically sign-in autostart, where transient exclusive scans are common and no user is waiting for a window) and up to ~3 seconds for windowed launches.
 
-仍读不出时，本次运行使用默认值，整个运行期间不写 `settings.json`，文件留待下次启动读取。`SettingsStore` 的保存入口（`update`、`save` 与退出时的 `flush`）直接返回启动时遇到的读取错误，不碰文件，界面按保存失败提示。诊断日志在打开后补记这次读取失败；主窗口首次显示时以通知说明修改不会保存，关闭占用文件的程序后重新启动即可恢复原有设置。
+If it still cannot be read, the session runs with defaults and never writes `settings.json` so the original file remains intact for the next startup. All save entry points on `SettingsStore` (`update`, `save`, and `flush` on exit) immediately return the startup read error without touching the file, and the UI reports a save failure. Once diagnostic logging initializes, the read failure is logged; when the main window first shows, a notice explains that changes will not be saved and that closing the locking program and restarting restores the original settings.
 
-历史记录和进程观察暂停，打开、创建、移动历史记录文件夹与清除记录的操作均暂停。全局快捷键暂停注册和修改。设置页在历史记录和快捷键卡片上说明暂停原因。自动与手动检查更新、恢复已下载的更新、显示引导页和新版本说明也暂停至下次正常启动。
+History recording and process observation are paused, along with opening, creating, moving, or clearing the history folder. Global shortcut registration and editing are paused. Settings explains the pause on the History and Keyboard shortcuts cards. Automatic and manual update checks, resuming downloaded updates, onboarding, and what's-new dialogs are also paused until the next normal startup.
 
-### 设置命令的先后
+### Settings Command Ordering
 
-设置命令都以完整的设置回复，界面把回复保存在同一个缓存键（`Answer::Settings`）下。前一条设置命令尚未回复时，`src-gpui/src/frontend/backend/admission.rs` 决定后一条如何处理，用户的改动不会被丢弃：
+Every settings command replies with the complete settings object, stored in the UI under the same cache key (`Answer::Settings`). When a previous settings command is still in flight, `src-gpui/src/frontend/backend/admission.rs` decides how to handle the next one so user edits are never dropped:
 
-- 在界面线程执行的命令（主题、语言、快捷键）立即执行。它们的回复在界面线程上读取设置，不会比仍在途中的回复更旧。
-- 其他设置命令（开关、托盘、监控、进程规则、历史记录等）排队，等在途的设置命令回复后按发出的顺序依次执行。它们的回复在后台线程读取设置，若两条同时在途，先读取的可能后到，界面会显示另一条改动之前的设置。
-- 更新设置（检查更新、通道、线路与代理）、后台采样间隔与进程规则各由一条命令整组保存（`src-gpui/src/frontend/backend/settings_edit.rs`）。这类命令在发送时才按当时持有的设置组装，只改所选的一项：排在后面的修改包含前面修改的结果，前一条失败时后一条只保存自己的修改。设置页、引导页与进程右键菜单的入口都经此保存。
-- 与已保存的代理相同、程序已有规则等判断同样在组装时按持有的设置进行：没有在途的设置命令时立即判断并提示，否则排队后再判断，程序已有规则时显示该规则。从进程列表为多个程序共用的名称（如 node.exe）新建规则前的确认，也在判断没有该程序的规则之后才询问。
-- 任务栏监控的读数名称与成对速率的上下位置逐项保存，每条命令只带所改的一项，前一项保存失败时不随后一项写入。
+- UI-thread commands (theme, language, global shortcut) run immediately. Their replies read settings on the UI thread and are never older than an in-flight reply.
+- Other settings commands (toggles, tray, monitors, process rules, history, etc.) queue and run sequentially in issue order once the in-flight command replies. Because they read settings on a background thread, running two concurrently could let the earlier read arrive last and overwrite the UI with stale settings.
+- Update settings (check, channel, route, proxy), background refresh intervals, and process rules each save as a group via a single command (`src-gpui/src/frontend/backend/settings_edit.rs`). These commands assemble their payload from the latest held settings only when dispatched, modifying only the chosen field: later queued edits include earlier results, and if an earlier edit fails, the later edit saves only its own change. Settings, onboarding, and the process context menu all go through this path.
+- Checks such as whether a proxy matches the saved one or whether a program already has a rule are likewise evaluated against held settings at assembly time: immediately if no settings command is in flight, or after queuing otherwise (displaying the existing rule if found). Confirmation before creating a rule for a shared executable name (such as `node.exe`) from the process list is also shown only after confirming no rule exists yet.
+- Taskbar monitor custom reading names and paired-rate order save one item at a time; each command carries only the changed item so a failed earlier edit is not written along with a later one.
 
-其他缓存键的请求是页面的读取，在同一缓存键的前一条完成前直接丢弃，在途的回复即为所求。
+Requests under other cache keys are page reads; duplicates while an earlier read for the same key is in flight are dropped because the in-flight reply already satisfies them.
 
-### 界面偏好
+### UI Preferences
 
-`crates/argus-app/src/preferences.rs` 的 `FilePreferenceStore` 实现 `PreferenceStore` 端口。界面偏好与窗口位置原子保存到配置目录的 `preferences.json`，同一配置目录下的启动入口共享偏好。界面偏好只在选择时写入。
+`FilePreferenceStore` in `crates/argus-app/src/preferences.rs` implements the `PreferenceStore` port. UI preferences and window placement are atomically saved to `preferences.json` in the config directory, shared across launch entry points using that config directory. UI preferences are written only when changed by the user.
 
-偏好保存在 `values`，窗口位置保存在 `window`，更新时保留其他配置，详见[旧版升级与数据](../guide/settings/updates.md#旧版升级与数据)。
+Preferences are stored under `values` and window placement under `window`, preserving other keys on update; see [Upgrading from Older Versions and Data](../guide/settings/updates.md#upgrading-from-older-versions-and-data).
 
-### 偏好迁移
+### Preference Migrations
 
-已保存的值也须随升级改变时，`crates/argus-view-logic/src/prefs.rs` 的 `MIGRATIONS` 按编号逐步执行，每个配置只执行一次。偏好变更与执行步数在同一次文件替换中保存，步数记在 `preferences.json` 的 `migrations`。
+When previously saved values must also change on upgrade, `MIGRATIONS` in `crates/argus-view-logic/src/prefs.rs` runs sequentially by step number, once per profile. Preference changes and the completed step count are written in the same atomic file replacement, recording the step count in `migrations` inside `preferences.json`.
 
-一批偏好变更写入失败（例如磁盘已满）时，保留到同一配置的下一次写入，排在其中的变更之前一同保存。迁移按写入时文件中记录的步数执行，不依据启动时读到的内容。迁移的保存失败后，尚未执行的步骤随此后的第一次偏好写入一同保存，迁移之后选择的值在下次启动时得以保留。启动时未能读取文件（例如文件被其他程序占用）时，文件中已记录的步骤也不会重新执行；步骤均已记录且没有其他变更时，不写入文件。
+If a batch of preference writes fails (for example, disk full), it is retained and prepended ahead of the next write for that profile. Migrations run based on the step count stored in the file at write time rather than what was read at startup. If saving a migration fails, pending steps are saved alongside the next preference write while preserving choices made after the migration. If the file could not be read at startup (for example, locked by another program), already-recorded steps in the file are not re-executed; if all steps are recorded and no other changes exist, no write occurs.
 
-第 1 步移除历史页的时间范围：v0.5.0 及更早版本保存单击所选的范围，打开历史页时却总是显示最近 1 小时。
+Step 1 removes the History page's saved time range: v0.5.0 and earlier saved clicked ranges even though opening History always defaulted to the last 1 hour.
 
-### 配置导入与导出
+### Configuration Import and Export
 
-`crates/argus-app/src/settings/transfer.rs` 负责配置文件的写出、校验与合并。文件为带缩进的 UTF-8 JSON，顶层包含格式版本 `argusConfig`（当前为 `1`）、应用版本 `appVersion`、带时区偏移的导出时间 `exportedAt`，以及两部分内容：
+`crates/argus-app/src/settings/transfer.rs` handles writing, validating, and merging configuration files. Exported files are indented UTF-8 JSON containing format version `argusConfig` (currently `1`), application version `appVersion`, timezone-offset timestamp `exportedAt`, and two sections:
 
-- `settings`：与 `settings.json` 相同，仅含与默认值不同的项，取自 `SettingsStore` 内存中的当前值（含尚未落盘的修改）。
-- `preferences`：前端 `Prefs` 内存中的全部偏好，含迁移计数 `migrations`；不含窗口位置 `window`。
+- `settings`: identical to `settings.json`, containing only values differing from defaults taken from `SettingsStore`'s current in-memory state (including unsaved edits).
+- `preferences`: all preferences currently held in frontend `Prefs`, including the `migrations` step count, while omitting `window` placement.
 
-与本机、本次安装或安全相关的设置不导出，导入时保留本机现值，导出与导入共用 `keep_local` 决定这些项：
+Machine-, installation-, and security-specific settings are excluded from export and retain their local values on import, governed jointly by `keep_local`:
 
-- 引导与版本状态：`onboarding`、`seenVersion`
-- 本机路径与显卡：`historyDir`、`hardwareAcceleration`、`graphicsAdapter`
-- 需要显式开启的驱动与隐私开关：`kernelSensors`、`aiAccess`
-- 屏幕坐标：`desktopMonitor.position`
+- Onboarding and version state: `onboarding`, `seenVersion`
+- Local paths and graphics adapter: `historyDir`, `hardwareAcceleration`, `graphicsAdapter`
+- Driver and privacy switches requiring explicit opt-in: `kernelSensors`, `aiAccess`
+- Screen coordinates: `desktopMonitor.position`
 
-导入在后台线程读取文件，拒绝超过 4 MiB、缺少 `argusConfig` 或其版本高于当前支持版本的文件。文件中未出现的设置恢复默认值，偏好键经 `FilePreferenceStore::valid_key` 过滤。
+Import reads the file on a background thread, rejecting files larger than 4 MiB, missing `argusConfig`, or carrying a version newer than supported. Settings omitted from the file revert to defaults, and preference keys are filtered through `FilePreferenceStore::valid_key`.
 
-确认导入后，宿主先经 `SettingsStore::update` 写入合并后的设置（`unread` 状态下照常拒绝保存），再由 `Prefs::replace` 整体替换 `preferences.json` 中的偏好；偏好写入失败时，设置回滚为导入前的副本。重启后 `Prefs::migrate` 补跑旧文件缺少的迁移步骤。
+Once confirmed, the host writes the merged settings via `SettingsStore::update` (still rejecting saves in `unread` mode) and replaces preferences in `preferences.json` via `Prefs::replace`; if writing preferences fails, settings roll back to their pre-import snapshot. After restarting, `Prefs::migrate` runs any migration steps missing from older files.
 
-写入后经 `src-gpui/src/restart.rs` 重新启动生效。旧进程以自身程序启动新进程，再按正常退出路径保存并退出。新进程只带身份参数（`--test`、`--identifier`）、窗口隐藏时的 `--hidden` 与 `--after-exit <旧进程 PID>`，不转发其他一次性参数。
+Changes take effect by restarting through `src-gpui/src/restart.rs`: the old process spawns a new instance of its own executable and then saves and exits cleanly. The new process receives only identity flags (`--test`, `--identifier`), `--hidden` if the window was hidden, and `--after-exit <old PID>`, without forwarding other one-shot arguments.
 
-新进程继承旧进程的权限级别，不经计划任务或特权服务启动，也跳过管理员运行的转交。获取单实例锁之前，它等待 `--after-exit` 指定的进程退出，最多 20 秒，以免把激活转交给正在退出的旧进程。
+The new process inherits the old process's privilege level directly—bypassing scheduled tasks, the privileged service, and administrator-startup handoff—and waits up to 20 seconds for the `--after-exit` process to terminate before acquiring the single-instance lock so activation is not handed back to the exiting instance.
 
-## 数据目录与标识
+## Data Directories and Identifiers
 
-配置目录保存 `settings.json` 与 `preferences.json`，本地数据目录保存更新文件、诊断日志和磁盘详情的读取标记。
+The configuration directory stores `settings.json` and `preferences.json`; the local data directory stores update files, diagnostic logs, and the disk-details read marker.
 
-发布版标识来自 `resources/app.json`。开发版追加 `.devbuild` 与稳定的工作区指纹，不同工作区独立保存设置与单实例锁；测试也可显式指定独立标识。
+Release identifiers come from `resources/app.json`. Development builds append `.devbuild` and a stable workspace fingerprint so separate workspaces isolate their settings and single-instance locks; tests can also pass an explicit isolated identifier.
 
-## 历史记录
+## History
 
-所有构建的默认历史目录均为应用本地数据目录下的 `history`。`crates/argus-app/src/sampler.rs` 中的 `StorageController` 统一协调采样线程上的历史与进程观察存储操作（`pause_history`、`resume_history` 与 `clear_history`）。
+All builds default to storing history under `history` in the application's local data directory. `StorageController` in `crates/argus-app/src/sampler.rs` coordinates history and process-observation storage actions (`pause_history`, `resume_history`, and `clear_history`) on the sampling thread.
 
-进程观察的只读快照机制见[进程观察](core/history.md#进程观察)。执行进程观察命令时，`commands::watch_process` 将历史目录读锁保持至采样线程完成确认；`WatchSlot` 拒绝暂停期或指向已取代目录的请求，未启用自动录制的测试实例同步目录但不写入。
+For the read-only snapshot mechanism of process observation, see [Process observation](core/history.md#process-observation). When executing a process-observation command, `commands::watch_process` holds the history-directory read lock until the sampling thread confirms; `WatchSlot` rejects requests while paused or targeting a superseded directory, and test instances without automatic recording sync the directory without writing.
 
-### 切换历史目录
+### Changing the History Directory
 
-切换历史目录按以下顺序进行：
+Moving the history directory follows this sequence:
 
-1. 宿主验证路径并试写。以管理员身份运行且令牌为拆分令牌时，另取账户的普通令牌（`TokenLinkedToken`，标识级）。随后以 `AccessCheck` 核对它能否在目标目录中列出与新建文件和子目录，能否读写、删除刚写入的试写文件（`history::standard_access`）。保存位置在两种权限之间共用，不能时返回 `StandardRights`；核对本身失败时只记日志，不拒绝目录。
-2. 经采样器暂停记录、关闭观察文件，等待后台维护完成。
-3. 在目标卷暂存全部副本，逐文件核对长度并刷新到磁盘。
-4. 重命名暂存目录，开始发布。
-5. 目标文件全部就绪后保存新设置，再清理源文件并恢复采样。无法删除的源文件计入回复的 `historyLeftBehind`（数量与原目录），界面据此提示。
+1. The host validates the path and performs a write test. When running as administrator with a split token, it also fetches the account's standard token (`TokenLinkedToken` at Identification level) and runs `AccessCheck` to verify that standard permissions can list and create files and subfolders in the target directory and read, write, and delete the test file (`history::standard_access`). Because the history folder is shared across privilege modes, missing access returns `StandardRights`; if the check call itself fails, it logs a diagnostic without rejecting the folder.
+2. Through the sampler, recording pauses, observation files close, and background maintenance finishes.
+3. All copies are staged on the target volume, verified by file length, and flushed to disk.
+4. The staging directory is renamed to begin publishing.
+5. Once all target files are in place, the new setting is saved, source files are cleaned up, and sampling resumes. Any source files that could not be deleted are reported in `historyLeftBehind` (count and previous directory) so the UI can notify the user.
 
-进程在迁移中途退出时，下一次使用目标目录会丢弃尚在复制的暂存文件，或完成已开始的发布。
+If the process exits mid-migration, the next use of the target directory either discards incomplete staging files or finishes an already-started publish.
 
-### 写入失败
+### Write Failures
 
-记录器打开或写入日文件连续失败两次（首次失败后 5 秒重试）时，在 `history::health` 登记该目录的失败类别（拒绝访问或只读、磁盘已满、其他），恢复写入、清除记录或停止记录器时撤销。宿主在采样回调里比较 `write_failures_begun` 的计数，每开始一次新的失败发出一次 `HistoryNotSaved` 事件，界面显示通知。
+When the recorder fails to open or write daily files twice in a row (retrying 5 seconds after the first failure), it records the failure category for that directory in `history::health` (access denied or read-only, disk full, or other), clearing it once writes succeed, history is cleared, or the recorder stops. In its sampling callback, the host compares `write_failures_begun` and emits `HistoryNotSaved` once for each new failure episode so the UI shows a notice.
 
-设置页的保存位置一项按 `history_usage` 的 `notSaved` 注明原因。失败结束或类别改变时 `write_failures_changed` 增加，宿主发出 `HistorySavingChanged`，界面重新读取。
+The storage location row in Settings displays the cause from `notSaved` in `history_usage`. Whenever a failure clears or changes category, `write_failures_changed` increments and the host emits `HistorySavingChanged` so the UI refreshes.
 
-### 历史事件查询
+### History Event Queries
 
-`history_events` 在后台命令线程查询历史，全程持有当前目录读锁。参数 `from`、`to` 是 UTC 毫秒，范围为左闭右开，最长 400 天。返回对象含 `events` 和 `truncated`，按开始时间降序最多列出 500 项。
+`history_events` runs on a background command thread while holding the current directory read lock throughout. Parameters `from` and `to` are UTC milliseconds forming a half-open `[from, to)` range up to 400 days. The response contains `events` and `truncated`, returning up to 500 items sorted by start time descending.
 
-资源事件提供 `kind`、`from`、`to`、`peak`、`peakAt` 和 `top`。有可归属的进程用量时，`top` 含名称、占全部已记录进程用量的比例及按记录时长计算的平均值，否则为 `null`。空档事件提供 `kind: "gap"`、起止时间和 `reason`。
+Resource events provide `kind`, `from`, `to`, `peak`, `peakAt`, and `top`. When attributable process usage exists, `top` includes the name, share of all recorded process usage, and average over the recorded duration; otherwise it is `null`. Gap events provide `kind: "gap"`, start/end times, and `reason`.
 
-## AI 访问
+## AI Access
 
-设置 `aiAccess` 开启期间，`src-gpui/src/automation.rs` 在后台线程运行只读的管道服务；AI 客户端启动的 `argus.exe --mcp` 是 stdio 桥接进程，把 MCP 工具调用转成管道请求。查询的种类、回答与 MCP 协议在 `argus_app::automation`，管道在 `argus_service::user_pipe`。用户说明见[AI 访问](../guide/settings/ai-access.md)。
+While `aiAccess` is enabled, `src-gpui/src/automation.rs` runs a read-only named-pipe server on a background thread; `argus.exe --mcp` launched by an AI client acts as a stdio bridge translating MCP tool calls into pipe requests. Query types, responses, and the MCP protocol live in `argus_app::automation`, and the pipe transport lives in `argus_service::user_pipe`. For user instructions, see [AI Access](../guide/settings/ai-access.md).
 
-### 管道与身份核对
+### Pipe and Identity Verification
 
-管道为 `\\.\pipe\Argus.Automation.<标识>.<会话>.<用户 SID>`，以 `FILE_FLAG_FIRST_PIPE_INSTANCE` 独占创建，只有一个实例，拒绝远程连接。DACL 只允许当前用户读写，完整性标签为中等，低完整性进程无法写入。
+The pipe name is `\\.\pipe\Argus.Automation.<AppID>.<Session>.<User SID>`, created exclusively with `FILE_FLAG_FIRST_PIPE_INSTANCE`, limited to a single instance, and rejecting remote connections. Its DACL grants read/write access only to the current user, with a Medium integrity label so Low-integrity processes cannot write to it.
 
-服务端按客户端令牌核对：同一用户、不在 AppContainer 中、完整性不低于中等。桥接按同样的条件核对服务端的令牌；Argus 以管理员身份运行时，中等完整性的桥接同样可以读取其令牌，无法读取时拒绝连接。
+The server verifies the client token: same user, not inside an AppContainer, and at least Medium integrity. The bridge verifies the server token under the same rules; when Argus runs as administrator, a Medium-integrity bridge can still read its token, refusing the connection if it cannot.
 
-每个连接只处理一个请求。帧为 4 字节小端长度加 JSON，请求不超过 64 KiB，回答不超过 1 MiB。请求带协议版本（`PROTOCOL = 1`），版本不同时先拒绝，不读取查询内容。
+Each connection handles a single request. Framing is a 4-byte little-endian length prefix followed by JSON, capped at 64 KiB for requests and 1 MiB for responses. Requests carry a protocol version (`PROTOCOL = 1`); mismatched versions are rejected before reading the query payload.
 
-### 回答的来源
+### Response Data Sources
 
-回答读取 `Host::latest()` 中最近一次采样和当前历史目录，读取期间持有目录读锁；不触发采样，不读取磁盘详情。服务与启动项沿用 `argus_app::commands` 的读取。
+Responses read the latest sample from `Host::latest()` and the current history directory while holding the directory read lock; they never trigger sampling or read disk details. Services and startup items reuse reads from `argus_app::commands`.
 
-数值的单位写在字段名中（`MiB`、`KiBps`、`Percent`），保留一位小数；时间为带偏移的本地 ISO 8601。路径中的 `%LOCALAPPDATA%`、`%APPDATA%`、`%USERPROFILE%` 以变量名代替。
+Numeric units are encoded in field names (`MiB`, `KiBps`, `Percent`) and rounded to one decimal place; timestamps are local ISO 8601 with UTC offset. `%LOCALAPPDATA%`, `%APPDATA%`, and `%USERPROFILE%` in paths are replaced with environment variable names.
 
-### 桥接进程
+### Bridge Process
 
-`--mcp` 在提权与单实例判断之前分流：桥接进程既不提权，也不成为实例。标准输出只写 MCP 消息，错误写入标准错误。
+`--mcp` branches before elevation and single-instance checks: the bridge neither elevates nor registers as an app instance. Standard output carries only MCP messages, and errors go to standard error.
 
-每次工具调用新建一次管道连接。管道不存在时，按 `<标识>-sic`、`<标识>-siw` 窗口是否存在区分 Argus 未运行与 AI 访问已关闭。设置页显示的最近一次访问取自桥接进程的父进程，跳过 cmd、PowerShell 等启动器。
+Each tool call opens a fresh pipe connection. If the pipe does not exist, the presence of `<AppID>-sic` or `<AppID>-siw` windows distinguishes "Argus is not running" from "AI access is turned off". The last-access client shown in Settings is taken from the bridge's parent process, skipping launchers such as `cmd` and PowerShell.
 
-管道服务在连接期间读取桥接进程的创建时间。宿主按本次连接的 PID 和创建时间查找客户端名称缓存。缓存未命中时，宿主在最近一次采样中核对这两项，再查找并缓存客户端名称。无法取得创建时间或确认进程身份时，设置页显示通用名称。
+The pipe server reads the bridge process's creation time during the connection. The host looks up the client-name cache by that connection's PID and creation time; on a cache miss, it verifies both against the latest snapshot before resolving and caching the client name. If creation time cannot be obtained or process identity cannot be confirmed, Settings shows a generic client name.
 
-## 磁盘详情
+## Disk Details
 
-`commands::disk_details` 在磁盘读取标记保护下执行按物理磁盘编号的单次只读查询，接口流程与返回结构见[磁盘详情接口](core/disk-details.md)。
+`commands::disk_details` executes a one-shot read-only query by physical disk index under the protection of the disk-read marker; for call flow and returned structures, see [Disk details API](core/disk-details.md).
 
-## 磁盘读取标记
+## Disk-Read Marker
 
-宿主把每次磁盘详情的读取放在一个标记文件之间（`disk_reads.rs`，机制在 `crates/argus-app/src/read_marker.rs`）：上次会话在读取期间或保留期内异常结束时，下次启动不再自动读取。
+The host brackets every disk-details read with a marker file (`disk_reads.rs`, mechanism in `crates/argus-app/src/read_marker.rs`): if the previous session ended abnormally during a read or its retention window, the next startup pauses automatic reads.
 
-这些查询由磁盘的存储驱动应答，有缺陷的驱动可能在应答后让系统蓝屏，或不再返回（见[存储驱动的限定](core/hardware.md#存储驱动的限定)）。详情页随启动恢复并在打开时读取，在这样的机器上故障会随每次启动重演。
+Because disk-details queries are answered by storage drivers, buggy drivers can trigger a blue screen after replying or hang indefinitely (see [Storage Driver Restrictions](core/hardware.md#storage-driver-restrictions)). Since the Details page can be restored on startup and reads on open, such a machine would otherwise crash on every launch.
 
-标记的写入、保留与判断如下：
+Marker creation, retention, and evaluation work as follows:
 
-- **写入**：执行读取的工作线程在发出请求前，把 `disk-details-read.pending` 写入本地数据目录并刷新到磁盘（`FlushFileBuffers`），界面线程不参与。
-- **保留**：读取返回后标记保留 120 秒，再由后台线程删除；期间又有读取时，从最后一次返回起重新计时。issue #133 中蓝屏出现在查询返回后 8–35 秒，保留时长取最长延迟的三倍以上。
-- **正常退出**：删除标记，包括 Windows 会话结束与应用内更新前的退出。退出时仍有读取未返回，先等待至多 300 ms；仍未返回则保留标记。
-- **启动时标记仍在**：表示上次会话在读取期间或保留期内异常结束。诊断日志记录一行，仅含当时读取的磁盘编号；详情页打开时不读取，显示说明与**仍要读取**按钮。
-- **恢复自动读取**：用户请求的读取照常执行；读取返回并经过保留期后标记删除，自动读取恢复。在此之前标记一直保留，正常退出也不删除，同一问题不会在之后的启动中自行重演。
-- **判断与失败**：是否异常结束只看文件是否存在，内容仅供日志说明当时读取的磁盘。写入、刷新或删除失败只记入诊断日志，读取照常进行；删除失败时把内容改写为没有待定的读取，下次启动视同不存在。
+- **Write**: Before issuing the query, the worker thread writes `disk-details-read.pending` to the local data directory and flushes it to disk (`FlushFileBuffers`), without involving the UI thread.
+- **Retention**: After the read returns, the marker stays for 120 seconds before a background thread deletes it; any subsequent read resets the timer from its completion. In issue #133, blue screens occurred 8–35 seconds after the query returned, so the retention window is more than three times the longest observed delay.
+- **Normal exit**: Deletes the marker, including on Windows session shutdown and before in-app updates. If a read is still in flight at exit, the host waits up to 300 ms and leaves the marker in place if it has not returned.
+- **Marker present at startup**: Indicates the previous session ended abnormally during a read or retention window. The diagnostic log records one line containing only the disk index being read; opening the Details page skips reading and shows an explanation with a **Read anyway** button.
+- **Resuming automatic reads**: User-requested reads proceed normally; once a read returns and survives the retention window, the marker is deleted and automatic reads resume. Until then, the marker remains—even across normal exits—so the problem does not recur automatically on later launches.
+- **Detection and failures**: Abnormal exit detection checks only file existence; file contents are used solely to log which disk was read. Write, flush, or delete failures are logged without blocking reads; if deletion fails, the file is overwritten to indicate no pending read so the next startup treats it as absent.
 
-## Argus 自身的内存记录
+## Argus Memory Logging
 
-`argus.log` 用一行短记录标记状态切换，用三行完整记录追踪内存变化。两种记录都带触发原因 `reason` 和运行秒数 `uptime_s`，内存单位为 MiB。
+`argus.log` uses single-line short records to mark state transitions and three-line full records to track memory changes over time. Both formats carry the trigger `reason` and elapsed seconds `uptime_s`, reporting memory sizes in MiB.
 
-### 记录时机
+### When Records Are Written
 
-主窗口显示、隐藏、最小化、还原，会话锁定、解锁，控制台与远程连接或断开，屏幕关闭、打开和变暗，睡眠、唤醒和显示配置变化都会触发 `memory: event` 短记录。会话与屏幕通知在创建主窗口时注册，隐藏到托盘启动时同样接收。
+Main-window show, hide, minimize, and restore events, session lock and unlock, console and remote connect or disconnect, display off, on, and dim transitions, sleep and wake, and display configuration changes all trigger a `memory: event` short record. Session and display notifications are registered when creating the main window and are received even when starting hidden to the tray.
 
-图形设备丢失时记 `device_lost`，恢复成功时记 `device_rebuilt`。正常替换设备或切换适配器时记 `device_switched`，丢失次数 `losses` 保持不变。
+Graphics device loss logs `device_lost` and recovery logs `device_rebuilt`. Normal device replacement or adapter switching logs `device_switched` without incrementing the `losses` counter.
 
-首个事件起约 2 秒内的通知合并为一行。原因按首次出现的顺序去重，以 `+` 连接，如 `reason=unlock+screen_on+show`。每个合并时段独立记录，短时间内再次锁屏可在下一行看到。状态取写入时的值。
+Notifications arriving within roughly 2 seconds of the first event coalesce into a single line, deduplicating reasons in order of first appearance joined with `+` (such as `reason=unlock+screen_on+show`). Each coalescing window is logged independently so re-locking shortly afterward appears on the next line, capturing state as of write time.
 
-后台线程每分钟检查一次。启动约 1 分钟后写入基线 `baseline`，正常退出时写入 `exit`。私有提交较上次完整记录增加至少 64 MiB 且增幅达到 25% 时写入 `growth`。这三种记录均为完整记录，两次 `growth` 至少间隔 5 分钟。
+A background thread checks once per minute, writing a full `baseline` record ~1 minute after startup, `exit` on clean exit, and `growth` whenever private commit grows by at least 64 MiB and 25% over the previous full record (spaced at least 5 minutes apart).
 
-每次完整记录后，每小时检查一次是否写入完整的 `hourly`。若私有提交和 Rust 存活字节较上次完整记录的变化量均小于 4 MiB，则仅写一行 `reason=hourly` 心跳。每 6 小时至少写一次完整记录。短记录保留原有的每小时检查时间和增长基准。
+After each full record, an hourly check decides whether to write a full `hourly` record: if both private commit and live Rust bytes changed by less than 4 MiB since the previous full record, only a single-line `reason=hourly` heartbeat is written, with at least one full record written every 6 hours. Short records preserve the hourly schedule and growth baseline.
 
-包括心跳在内，任意连续 1 小时最多写 60 行短记录。超额时按合并后的行数计数，下一条短记录或下一组完整记录的 `process` 行用 `suppressed_events` 标明省略的行数。
+Including heartbeats, at most 60 short lines are written in any rolling 1-hour window (counted after coalescing); excess lines are reported via `suppressed_events` on the next short line or the `process` line of the next full record.
 
-### 读数与判读
+### Readings and Interpretation
 
-短记录包含私有提交、专用工作集、Rust 存活字节、差值、句柄数和当前状态。绘制 `draws`、呈现 `presents` 和遮挡 `occluded` 为启动以来的累计次数。将解锁和锁屏两行的计数相减，可查看锁屏期间的绘制活动，再与 `gap` 的变化对照。
+Short records report private commit, private working set, live Rust bytes, their gap, handle count, and current state. `draws`, `presents`, and `occluded` are cumulative counts since startup; subtracting lock and unlock rows reveals rendering activity while locked for comparison against changes in `gap`.
 
-完整记录的 `process`、`activity` 和 `app` 三行共用相同的原因和运行秒数。比较同一次运行中增长前后的读数，可按下表判断排查方向。
+The `process`, `activity`, and `app` lines of a full record share the same `reason` and `uptime_s`. Comparing readings before and after growth within a run narrows down investigation targets as follows:
 
-| 读数 | 含义与排查方向 |
+| Reading | Meaning and investigation target |
 | --- | --- |
-| `private_ws`、`ws`、`commit` | 分别为专用工作集、总工作集、私有提交。系统未提供专用工作集时省略该项。 |
-| `rust`、`blocks`、`rust_peak` | Rust 存活字节、块数与观测峰值。存活字节增加时，查找 `app` 行中同步增长的集合。 |
-| `gap`、`heap_commit`、`heap_alloc` | 私有提交减去 Rust 存活字节的差值增大时，对照默认堆的提交和分配量，排查堆保留空间、原生库和驱动。 |
-| `private`、`mapped`、`image` | 地址空间中私有、映射和映像区域的已提交大小。共享页也可计入，三项合计与私有提交口径不同。 |
-| `local`、`nonlocal` | 界面适配器的本地段和非本地段各列出使用量与预算。集成显卡的本地段也可能使用系统内存。 |
-| `handles`、`threads`、`gdi`、`user` | 持续增加时，检查句柄、线程或图形与窗口对象的释放。 |
+| `private_ws`, `ws`, `commit` | Private working set, total working set, and private commit (private working set is omitted when unavailable from the OS) |
+| `rust`, `blocks`, `rust_peak` | Live Rust heap bytes, allocation count, and observed peak; when live bytes grow, inspect collections growing in tandem on the `app` line |
+| `gap`, `heap_commit`, `heap_alloc` | Private commit minus live Rust bytes; when widening, compare against default-heap commit and allocation to check heap reservation, native libraries, or drivers |
+| `private`, `mapped`, `image` | Committed sizes of private, mapped, and image address-space regions (shared pages can count here, so their sum differs from private commit) |
+| `local`, `nonlocal` | Usage and budget for the UI adapter's local and non-local memory segments (integrated GPUs may back local segments with system memory) |
+| `handles`, `threads`, `gdi`, `user` | When climbing steadily, check handle, thread, or GDI/USER object cleanup |
 
-`activity` 和短记录都包含页面、窗口、锁定、会话、屏幕和电源状态。`session=` 后的 `console`、`remote`、`disconnected` 和 `n/a` 分别表示控制台连接、远程连接、已断开和未知。`activity` 还记录显示器和监控状态。采样、绘制、呈现、非零呈现结果、遮挡和设备丢失次数均为自上次完整记录以来的增量。
+Both `activity` and short records include active page, window, lock, session, display, and power state (`console`, `remote`, `disconnected`, or `n/a` after `session=`), while `activity` also records display and monitor states. Sample, draw, present, non-zero present result, occlusion, and device-loss counts are deltas since the previous full record.
 
-图集和 `app` 行的集合按“条目数/估算大小”记录。共享数据可能重复计入，各项按趋势比较。`ui_age_s` 为界面缓存统计距今的秒数。`n/a` 表示暂无读数。`unavailable` 表示当前程序未注册计数分配器。
+Atlases and collections on the `app` line are logged as `entries/estimated_size` (shared data may be counted in multiple places, so compare trends). `ui_age_s` is the age in seconds of UI cache stats, `n/a` indicates no reading yet, and `unavailable` indicates the counting allocator is not registered.
 
-## 诊断日志的限频与磁盘容错
+## Diagnostic Log Rate Limiting and Disk Fault Tolerance
 
-相同故障持续出现时，诊断日志按 1、2、4、8、15 分钟逐步延长重复报告间隔，之后最多每 15 分钟报告一次；`suppressed_repeats` 表示期间合并的重复次数。
+When the same failure persists, diagnostic logging backs off repeated reports across 1, 2, 4, 8, and 15 minutes, then reports at most once every 15 minutes; `suppressed_repeats` records how many duplicates were coalesced in between.
 
-每个故障独立限频：新错误立即报告，同一故障静默 1 分钟后重置间隔。服务未运行时的查询与传感器状态合并报告，新注册服务的 1077（尚未启动）按正常停止状态处理。
+Each failure is rate-limited independently: new errors report immediately, and 1 minute of silence resets a failure's backoff. Queries and sensor statuses when the service is not running are coalesced, and code 1077 (never started) on a freshly registered service is treated as normally stopped.
 
-磁盘剩余空间为 0 时，`src-gpui/src/logging.rs` 允许常规启动以无文件模式继续运行，并以 60 秒退避重试打开日志文件，避免阻断窗口启动；日志轮转采用原地重命名，不依赖双倍空闲空间。
+When free disk space reaches zero, `src-gpui/src/logging.rs` allows normal startup to continue in fileless mode while retrying log-file creation every 60 seconds so window startup is never blocked; log rotation renames files in place without requiring double free space.
 
-## 重新启动资源管理器
+## Restarting Windows Explorer
 
-`crates/argus-app/src/explorer.rs` 重新启动资源管理器时，先准备好替代的 Explorer，再关闭旧桌面。
+`crates/argus-app/src/explorer.rs` prepares a replacement Explorer before closing the old desktop.
 
-### 核对与准备
+### Verification and Preparation
 
-`explorer.rs` 按桌面窗口、系统映像路径、会话、PID 与创建时间核对资源管理器。关闭前先创建主线程挂起的新 Explorer：以旧桌面进程为父进程继承原账户的令牌，并校验新旧进程的账户、会话、提升状态与完整性级别一致。
+`explorer.rs` verifies Explorer by desktop window, system image path, session, PID, and creation time. Before shutting it down, a replacement Explorer is created with its main thread suspended, parented to the old desktop process to inherit the original account's token, and checked to ensure account, session, elevation state, and integrity level match.
 
-普通权限和高权限桌面均按原权限重建。高权限桌面要求 Argus 已以管理员权限运行，也支持没有拆分令牌的管理员账户。
+Both standard-permission and elevated desktops are recreated at their original privilege level. An elevated desktop requires Argus to be running as administrator and also supports administrator accounts without a split token.
 
-进程和线程对象的访问控制与完整性级别也取自桌面令牌，避免管理员创建的对象阻止普通账户继续管理资源管理器。准备失败时保留原桌面，并清理未启动的替代进程。
+Process and thread object DACLs and integrity labels are copied from the desktop token as well, preventing administrator-created objects from blocking the standard account from managing Explorer afterward. If preparation fails, the original desktop stays untouched and the unstarted replacement process is cleaned up.
 
-### 替换桌面
+### Replacing the Desktop
 
-替代进程准备好后，按以下顺序替换桌面：
+Once the replacement process is ready, the desktop is replaced in order:
 
-1. 若桌面窗口与当前任务栏均响应消息，向任务栏请求退出并等待最多 5 秒；无响应或任务栏缺失时跳过等待，直接结束旧实例。
-2. 旧桌面仍在运行时，使用事先打开的句柄直接结束该实例，再等待最多 5 秒确认退出。
-3. Windows 已恢复桌面时使用该实例，否则启动准备好的 Explorer。
-4. 新桌面与任务栏持续 1 秒响应消息后报告完成。
+1. If both the desktop window and current taskbar respond to messages, request the taskbar to exit and wait up to 5 seconds; if unresponsive or the taskbar is missing, skip waiting and terminate the old instance directly.
+2. If the old desktop is still running, terminate that instance via the handle opened earlier and wait up to 5 seconds for exit.
+3. If Windows already recovered the desktop, use that instance; otherwise resume the prepared Explorer.
+4. Report completion once the new desktop and taskbar respond to messages continuously for 1 second.
 
-即使原有资源管理器已卡死或无任务栏，准备阶段仍通过内核句柄校验并继承其账户令牌，避免“桌面挂死且无法重启桌面”的死锁；若任务栏属于第三方外壳进程则直接拒绝。进程结束入口会识别当前桌面 Explorer，文件占用对话框也为它提供**重新启动**按钮。
+Even if the existing Explorer is hung or lacks a taskbar, the preparation phase still verifies and inherits its account token through a kernel handle—avoiding a deadlock where a hung desktop prevents restarting the desktop—while rejecting the action outright if the taskbar belongs to a third-party shell process. Process termination entry points recognize the current desktop Explorer, and the file-lock dialog offers a **Restart** button for it as well.
 
-## 以普通权限启动程序
+## Launching Programs with Standard Permissions
 
-`crates/argus-app/src/tasks.rs` 及其子模块 `tasks/{command_line,credentials,options,tokens,uac_pipe}.rs` 处理**运行新任务**和安装后的启动。工作线程仅对独占的用户主动启动持有 `RUNNING` 原子锁及 RAII 守卫，避免安装后或更新后的自动重启受阻塞。
+`crates/argus-app/src/tasks.rs` and its submodules `tasks/{command_line,credentials,options,tokens,uac_pipe}.rs` handle **Run new task** and post-install launches. Worker threads hold the `RUNNING` atomic lock and RAII guard only for exclusive user-initiated launches so post-install and post-update automatic restarts are never blocked.
 
-### 经桌面外壳启动
+### Launching via the Desktop Shell
 
-管理员权限的进程以普通权限启动程序时，辅助进程 `argus.exe --argus-run-task` 作为桌面外壳进程的子进程创建，继承外壳的令牌。这是账户原有的标准令牌，属于交互登录会话，盘符映射和设备命名空间与桌面一致。
+When an administrator process launches a program with standard permissions, the helper `argus.exe --argus-run-task` is created as a child of the desktop shell process, inheriting the shell's token—the account's original standard token in the interactive logon session, with the same drive mappings and device namespace as the desktop.
 
-以父进程方式创建的子进程沿用创建者的环境变量，辅助进程因此在启动目标之前按自身账户重建环境。
+Because a parent-spoofed child inherits its creator's environment variables, the helper rebuilds its environment block for its own account before starting the target.
 
-### 过滤令牌回退
+### Filtered Token Fallback
 
-没有可用的外壳进程或无法创建辅助进程时，改用从当前令牌过滤出的标准令牌。该令牌仍属于提升的登录会话，读取不到其 DOS 设备目录，映射的网络驱动器也不同。
+When no usable shell process exists or the helper cannot be created, Argus falls back to a standard token filtered from its own token. That token still belongs to the elevated logon session, so it cannot read the interactive session's DOS device directory and sees different mapped network drives.
 
-**运行新任务**的辅助进程已创建时，仅在它自行报告未启动目标（外壳已提升，或无法重建环境）后才改用其他方式。其他退出码，包括崩溃，均作为启动结果报告，目标不会启动两次。
+For **Run new task**, once the helper process is created, fallback is used only if the helper explicitly reports that it did not start the target (shell was elevated or environment could not be rebuilt). Any other exit code—including crashes—is reported as the launch result so the target is never launched twice.
 
-安装后的启动在辅助进程失败或崩溃时仍改用过滤令牌：重复启动的 Argus 只会转交给已运行的实例。
+Post-install launches still fall back to a filtered token if the helper fails or crashes, because a duplicate Argus launch simply hands off to the running instance.
 
-### 外壳的选择
+### Shell Selection
 
-**运行新任务**只使用与 Argus 同一账户且未提升的外壳，其余情况使用过滤令牌，任务保持 Argus 所在的账户。
+**Run new task** uses only an unelevated shell belonging to the same account as Argus; otherwise it uses a filtered token so the task stays under Argus's account.
 
-安装程序完成页的**启动 Argus** 与应用内更新后的重新启动（`argus.exe --argus-launch-installed`）交给桌面账户的外壳。UAC 采用其他管理员的凭据时，Argus 仍以桌面账户运行，令牌和登录会话与之后从快捷方式启动时相同。外壳自身已提升（关闭 UAC 或内置 Administrator 账户）时直接启动，结果与该环境下的其他启动方式一致。
+**Launch Argus** on the installer finish page and post-update restarts (`argus.exe --argus-launch-installed`) delegate to the desktop account's shell. Even when UAC used another administrator's credentials, Argus still runs as the desktop account with the same token and logon session as launching from a shortcut later. When the shell itself is elevated (UAC disabled or built-in Administrator), Argus launches directly, matching every other launch in that environment.
 
-### 多身份启动与一次性提权助手
+### Multi-Identity Launches and One-Shot Elevation Helper
 
-`tasks/tokens.rs`、`tasks/credentials.rs` 与 `tasks/uac_pipe.rs` 处理**运行新任务**的多身份选项与**启用全部特权**：
+`tasks/tokens.rs`, `tasks/credentials.rs`, and `tasks/uac_pipe.rs` implement **Run new task**'s multi-identity options and **Enable all privileges**:
 
-- **其他用户（标准权限）**：通过 `CreateProcessWithLogonW` 在交互桌面直接启动，工作目录固定为系统目录，密码缓冲区由 `WideSecret` 在释放时清零。
-  打开文档或链接时，工作线程以已验证的目标账户身份读取用户环境，随后恢复调用者身份并启动关联程序。尚未加载账户配置时的环境差异见[已知问题](../known-issues.md)。
-- **SYSTEM 与 TrustedInstaller**：在管理员工作线程中复制 `winlogon.exe` 的 SYSTEM 令牌并用 `ImpersonationScope` RAII 守卫管理临时模拟（离开作用域自动 `RevertToSelf`）。选择 TrustedInstaller 时按需启动该服务并校验固定服务 SID，复制主令牌后设置交互会话 ID 与对应环境块。
-- **其他用户（管理员）与启用全部特权**：通过 `LogonUserW` 与 `TokenLinkedToken` 取得提升令牌，由 Secondary Logon 配置窗口站与桌面访问控制。勾选**启用全部特权**时，通过 `AdjustTokenPrivileges` 启用目标主令牌中的全部特权。
-- **一次性 UAC 助手**：常驻特权服务 `ArgusPrivileged` 不开放任意程序启动接口。标准权限下需要管理员能力时，宿主创建单实例本机命名管道，以 `runas` 拉起 `argus.exe --argus-run-task-elevated` 并核对子进程 PID。命令行与诊断日志均不写入命令、用户名或密码，由 `tasks/command_line.rs` 负责环境展开与命令行构造。
+- **Other user (standard)**: Launched directly on the interactive desktop via `CreateProcessWithLogonW` with the working directory fixed to the system directory; password buffers are zeroized on drop by `WideSecret`.
+  When opening documents or links, the worker thread reads the target user's environment under the validated target identity, reverts to the caller's identity, and launches the associated program. For environment differences when the target profile has not been loaded yet, see [Known Issues](../known-issues.md).
+- **SYSTEM and TrustedInstaller**: On an administrator worker thread, duplicates the SYSTEM token from `winlogon.exe` and manages temporary impersonation with an `ImpersonationScope` RAII guard (calling `RevertToSelf` automatically on drop). For TrustedInstaller, starts the service on demand, verifies its fixed service SID, duplicates the primary token, and sets the interactive session ID and corresponding environment block.
+- **Other user (administrator) and Enable all privileges**: Obtains the elevated token via `LogonUserW` and `TokenLinkedToken`, letting Secondary Logon configure window station and desktop access. When **Enable all privileges** is checked, `AdjustTokenPrivileges` enables every privilege present in the target primary token.
+- **One-shot UAC helper**: The persistent privileged service `ArgusPrivileged` does not expose arbitrary program execution. When administrator rights are needed from a standard-permission session, the host creates a single-instance local named pipe, launches `argus.exe --argus-run-task-elevated` via `runas`, and verifies the child PID. Neither command lines nor diagnostic logs record commands, user names, or passwords; `tasks/command_line.rs` handles environment expansion and command-line construction.
 
-### 按运行身份打开文档与链接
+### Opening Documents and Links Under Target Identity
 
-`tasks/command_line.rs` 将管理控制台文件（`.msc`）交给 `mmc.exe`，控制面板项（`.cpl`）交给 `control.exe`，文件夹交给 `explorer.exe`。在需要按目标身份解析文件关联的启动路径中，文档与链接由该身份下隐藏的 `cmd.exe` 通过 `start` 打开。
+`tasks/command_line.rs` dispatches management consoles (`.msc`) to `mmc.exe`, Control Panel items (`.cpl`) to `control.exe`, and folders to `explorer.exe`. On launch paths that must resolve file associations under the target identity, documents and links are opened via `start` in a hidden `cmd.exe` running under that identity.
 
-目标与参数分别存入进程环境变量 `ARGUS_OPEN_TARGET` 和 `ARGUS_OPEN_ARGS`。没有参数时只设置前者。cmd 在解析命令后展开变量，打开的程序继承本次设置的变量。传给 `start` 的内容超过 8191 个 UTF-16 代码单元时，宿主在启动前报告参数错误。启动后，宿主最多等待 cmd 10 秒，退出码非零时报告启动失败。
+The target and arguments are passed via process environment variables `ARGUS_OPEN_TARGET` and `ARGUS_OPEN_ARGS` (only the former is set when there are no arguments). `cmd.exe` expands the variables after parsing the command, and the launched program inherits them. If the content passed to `start` exceeds 8191 UTF-16 code units, the host reports an invalid argument error before launching. After launch, the host waits up to 10 seconds for `cmd.exe` and reports failure on a non-zero exit code.
 
-## 打开文件位置
+## Open File Location
 
-`crates/argus-app/src/reveal.rs` 处理**打开文件位置**，在打开文件夹所用的文件管理器中选中文件。直接运行 `explorer.exe /select,` 总是打开资源管理器：Directory Opus 等替换程序截获的是外壳打开文件夹的请求，看不到进程的创建。
+`crates/argus-app/src/reveal.rs` implements **Open file location**, selecting the file in whichever file manager handles opening folders. Invoking `explorer.exe /select,` always launches Windows Explorer because replacements such as Directory Opus intercept shell folder-open verbs rather than process creation.
 
-### 判断文件管理器
+### Detecting the File Manager
 
-依次读取 `Directory` 与 `Folder` 两个类的默认动词所运行的程序与委托（`DelegateExecute`），以先给出结果的类为准。委托优先于命令，与外壳执行动词时一致。全新安装的 Windows 中 `Directory` 不指定默认动词，由 `Folder` 的 `open` 交给资源管理器。
+Argus inspects the program and `DelegateExecute` handler for the default verb of `Directory` and then `Folder`, using whichever class resolves first. `DelegateExecute` takes precedence over the command string, matching shell verb execution. On a fresh Windows installation, `Directory` defines no default verb, so `Folder`'s `open` resolves to Explorer.
 
-- 资源管理器：运行 `explorer.exe /select,`。
-- 其他程序：由辅助进程调用 `SHOpenFolderAndSelectItems`。
-- 登记的程序不存在，或两个类都读不到：改用资源管理器，诊断日志记录错误码。
+- Windows Explorer: runs `explorer.exe /select,`.
+- Another program: invokes `SHOpenFolderAndSelectItems` from a helper process.
+- Registered program missing or neither class readable: falls back to Explorer and logs the error code.
 
-### 辅助进程
+### Helper Process
 
-`SHOpenFolderAndSelectItems` 以文件夹的默认动词打开文件夹，与双击文件夹相同，再在外壳登记的窗口中选中文件。文件管理器没有向外壳登记窗口时只打开文件夹，外壳等待约 20 秒后返回 `E_ABORT`。登记的程序不存在时，外壳显示错误对话框并等待关闭。
+`SHOpenFolderAndSelectItems` opens the folder using its default verb (matching double-clicking a folder) and then selects the file in the window registered with the shell. If the file manager does not register its window with the shell, it opens the folder and the shell returns `E_ABORT` after waiting ~20 seconds. If the registered program is missing, the shell displays an error dialog and blocks until it is dismissed.
 
-因此该调用放在辅助进程 `argus.exe --argus-reveal` 中，Argus 不等待它结束，辅助进程最多停留 60 秒。调用以 `E_ABORT` 与取消之外的错误结束时，辅助进程改用资源管理器。路径以 UTF-8 的十六进制传递，避开命令行的引号与环境变量展开。
+Accordingly, the call runs inside a helper process `argus.exe --argus-reveal` that Argus does not wait on and that exits after at most 60 seconds. If the call fails with any error other than `E_ABORT` or cancellation, the helper falls back to Explorer. The path is passed as hex-encoded UTF-8 to avoid command-line quoting and environment variable expansion.
 
-管理员权限的进程调用该接口时，文件管理器同样以管理员权限启动。管理员权限的 Argus 因此经桌面外壳以普通权限启动辅助进程，见[以普通权限启动程序](#以普通权限启动程序)；无法启动时改用资源管理器。
+Because calling this API from an elevated process launches the file manager elevated as well, an administrator Argus launches the helper with standard permissions via the desktop shell (see [Launching Programs with Standard Permissions](#launching-programs-with-standard-permissions)), falling back to Explorer if that launch fails.
 
-## 更新
+## Updates
 
-更新器负责下载、取消和安装前复验。客户端用 `resources/app.json` 中的公钥验证安装包与更新说明的签名，并核对签名绑定的版本。
+The updater handles downloading, cancellation, and pre-install re-verification. The client verifies installer and release-note signatures against the public key in `resources/app.json` and checks that the signed version matches.
 
-安装程序退出运行中的界面副本，更新已有管理员启动记录并刷新特权服务。通过管理员启动或任务管理器替换运行的安装版仍可应用内更新，免安装版提供下载入口。
+The installer exits running UI copies, updates existing administrator startup records, and refreshes the privileged service. Installed copies running via administrator startup or Task Manager replacement still support in-app updates, while portable builds provide a download link.
 
-`--argus-updater-check` 在启动界面前返回安装类型，供打包流程检查。
+`--argus-updater-check` reports the installation type before UI startup for packaging verification.
 
-## 新版本通知
+## Update Notifications
 
-新版本的 Windows 通知由托盘图标发出（`Shell_NotifyIcon` 的 `NIF_INFO`，`shell::notify_update`）。发送时机由界面决定（`argus-view-logic` 的 `update_notice`）：每个版本一次，窗口处于前台时改为右下角提示。托盘图标隐藏时界面不发送通知，改为右下角提示；托盘线程同样丢弃隐藏期间收到的通知，重新显示图标后不补发。
+Windows notifications for new versions are emitted from the tray icon (`NIF_INFO` via `Shell_NotifyIcon`, `shell::notify_update`). The UI decides when to send them (`update_notice` in `argus-view-logic`): once per version, switching to a bottom-right in-window notice when the window is in the foreground. When the tray icon is hidden, the UI suppresses system notifications in favor of the bottom-right in-window notice; the tray thread likewise discards notifications received while hidden and does not replay them when the icon is shown again.
 
-托盘线程只保留最近一条通知并编号，随下一次写入图标交给 Shell，Shell 接受后不再重复。通知不带正文图标，标题栏显示程序自身的名称与图标，并设置 `NIIF_RESPECT_QUIET_TIME`。
+The tray thread keeps only the latest numbered notification and hands it to Shell on the next icon write, never repeating it once accepted. Notifications omit a body icon, show the app's own name and icon in the title bar, and set `NIIF_RESPECT_QUIET_TIME`.
 
-单击通知以 `NIN_BALLOONUSERCLICK` 回到托盘回调，先打开更新对话框再显示主窗口，窗口回到前台时便不再提示后台刷新间隔。测试实例不创建托盘图标，也不发送通知。
+Clicking the notification delivers `NIN_BALLOONUSERCLICK` to the tray callback, opening the update dialog before showing the main window so returning to the foreground does not prompt about the background refresh interval. Test instances neither create a tray icon nor send notifications.
 
-通知不用 WinRT toast（vendored GPUI 的 `App::show_system_notification`）。在 Windows 11 build 26300 上实测：AppUserModelID 只在 `HKCU\Software\Classes\AppUserModelId` 登记时，其通知被系统记为已送达，却既不弹出也不进入通知中心。应用也收不到这些通知的 `Activated` 等事件。带同一标识的开始菜单快捷方式只有安装版才有。
+WinRT toasts (vendored GPUI's `App::show_system_notification`) are not used. Measured on Windows 11 build 26300, when an AppUserModelID is registered only under `HKCU\Software\Classes\AppUserModelId`, Windows marks its notifications as delivered yet neither shows a popup nor adds them to Notification Center, and the app receives no `Activated` or other events. Only installed builds have a Start Menu shortcut carrying that AppUserModelID.

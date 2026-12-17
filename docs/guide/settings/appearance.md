@@ -1,79 +1,79 @@
-# 语言与外观
+# Language and appearance
 
-本页说明设置页**语言与外观**分组的内容：界面语言与区域格式、主题与窗口背景、导航栏位置、界面缩放与字体大小、界面字体与等宽字体，以及进程页的显示。
+This page describes the **Language and appearance** section on the Settings page: display language and regional formats, theme and window background, navigation position, interface scale and font size, interface font and monospaced font, and Processes page display options.
 
-本分组的设置项如下：
+This section contains the following settings:
 
-| 设置项 | 取值 | 作用 |
+| Setting | Values | Effect |
 | --- | --- | --- |
-| 界面语言 | 跟随系统（默认）或 14 种界面语言之一 | 界面显示的语言 |
-| 主题 | 跟随系统（默认）、浅色、深色 | 窗口与托盘卡片、面板的深浅色 |
-| 导航栏位置 | 顶部（默认）、侧边 | 页面导航栏的位置 |
-| 界面缩放 | 80%–150%，默认 100% | 文字、图标和控件的整体大小 |
-| 字体大小 | 11–20 px，默认 13 px | 基础字号，标题和辅助文字按比例变化 |
-| 界面字体 | 默认（Segoe UI Variable）或已安装的字体 | 全部界面文字的字体 |
-| 等宽字体 | 默认（Cascadia Mono）或已安装的等宽字体 | 路径、命令行、网络地址与端口的字体 |
-| 进程概况带 | 自动（默认）、始终显示、隐藏 | 进程页概况带的显示方式，见[概况带](../README.md#概况带) |
-| 系统进程隐藏规则 | 始终显示与额外隐藏的名单 | 进程页与连接页共用的隐藏规则，见[隐藏系统进程](../processes.md#隐藏系统进程) |
-| 按用户分组进程 | 自动（默认）、始终分组、不分组 | 进程列表是否按用户分组，见[按用户分组](../processes.md#按用户分组) |
-| 指针悬停时暂停排序 | 开启（默认）、关闭 | 指针停在进程列表上时保持行位置，见[排序暂停](../processes.md#排序暂停) |
-| 结束进程前确认 | 开启（默认）、关闭 | 结束进程或进程树前是否询问（开启时 Shift+Delete 可单次跳过） |
-| 资源泄漏提示 | 开启（默认）、关闭 | 标出可能泄漏句柄或进程的程序，可恢复已忽略项，见[资源泄漏提示](../processes.md#资源泄漏提示) |
+| Display language | Same as Windows (default) or one of 14 interface languages | Language used for the interface |
+| Theme | Same as Windows (default), Light, Dark | Light or dark appearance for the window, tray hover card, and quick panel |
+| Navigation position | Top (default), Side | Placement of the page navigation bar |
+| Interface scale | 80%–150%, default 100% | Overall size of text, icons, and controls |
+| Font size | 11–20 px, default 13 px | Base font size; headings and secondary text scale proportionally |
+| Interface font | Default (Segoe UI Variable) or an installed font | Font used for all interface text |
+| Monospaced font | Default (Cascadia Mono) or an installed monospaced font | Font used for paths, command lines, network addresses, and ports |
+| Process overview band | Automatic (default), Always show, Hidden | How the overview band is shown on the Processes page; see [Overview band](../README.md#overview-band) |
+| System process hiding rules | Always-show and also-hide lists | Hiding rules shared by the Processes and Connections pages; see [Hiding system processes](../processes.md#hiding-system-processes) |
+| Group processes by user | Automatic (default), Always group, Never group | Whether the process list is grouped by user; see [Grouping by user](../processes.md#grouping-by-user) |
+| Pause sorting while hovering | On (default), Off | Keeps row positions fixed while the pointer rests over the process list; see [Sorting paused](../processes.md#sorting-paused) |
+| Confirm before ending a task | On (default), Off | Whether to ask before ending a process or process tree (Shift+Delete skips confirmation once while on) |
+| Resource leak alerts | On (default), Off | Marks programs that appear to leak handles or processes and restores ignored items; see [Resource leak alerts](../processes.md#resource-leak-alerts) |
 
-## 界面语言
+## Display language
 
-界面支持简体中文、繁体中文、英文、西班牙文、德文、日文、韩文、法文、俄文、土耳其文、巴西葡萄牙文、乌克兰文、阿拉伯文与希伯来文，选项始终显示各语言的原生名称。切换后立即生效，托盘卡片、面板与菜单、窗口标题和错误提示随之切换。
+The interface supports Simplified Chinese, Traditional Chinese, English, Spanish, German, Japanese, Korean, French, Russian, Turkish, Brazilian Portuguese, Ukrainian, Arabic, and Hebrew. Each option is always shown in its native name. Switching takes effect immediately, updating the tray hover card, quick panel, tray menu, window title, and error notices as well.
 
-选择**跟随系统**时，按以下顺序确定界面语言：
+When **Same as Windows** is selected, Argus chooses the interface language in the following order:
 
-1. Windows 显示语言
-2. 用户首选语言列表中已支持的语言
-3. 英文
+1. Windows display language
+2. Supported languages in the user's preferred language list
+3. English
 
-同一语言的地区变体共用译文，例如墨西哥西班牙文、加拿大法文。中文显示语言按脚本和地区选择，显式脚本优先于地区：
+Regional variants of the same language share translations, such as Mexican Spanish and Canadian French. Chinese display languages are selected by script and region, with explicit script taking precedence over region:
 
-- 繁体脚本，或中国台湾、中国香港、中国澳门地区，使用繁体中文。
-- 简体脚本，或其他中文地区，使用简体中文。
+- Traditional script, or Taiwan, Hong Kong, or Macao regions, use Traditional Chinese.
+- Simplified script, or other Chinese regions, use Simplified Chinese.
 
-特权服务和提权维护助手使用 Windows 显示语言。安装程序和卸载程序也提供上述 14 种语言。Windows 文件选择框、管理员授权框，以及其他应用提供的进程名称、服务描述，保持各自的来源语言。
+The privileged service and elevated maintenance helper use the Windows display language. The installer and uninstaller also support all 14 languages. Windows file dialogs, administrator elevation prompts, and process names or service descriptions supplied by other apps keep their own source language.
 
-## 区域格式
+## Regional formats
 
-数字与完整日期采用 Windows 区域格式，时区采用系统设置，均独立于界面语言。运行中修改数字区域格式后，重新启动 Argus 生效。
+Numbers and full dates follow the Windows regional format, and the time zone follows the system setting. Both are independent of the display language. After changing the Windows numeric regional format while Argus is running, restart Argus for it to take effect.
 
-历史曲线的紧凑日期标签随界面语言显示，时间轴使用 24 小时制。跨夏令时切换时，刻度按各时刻的本地时间排列；选中或悬停时显示 UTC 偏移，可区分回拨时重复出现的时刻。
+Compact date labels on the history chart follow the display language, and the time axis uses the 24-hour clock. Across daylight saving time transitions, axis ticks follow each moment's local time; hovering or selecting a point displays the UTC offset to distinguish repeated local times during a fall-back transition.
 
-## 主题与窗口背景
+## Theme and window background
 
-**主题**默认跟随 Windows **个性化 → 颜色**中的应用模式，首次启动引导的第一步中也可选择。手动选择**浅色**或**深色**会固定窗口内容、标题栏与背景的主题，托盘的悬停卡片与快捷面板也随之切换。托盘菜单、系统对话框和安装程序使用 Windows 主题。
+**Theme** defaults to following the app mode under Windows **Personalization → Colors**, and can also be chosen in the first step of the welcome guide. Selecting **Light** or **Dark** manually fixes the theme for the window content, title bar, and background, and updates the tray hover card and quick panel as well. The tray menu, system dialogs, and installer follow the Windows theme.
 
-Windows 11 22H2 及以上默认保留云母背景；Windows 11 21H2 和 Windows 10 自动使用实色背景。
+Windows 11 22H2 and later keep the Mica background by default; Windows 11 21H2 and Windows 10 automatically use a solid background.
 
-曲线在实体屏上的亮度与截图有差异时，可从托盘退出 Argus，再使用 `argus.exe --opaque-window` 启动。此模式使用实色窗口背景，保留曲线配色和动画设置。
+If chart curve brightness on a physical display differs from screenshots, exit Argus from the tray and launch it with `argus.exe --opaque-window`. This mode uses a solid window background while preserving curve colors and animation settings.
 
-## 导航栏位置
+## Navigation position
 
-**导航栏位置**可选**顶部**或**侧边**，首次启动引导中也可选择。设置保存在本机，重启后保留。
+**Navigation position** can be set to **Top** or **Side**, and can also be chosen in the welcome guide. The choice is saved locally and kept across restarts.
 
-- **顶部**：导航栏以标签形式排列在标题栏下方。切换页面时，新页面按标签的先后从右侧或左侧滑入。
-- **侧边**：导航栏位于窗口左侧，新页面从下方或上方滑入。默认仅显示图标，单击左上角的 ☰ 按钮可展开显示页面名称；展开后可拖动右边缘调整宽度，双击恢复默认。
+- **Top**: The navigation bar sits as tabs below the title bar. When switching pages, the new page slides in from the right or left according to tab order.
+- **Side**: The navigation bar sits on the left side of the window, and the new page slides in from below or above. By default it shows icons only; click the ☰ button in the top-left corner to expand page names. Once expanded, drag its right edge to resize and double-click to restore the default width.
 
-## 界面缩放与字体大小
+## Interface scale and font size
 
-**界面缩放**与**字体大小**独立设置，可组合使用，输入数值按 Enter 或使用上下方向键、步进箭头均可即时调整并保存，也可分别恢复默认值。
+**Interface scale** and **Font size** are configured independently and can be combined; type a value and press Enter, or use ↑/↓ and the step arrows to adjust and save immediately, or reset each to its default.
 
-## 界面字体与等宽字体
+## Interface font and monospaced font
 
-**界面字体**用于全部界面文字，包括概况带与性能页的大号数字和悬停提示；**等宽字体**用于路径、命令行、网络地址与端口。单击卡片上的字体名称打开选择对话框：
+**Interface font** applies to all interface text, including large figures and tooltips on the overview band and Performance page. **Monospaced font** applies to paths, command lines, network addresses, and ports. Click the font name on either card to open the font picker dialog:
 
-- 列表列出本机已安装的字体，以界面语言中的名称显示；搜索框同时匹配字体的英文名称与本地化名称。第一项**默认**恢复主题字体。
-- 等宽字体的列表仅含等宽字体。符号字体与不含拉丁字母的字体不在列表中。
-- 右侧以所选字体显示示例文字，并说明需要注意之处：字体缺少界面语言的字符、数字宽度不一（读数变化时左右晃动）或并非等宽字体。窗口较窄时，示例排在列表下方。
-- 在搜索框中按 ↑、↓、Page Up 或 Page Down 移动选择，按 Enter 或单击**应用**生效；双击列表项直接应用。搜索结果不含当前选择时，自动选中第一个匹配项。
-- 每次打开对话框都重新读取已安装的字体，运行中新安装的字体无需重新启动即可选用。
+- The list shows fonts installed on this computer using their localized names for the current display language; the search box matches both English and localized font names. The first entry, **Default**, restores the theme font.
+- The monospaced font list contains only monospaced fonts. Symbol fonts and fonts without Latin letters are excluded.
+- The right side previews sample text in the selected font and notes potential issues: missing characters for the interface language, proportional digits (which cause changing readings to shift sideways), or non-monospaced metrics. In narrow windows, the preview moves below the list.
+- In the search box, press ↑, ↓, Page Up, or Page Down to move the selection, and press Enter or click **Apply** to confirm; double-clicking a list item applies it directly. If search results do not include the current selection, the first match is selected automatically.
+- Installed fonts are re-read every time the dialog opens, so fonts installed while Argus is running can be selected without restarting.
 
-所选字体缺少的字符依次改用主题的其他界面字体，再按界面语言改用日文、韩文、繁体中文或简体中文字体显示。列宽、页面栏的排列等按新字体重新测量。卡片上的**恢复默认**改回主题字体。
+Characters missing from the chosen font fall back first to the theme's other interface fonts, then to Japanese, Korean, Traditional Chinese, or Simplified Chinese fonts according to the interface language. Column widths and toolbar layouts are re-measured for the new font. Click **Reset** on the card to restore the theme font.
 
-保存的字体在本机找不到（已卸载，或设置来自其他电脑）、为符号字体或不含拉丁字母时，Argus 改用主题字体，卡片上以红字说明原因；设置保持不变，安装该字体后重新启动 Argus 即恢复使用。字体按英文名称保存，切换界面语言不影响已保存的设置。
+If a saved font is not installed on this computer (uninstalled or copied from another PC), is a symbol font, or lacks Latin letters, Argus falls back to the theme font and explains why in red text on the card. The saved setting is preserved and takes effect again after installing the font and restarting Argus. Fonts are stored by English name, so switching the display language does not affect saved font choices.
 
-任务栏监控在任务栏上单独绘制，不随界面字体变化，其字体在组件页单独设置，见[任务栏监控的字体](../resident-mode.md#任务栏监控的字体)。
+The taskbar monitor renders directly on the taskbar and does not follow the interface font; its font is configured separately on the Components page. See [Taskbar monitor font](../resident-mode.md#taskbar-monitor-font).

@@ -1,7 +1,7 @@
 // argus-alerts: block quotes are GitHub alerts only. Each starts with a line of
 // its own, [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION], has a body
 // of at most 3 sentences, holds no heading and no other quote, and two alerts
-// are never adjacent blocks (docs/development/docs-style.md#告警块).
+// are never adjacent blocks (docs/development/docs-style.md#alerts).
 import { t } from "../../console-language.mjs";
 import { ALERT_MARK, ALERT_TYPES, applies, blockKind, blocks, hasAncestor, join, ofType, pieces, sentences, settings } from "../tokens.mjs";
 

@@ -1,164 +1,164 @@
-# 磁盘详情接口
+# Disk details API
 
-本页说明磁盘详情接口的各文件职责、调用流程与返回项，NVMe、ATA、SCSI 与 USB 桥接查询，健康状态的判定，以及 ATA 健康数据的已适配型号、计数单位与映射依据。
+This page describes the file responsibilities, call flow, and returned fields of the disk details API, NVMe, ATA, SCSI, and USB bridge queries, health status evaluation, and supported models, counter units, and mapping references for ATA health data.
 
-磁盘详情是按物理磁盘编号的单次只读查询，只由前端明确请求触发，结果与周期采样分离。磁盘温度和活动率另由周期采样维护。
+Disk details is a one-shot read-only query keyed by physical disk number, triggered only by an explicit frontend request and separate from periodic sampling. Disk temperature and active time continue to be maintained by periodic sampling.
 
-本地读取基本身份、扇区、TRIM、NVMe 控制器身份与健康日志、PCIe 链路和 Windows 故障预测。现有的特权服务补充 ATA／SAT 身份、SMART 属性、SCSI 健康日志，以及经 USB 桥接读取的 NVMe 身份与健康日志。
+Local reads retrieve basic identity, sectors, TRIM, NVMe controller identity and health log, PCIe link, and Windows failure prediction. The existing privileged service supplements ATA/SAT identity, SMART attributes, SCSI health logs, as well as NVMe identity and health logs read through USB bridges.
 
-## 各文件的职责
+## File responsibilities
 
-`hardware/disk_details.rs` 与 `hardware/disk_details/` 下各文件的职责如下：
+The responsibilities of `hardware/disk_details.rs` and the files under `hardware/disk_details/` are:
 
-| 文件 | 职责 |
+| File | Responsibility |
 | --- | --- |
-| `disk_details.rs` | 返回结构与查询入口：`query` 只做本地读取，`query_privileged` 另加特权服务的固定查询 |
-| `io.rs` | 以零访问权限句柄执行本地查询：存储属性、NVMe 协议查询与 PCIe 链路 |
-| `nvme.rs` | 解析 NVMe Identify Controller 与健康日志（02h） |
-| `pcie.rs` | 读取匹配的磁盘控制器的 PnP 链路属性（不读取 PCI 寄存器），并给出磁盘控制器的驱动服务名 |
-| `legacy.rs` | 固定的只读健康查询：Windows 故障预测，以及 ATA、SAT 与 SCSI 命令；按 USB 设备的型号表安排 USB 桥接查询的顺序 |
-| `usb.rs` | 从 PnP 设备树找到磁盘所在的 USB 设备：集线器端口协商的速率，以及硬件 ID 中的厂商、产品与版本号 |
-| `usb_bridge.rs` | USB 桥接的型号表、Realtek／JMicron／ASMedia 专用命令的构造与应答校验，以及每次连接的读取结果记录，见 [USB 桥接](#usb-桥接) |
-| `ata.rs` | 解析 ATA IDENTIFY 与 SMART 扇区，厂商的原始字节按原样保留 |
-| `scsi.rs` | 解析有长度限制的 SCSI INQUIRY 与 LOG SENSE 应答 |
-| `ata_health.rs`、`ata_health/hdd.rs` | 按型号解释现有的 SMART 属性，机械硬盘单独处理，见 [ATA 健康数据](#ata-健康数据) |
+| `disk_details.rs` | Return structures and entry points: `query` performs local reads only; `query_privileged` adds fixed queries via the privileged service |
+| `io.rs` | Executes local queries with a zero-access handle: storage properties, NVMe protocol queries, and PCIe link |
+| `nvme.rs` | Parses NVMe Identify Controller and health log (02h) |
+| `pcie.rs` | Reads PnP link properties of the matching disk controller (without reading PCI registers) and returns the controller's driver service name |
+| `legacy.rs` | Fixed read-only health queries: Windows failure prediction and ATA, SAT, and SCSI commands; orders USB bridge queries according to the USB device model table |
+| `usb.rs` | Locates the USB device hosting the disk in the PnP device tree: speed negotiated on the hub port, plus vendor ID, product ID, and revision from hardware IDs |
+| `usb_bridge.rs` | USB bridge model table, Realtek / JMicron / ASMedia vendor command construction and response validation, and per-connection outcome tracking; see [USB bridges](#usb-bridges) |
+| `ata.rs` | Parses ATA IDENTIFY and SMART sectors, preserving vendor raw bytes as-is |
+| `scsi.rs` | Parses length-bounded SCSI INQUIRY and LOG SENSE responses |
+| `ata_health.rs`, `ata_health/hdd.rs` | Interprets existing SMART attributes by drive model, with separate handling for HDDs; see [ATA health data](#ata-health-data) |
 
-## 调用流程
+## Call flow
 
-宿主命令 `AppCommand::DiskDetails { index }` 调用 `commands::disk_details(index)`，在磁盘读取标记保护下执行 `argus_service::disk_details(index)`。它按 `PhysicalDrive` 编号返回 `DiskDetails`；上次会话在读取后异常结束时不再自动读取，见[原生宿主](../host.md)。
+The host command `AppCommand::DiskDetails { index }` calls `commands::disk_details(index)`, which runs `argus_service::disk_details(index)` under the disk-read guard marker. It returns `DiskDetails` for the given `PhysicalDrive` index; if the previous session ended abnormally after a read, automatic reads are paused—see [Native host](../host.md).
 
-读取先以本地零访问权限句柄调用 `hardware::disk_details::query(index)`。ATA、SATA、USB、SCSI、SAS、RAID 设备再通过已运行的特权服务补充读取。每次请求读取一份新的 SMART 数据，完成后关闭句柄。
+Reading first calls `hardware::disk_details::query(index)` using a local zero-access handle. ATA, SATA, USB, SCSI, SAS, and RAID devices then fetch supplemental data through the running privileged service. Each request reads a fresh copy of SMART data and closes the handle when done.
 
-设备以零访问权限打开，通过 Windows 存储属性查询读取。PCIe 参数通过匹配物理磁盘编号的 PnP 设备树取得，只采用最近 PCI 控制器节点的属性。查询使用系统现有的权限，设备或驱动拒绝时返回对应的状态。
+Devices are opened with zero access and queried via Windows storage property IOCTLs. PCIe parameters are retrieved from the PnP device tree matching the physical disk number, using only properties from the nearest PCI controller node. Queries use existing system permissions and report the corresponding status when denied by the device or driver.
 
-经 Thunderbolt 或 USB4 连接的 NVMe 控制器由 PCI 总线驱动的 `DEVPKEY_PciDevice_IsTunneledDevice` 属性识别，Intel Thunderbolt 驱动与 Windows USB4 连接管理器下均会设置。缺少此属性时，沿设备树向上查找：PCIe 交换机的其他下游端口挂有 Thunderbolt 或 USB4 主机接口时，视为经隧道连接；根端口不参与判断。主机接口按驱动服务 `nhi`、`TbtBusDrv`、`Usb4HostRouter` 或类代码 `0C0340` 识别。
+NVMe controllers connected over Thunderbolt or USB4 are identified via the PCI bus driver's `DEVPKEY_PciDevice_IsTunneledDevice` property, which is set under both Intel Thunderbolt drivers and the Windows USB4 Connection Manager. When that property is absent, Argus walks up the device tree: if another downstream port of the same PCIe switch hosts a Thunderbolt or USB4 host interface, the drive is treated as tunneled; root ports are excluded from this check. Host interfaces are identified by driver service `nhi`, `TbtBusDrv`, or `Usb4HostRouter`, or class code `0C0340`.
 
-USB 链路先查端口的连接信息与 SuperSpeed、SuperSpeedPlus 标志。以 SuperSpeedPlus 运行时再查 `IOCTL_USB_GET_NODE_CONNECTION_SUPERSPEEDPLUS_INFORMATION`，取收发两个方向中较低的每通道速率与通道数。
+USB link speed queries the hub port's connection info and SuperSpeed / SuperSpeedPlus flags first. When operating at SuperSpeedPlus, Argus queries `IOCTL_USB_GET_NODE_CONNECTION_SUPERSPEEDPLUS_INFORMATION` and takes the lower per-lane speed and lane count across the receive and transmit directions.
 
-## 返回项
+## Return fields
 
-`DiskDetails` 的返回项如下：
+The fields returned in `DiskDetails` are:
 
-| 返回项 | 内容与单位 |
+| Field | Contents and units |
 | --- | --- |
-| `identity`、`capacityBytes`、`volumes` | 型号、固件、序列号、总线与原始总线编号、可移动标记、字节容量和盘符 |
-| `solidState`、`logicalSectorBytes`、`physicalSectorBytes`、`trimEnabled` | 介质类型、逻辑／物理扇区字节数、Windows 存储栈的 TRIM 支持 |
-| `pcieLink` | 当前与控制器最大链路的 PCIe 代数、通道数；缺失的部分为 `null`，最大值取控制器端点能力；`tunneled` 表示经 Thunderbolt／USB4 隧道连接 |
-| `usbLink` | USB 磁盘与集线器端口协商的速率，设备是否支持 SuperSpeed 与 SuperSpeedPlus；SuperSpeedPlus 链路另有每通道速率与通道数 |
-| `usbDevice` | USB 磁盘所在 USB 设备的厂商 ID、产品 ID 与版本号（bcdDevice），用于选择桥接命令 |
-| `nvmeIdentity` | NVMe 版本、固件与身份、易失性写入缓存能力、Dataset Management 能力、告警／严重温度阈值 |
-| `nvmeHealth` | NVMe 健康日志的读数，字段见表后 |
-| `ataIdentity` | ATA IDENTIFY 的身份读数，字段见表后 |
-| `scsiIdentity` | SCSI VPD 80h 单元序列号 |
-| `smartHealth` | Windows／ATA／SAT／SCSI 来源、设备故障预测、ATA 当前值／最差值／阈值／六字节原始值、SCSI 温度与错误计数 |
-| `viaService` | 是否经特权服务补充 |
-| `ataHealth` | 已适配 ATA/SATA 设备的健康读数，字段见表后 |
-| `queriedAt` | 请求开始时的 Unix 毫秒时间戳 |
-| `queries` | 各查询的 `ready`、`unsupported`、`accessDenied`、`unavailable`、`invalidData` 状态及原始 Win32 错误码 |
+| `identity`, `capacityBytes`, `volumes` | Model, firmware, serial number, bus and raw bus number, removable flag, capacity in bytes, and drive letters |
+| `solidState`, `logicalSectorBytes`, `physicalSectorBytes`, `trimEnabled` | Media type, logical/physical sector sizes in bytes, and TRIM support in the Windows storage stack |
+| `pcieLink` | Current and controller-maximum PCIe generation and lane width; missing fields are `null`, maximum uses controller endpoint capability; `tunneled` indicates a Thunderbolt/USB4 tunneled connection |
+| `usbLink` | Speed negotiated between the USB disk and hub port, whether the device supports SuperSpeed and SuperSpeedPlus; SuperSpeedPlus links also report per-lane speed and lane count |
+| `usbDevice` | Vendor ID, product ID, and device revision (`bcdDevice`) of the USB device hosting the USB disk, used to select bridge commands |
+| `nvmeIdentity` | NVMe version, firmware and identity, volatile write cache support, Dataset Management support, and warning/critical temperature thresholds |
+| `nvmeHealth` | NVMe health log readings; see details below |
+| `ataIdentity` | ATA IDENTIFY identity readings; see details below |
+| `scsiIdentity` | SCSI VPD 80h unit serial number |
+| `smartHealth` | Windows/ATA/SAT/SCSI source, device failure prediction, ATA current/worst/threshold/6-byte raw values, and SCSI temperature and error counters |
+| `viaService` | Whether supplemented via the privileged service |
+| `ataHealth` | Health readings for recognized ATA/SATA drives; see details below |
+| `queriedAt` | Unix millisecond timestamp when the request started |
+| `queries` | Per-query status (`ready`, `unsupported`, `accessDenied`, `unavailable`, `invalidData`) and raw Win32 error code |
 
-字段较多的三项如下：
+The three larger fields contain:
 
-- `nvmeHealth`：严重警告原始位、可用备用空间及阈值、已用寿命百分比、剩余寿命估计、累计读写量与命令数、忙碌分钟、通电次数与小时、不安全关机、介质错误、错误日志条数、超温分钟与八个温度传感器。NVMe 1.3 及以上另有热管理转换次数和持续秒数。
-- `ataIdentity`：ATA 厂商型号、序列号、固件、SMART 支持与启用状态、设备报告的转速及介质类型、ATA 标准、SATA 当前与最高速率、PATA 当前与最高 UDMA 模式、写入缓存和 NCQ 支持。
-- `ataHealth`：已适配 ATA/SATA 设备的温度与运行计数；SSD 的剩余寿命、累计读写、异常断电、不可校正错误及可用备用空间；HDD 的启停、磁头加载、重映射／待映射／离线不可校正扇区与接口 CRC 计数。同时返回介质类别和读数对应的原始属性编号。这些读数从现有属性派生，无额外设备查询。
+- `nvmeHealth`: raw critical warning bits, available spare and threshold, percentage used, estimated remaining life, cumulative read/write data units and commands, busy minutes, power cycles and power-on hours, unsafe shutdowns, media errors, error log entries, over-temperature minutes, and eight temperature sensors. NVMe 1.3 and later also include thermal management transition counts and durations in seconds.
+- `ataIdentity`: ATA vendor model, serial number, firmware, SMART support and enabled state, device-reported rotation speed and media type, ATA standard, current and maximum SATA speed, current and maximum PATA UDMA mode, write cache, and NCQ support.
+- `ataHealth`: temperature and runtime counters for recognized ATA/SATA drives; for SSDs, remaining life, cumulative reads/writes, unsafe shutdowns, uncorrectable errors, and available spare; for HDDs, start/stop count, load cycles, reallocated/pending/offline uncorrectable sectors, and interface CRC count. Also returns media category and the source attribute ID for each reading. All readings are derived from existing attributes without extra device queries.
 
-界面依次优先使用 NVMe、ATA、SCSI 身份，再回退至通用存储描述符；保留厂商 SN 中合法的前导零。序列号只进入显式请求的详情结果，不写入诊断日志或周期快照。
+The UI prefers NVMe, ATA, and SCSI identity in that order before falling back to the generic storage descriptor, preserving valid leading zeros in vendor serial numbers. Serial numbers appear only in explicitly requested detail results and are never written to diagnostic logs or periodic snapshots.
 
-## NVMe 查询
+## NVMe queries
 
-NVMe 使用标准 Identify Controller 和健康日志，覆盖开放该接口的各厂商设备。查询成功后跳过 ATA/SCSI 健康补充。
+NVMe uses standard Identify Controller and health log queries, covering drives from any vendor that exposes the interface. When the NVMe query succeeds, ATA/SCSI health supplementation is skipped.
 
-查询的范围按设备区分：
+Query scope depends on the device:
 
-- 原生 NVMe（控制器驱动为 `stornvme`）优先采用控制器级属性，失败或数据无效时回退至设备级属性。
-- USB 存储驱动之上以 SCSI／USB 总线呈现且未确认为机械盘的设备，以及未知总线的已确认 SSD，仅尝试设备级属性，以保持查询对应当前物理磁盘。
-- 其他存储驱动之上的磁盘不发送 NVMe 协议查询，依据见[存储驱动的限定](hardware.md#存储驱动的限定)。
+- Native NVMe drives (controller driver `stornvme`) prefer controller-level properties and fall back to device-level properties on failure or invalid data.
+- Devices on USB storage drivers presenting as SCSI/USB buses that are not confirmed HDDs, as well as confirmed SSDs on unknown buses, attempt device-level properties only so the query stays bound to the target physical disk.
+- Disks on other storage drivers do not receive NVMe protocol queries; see [Storage driver restrictions](hardware.md#storage-driver-restrictions).
 
-返回的 `scope` 为 `controller` 或 `device`，经 USB 桥接读取时为 `bridge`；同一控制器的多个命名空间可能共享计数。
+The returned `scope` is `controller` or `device`, or `bridge` when read through a USB bridge; multiple namespaces on the same controller may share counters.
 
-128 位累计计数序列化为十进制字符串，保留全部精度。NVMe 读写数据单位按每单位 512,000 字节换算，原始计数同时返回；乘法溢出时换算值为 `null`。温度保留开尔文原值并提供摄氏度值，未报告的传感器保留槽位。
+128-bit cumulative counters are serialized as decimal strings to preserve full precision. NVMe read/write data units are converted at 512,000 bytes per unit while also returning the raw count; on multiplication overflow the converted value is `null`. Temperatures keep their raw Kelvin values alongside Celsius values, preserving slots for unreported sensors.
 
-寿命估计取 `max(0, 100 - percentageUsed)`，与严重警告无关。严重警告以原始字节返回（`criticalWarning`），保留较新修订定义的位。界面逐位列出已置位的警告，尚未定义的位显示为“其他严重警告”，与寿命估计分开显示。
+Estimated life is `max(0, 100 - percentageUsed)`, independent of critical warnings. Critical warnings are returned as the raw byte (`criticalWarning`), preserving bits defined by newer revisions. The UI lists each set warning bit individually, displaying undefined bits as "Other critical warning" separately from the life estimate.
 
-接口依据见 [Windows NVMe 查询](https://learn.microsoft.com/en-us/windows/win32/fileio/working-with-nvme-devices)、[NVMe 健康日志字段](https://learn.microsoft.com/en-us/windows/win32/api/nvme/ns-nvme-nvme_health_info_log)与 [NVMe 控制器身份](https://learn.microsoft.com/en-us/windows/win32/api/nvme/ns-nvme-nvme_identify_controller_data)。
+For interface specifications, see [Working with NVMe devices](https://learn.microsoft.com/en-us/windows/win32/fileio/working-with-nvme-devices), [NVME_HEALTH_INFO_LOG](https://learn.microsoft.com/en-us/windows/win32/api/nvme/ns-nvme-nvme_health_info_log), and [NVME_IDENTIFY_CONTROLLER_DATA](https://learn.microsoft.com/en-us/windows/win32/api/nvme/ns-nvme-nvme_identify_controller_data).
 
-## ATA 与 SCSI 查询
+## ATA and SCSI queries
 
-普通权限下先查询 `IOCTL_STORAGE_PREDICT_FAILURE`；仅 ATA／SATA 总线的有效 SMART 扇区按 ATA 布局解析。
+Under standard permissions, Argus first queries `IOCTL_STORAGE_PREDICT_FAILURE`; only valid SMART sectors from ATA/SATA buses are parsed with the ATA layout.
 
-特权服务使用固定的 ATA IDENTIFY 与 SMART READ DATA／READ THRESHOLDS／RETURN STATUS 命令，读取经 ATA pass-through 或 SAT 16／12 字节命令进行。ATA 身份查询未成功时，尝试 SCSI VPD 80h、LOG SENSE 2Fh／0Dh／03h／02h。
+The privileged service issues fixed ATA IDENTIFY and SMART READ DATA / READ THRESHOLDS / RETURN STATUS commands via ATA pass-through or SAT 16/12-byte commands. When ATA identify does not succeed, it tries SCSI VPD 80h and LOG SENSE 2Fh / 0Dh / 03h / 02h.
 
-SAT 命令中只有 SMART RETURN STATUS 要求设备回传 ATA 寄存器（CK_COND），回传的寄存器从描述符格式或固定格式的感测数据中读取。
+Among SAT commands, only SMART RETURN STATUS sets `CK_COND` to request ATA register return, reading the returned registers from either descriptor-format or fixed-format sense data.
 
-读取数据的命令不设此位，与 smartmontools、CrystalDiskInfo 一致。若设置此位，成功的命令也以 CHECK CONDITION 结束，USB 桥接设备与存储驱动可能因此丢失数据或感测数据。
+Data-reading commands leave this bit clear, matching smartmontools and CrystalDiskInfo. Setting it causes even successful commands to complete with `CHECK CONDITION`, which can cause USB bridges and storage drivers to drop data or sense data.
 
-每条透传命令超时为 2 秒，20 秒预算用尽后停止发起后续命令。服务内仅允许一个磁盘详情查询执行。查询不启用 SMART、不触发自检、不写入存储介质、不更改设备设置；唯一向设备发送数据的命令是 JMicron 桥接的命令块，见 [USB 桥接](#usb-桥接)。
+Each pass-through command times out after 2 seconds, and no further commands are issued once the 20-second budget is exhausted. Only one disk details query may run in the service at a time. Queries never enable SMART, trigger self-tests, write to storage media, or alter device settings; the only command that sends data to the device is the JMicron bridge command block, see [USB bridges](#usb-bridges).
 
-ATA IDENTIFY 另解析 ATA 标准、SATA 当前与最高速率、写入缓存和 NCQ 支持；旧服务未提供的新身份字段保持未知。
+ATA IDENTIFY also parses ATA standard, current and maximum SATA speed, write cache, and NCQ support; new identity fields absent from older service versions remain unknown.
 
-ATA 扇区校验长度、校验和及重复属性编号，阈值按属性编号关联，原始属性按字节保留。SCSI 页面校验页号、参数长度和重复编号，保留 ASC／ASCQ。
+ATA sectors validate length, checksum, and duplicate attribute IDs; thresholds are matched by attribute ID and raw attribute bytes are preserved. SCSI pages validate page code, parameter length, and duplicate IDs, preserving ASC/ASCQ.
 
-## USB 桥接
+## USB bridges
 
-USB 硬盘盒中的 NVMe 硬盘经 USB→PCIe 桥接芯片连接。Windows 的 USB 存储驱动（`UASPStor`、`USBSTOR`）对 NVMe 协议查询与故障预测返回 `ERROR_INVALID_FUNCTION`，SAT 命令也只对 USB→SATA 桥接有效。`usb_bridge.rs` 改用桥接芯片的专用 SCSI 命令，只发送 Identify Controller（CNS 1，4096 字节）与健康日志 02h（512 字节）两条 NVMe 管理命令，布局与 [smartmontools 的实现](https://github.com/smartmontools/smartmontools/blob/main/lib/scsinvme.cpp)一致：
+NVMe drives inside USB enclosures connect through a USB-to-PCIe bridge chip. Windows USB storage drivers (`UASPStor`, `USBSTOR`) return `ERROR_INVALID_FUNCTION` for NVMe protocol queries and failure prediction, and SAT commands work only on USB-to-SATA bridges. `usb_bridge.rs` instead issues bridge-specific SCSI pass-through commands, sending only two NVMe Admin commands—Identify Controller (CNS 1, 4,096 bytes) and Health Information log 02h (512 bytes)—matching the layout in [smartmontools (`scsinvme.cpp`)](https://github.com/smartmontools/smartmontools/blob/main/lib/scsinvme.cpp):
 
-| 桥接 | 命令 | 数据方向 |
+| Bridge | Command | Data direction |
 | --- | --- | --- |
-| Realtek RTL92xx | 16 字节 CDB `E4h`，携带传输长度、操作码与 CDW10 低字节 | 读入 |
-| ASMedia ASM236x／2464 | 16 字节 CDB `E6h`，携带操作码与 CDW10 | 读入 |
-| JMicron JMS58x | 12 字节 CDB `A1h` 分三段：送出带 `NVME` 签名的 512 字节命令块，读入数据，读回 512 字节应答并核对签名与 NVMe 状态 | 第一段送出，其余读入 |
+| Realtek RTL92xx | 16-byte CDB `E4h` carrying transfer length, opcode, and low byte of CDW10 | Data-in |
+| ASMedia ASM236x/2464 | 16-byte CDB `E6h` carrying opcode and CDW10 | Data-in |
+| JMicron JMS58x | Three-phase 12-byte CDB `A1h`: send a 512-byte command block bearing the `NVME` signature, read data in, then read back a 512-byte reply and verify signature and NVMe status | Phase 1 data-out, remaining phases data-in |
 
-命令块由桥接芯片接收并转换为 NVMe 命令，不写入存储介质。JMicron 的三段命令期间持有全局互斥量 `Global\Access_JMicron_SMART`，与 CrystalDiskInfo、SIV 等工具共用，避免两个程序的命令交错；2 秒内取不到时放弃这次读取。
+The command block is consumed by the bridge chip and translated into an NVMe Admin command without writing to storage media. Throughout JMicron's three-phase sequence, Argus holds the global mutex `Global\Access_JMicron_SMART`—shared with CrystalDiskInfo, SIV, and similar tools—to prevent command interleaving across processes; if the mutex cannot be acquired within 2 seconds, the read is skipped.
 
-健康日志限定 512 字节：JMicron 桥接读更长的日志会复位，Realtek 桥接会返回上一条命令的残留数据。Identify 的型号为空、日志全为 0 或全为 FFh 时视为无效。结果写入 `nvmeIdentity`、`nvmeHealth`，`scope` 为 `bridge`，查询状态记为 `usbBridgeIdentity`、`usbBridgeHealth`。
+The health log transfer is capped at 512 bytes: reading a longer log resets JMicron bridges and causes Realtek bridges to return leftover bytes from the previous command. Responses with an empty Identify model or an all-`00h` or all-`FFh` health log are rejected as invalid. Valid results populate `nvmeIdentity` and `nvmeHealth` with `scope` set to `bridge` and query statuses recorded under `usbBridgeIdentity` and `usbBridgeHealth`.
 
-### 型号表
+### Model table
 
-命令只发给型号表中的 USB 设备，按硬件 ID 中的厂商 ID、产品 ID 与版本号匹配，第一条匹配的规则生效。同一 opcode 在不同芯片上含义不同，逐个试探会造成以下后果（见 smartmontools 的 [drivedb.h](https://github.com/smartmontools/smartmontools/blob/main/drivedb/drivedb.h)）：
+Bridge commands are sent only to USB devices listed in the model table, matched by vendor ID, product ID, and device revision from hardware IDs using first-match order. Because the same SCSI opcode means different things to different bridge chips, blind probing causes hardware faults (see smartmontools' [drivedb.h](https://github.com/smartmontools/smartmontools/blob/main/drivedb/drivedb.h)):
 
-- JMS583 的默认 ID 也用于 USB→SATA 转接器。JMicron 命令的 `A1h` 是 SAT ATA PASS-THROUGH(12)，发给这类转接器会成为 ATA 硬件复位；USB→mSATA 转接器则挂起至超时。因此 `152d:0583`、`152d:a583` 只在版本号为已知 NVMe 桥接时使用 JMicron 命令。
-- 三星 SD 读卡器与 T9 移动固态硬盘共用 `04e8:61fd`，读卡器收到 ASMedia 命令后断开。版本号 `0005` 的设备不发送任何透传命令。
-- JMS581 `152d:0581` 先发 NVMe 命令可能挂起至超时，因此先用 SAT；RTL9211／9220 与 JMS581 的 `a581`／`b581` 既可接 NVMe 也可接 SATA，先用桥接命令，被拒绝后改用 SAT。
+- JMS583's default IDs are also reused by USB-to-SATA adapters. JMicron's `A1h` opcode is SAT `ATA PASS-THROUGH(12)`, which acts as an ATA hardware reset on such adapters and hangs USB-to-mSATA adapters until timeout. Accordingly, `152d:0583` and `152d:a583` use JMicron NVMe commands only when the device revision matches known NVMe bridge firmware.
+- Samsung SD card readers and T9 portable SSDs share `04e8:61fd`, and the card reader disconnects upon receiving an ASMedia command. Devices with revision `0005` receive no pass-through commands at all.
+- Sending NVMe commands first to JMS581 (`152d:0581`) can hang until timeout, so SAT is tried first; dual-protocol bridges such as RTL9211/9220 and JMS581 `a581`/`b581` (which can host either NVMe or SATA drives) try the bridge NVMe command first and fall back to SAT if rejected.
 
-型号表以外的 USB 设备只发送 SAT 与 SCSI 命令，与此前相同。
+USB devices outside the model table receive only SAT and SCSI commands as before.
 
-### 失败记录
+### Failure tracking
 
-特权服务在内存中按 USB 设备实例与最近一次接入时间记录每次连接的结果，重新插拔后重新开始：
+The privileged service tracks per-connection outcomes in memory keyed by USB device instance and most recent arrival timestamp, resetting when a device is unplugged and reconnected:
 
-- **拒绝**：桥接或硬盘拒绝命令后，本次连接不再发送桥接命令，有 SAT 备选的设备改用 SAT。
-- **超时**：命令超时或耗时 2 秒以上时，30 分钟内不再发送桥接命令。
-- **断开**：命令返回设备已移除类错误，或命令之后磁盘所在的 USB 设备已不在原位时，在服务运行期间不再向同一厂商 ID、产品 ID 与版本号的设备发送任何透传命令，并在诊断日志中记录一行，只含这三个 ID 与桥接类型。
+- **Rejected**: once the bridge or drive rejects a bridge command, no further bridge commands are sent for that connection, falling back to SAT when available.
+- **Timed out**: if a command times out or takes 2 seconds or longer, bridge commands are suppressed for 30 minutes.
+- **Disconnected**: if a command returns a device-removed error, or if the hosting USB device is no longer present afterward, all pass-through commands are disabled for devices sharing that vendor ID, product ID, and revision for the remainder of the service run, and a single diagnostic log line is written containing only those three IDs and the bridge type.
 
-记录随服务重启清空。读取后系统蓝屏或停止响应的情况，由宿主的[磁盘读取标记](../host.md#磁盘读取标记)处理。
+Tracking state clears when the service restarts. System crashes or hangs triggered by disk reads continue to be guarded by the host's [Disk-Read Marker](../host.md#disk-read-marker).
 
-## 健康状态的判定
+## Health status evaluation
 
-仅预故障属性的有效阈值参与失败判定。USB 桥接设备常丢失 SMART RETURN STATUS 回传的寄存器，因而取不到故障预测。
+Only valid thresholds on pre-fail attributes participate in failure evaluation. USB bridges frequently drop the registers returned by SMART RETURN STATUS, leaving failure prediction unavailable.
 
-未取得故障预测时，界面（`argus-view-logic::disk_health_sheet`）与 smartmontools 一样按属性判定：预故障属性达到阈值即预测故障，否则视为通过。属性没有任何阈值且没有已解析的异常指标时，健康状态显示“未知”。
+When failure prediction is unavailable, the UI (`argus-view-logic::disk_health_sheet`) evaluates attributes the same way as smartmontools: if any pre-fail attribute reaches its threshold, failure is predicted; otherwise it passes. If attributes have no thresholds and no parsed anomaly indicators, health status is shown as "Unknown".
 
-## ATA 健康数据
+## ATA health data
 
-`ata_health` 按型号与固件，从原始属性解析剩余寿命、温度、累计主机读写、通电时间、通电次数、异常断电和不可校正错误；Intel 的已适配型号还提供备用空间比例与阈值。
+`ata_health` parses remaining life, temperature, cumulative host reads/writes, power-on hours, power cycles, unsafe shutdowns, and uncorrectable errors from raw attributes by model and firmware; recognized Intel models also provide available spare percentage and threshold.
 
-未识别的型号保留原始属性，寿命与累计读写保持未知。客户端收到旧服务的原始属性后，也执行相同的解析。厂商专用 USB／RAID 命令及其余型号的映射见[路线图](../../roadmap.md)。
+Unrecognized models keep their raw attributes while life and cumulative reads/writes remain unknown. The client runs the same parser when receiving raw attributes from an older service. Vendor-specific USB/RAID commands and mappings for additional models are tracked in the [Roadmap](../../roadmap.md).
 
-### 适配范围与换算原则
+### Supported scope and conversion rules
 
-`ata_health.rs` 与 `ata_health/hdd.rs` 按厂商大类与已确认的属性布局解析读数，未识别型号保留原始属性、不猜测单位：
+`ata_health.rs` and `ata_health/hdd.rs` parse readings by vendor family and confirmed attribute layouts, leaving unrecognized models with raw attributes rather than guessing units:
 
-- **固态硬盘大类**：覆盖 Samsung、Crucial/Micron、Intel/Solidigm、Kingston、WD/SanDisk、SMI 主控、Plextor、东芝/铠侠、Seagate 与 SK hynix（仅解析寿命）。采用 SMI 映射（ADATA、HP 与部分 Crucial）须同时报告 160、161 与 169 号属性，防止同名换主控误判。
-- **主机读写单位与寿命**：主机读写按厂商/主控大类分别以 512 字节、32 MiB 或 GiB 换算；寿命按已确认属性的归一化值或原始字节解析，零寿命保留为 0%，缺失或无效保持 `null`。具体型号与固件例外映射见 `crates/argus-core/src/hardware/disk_details/ata_health.rs`。
-- **机械硬盘大类**：覆盖 Seagate ST、WD/HGST/Ultrastar、东芝及部分旧式 Samsung/Maxtor/Fujitsu/Hitachi ATA 系列，显示运行与扇区计数。存在重映射、待映射或离线不可校正扇区时显示“注意”；特定旧型号的时间、温度与扇区换算见 `ata_health/hdd.rs`。
+- **SSD families**: covers Samsung, Crucial/Micron, Intel/Solidigm, Kingston, WD/SanDisk, SMI controllers, Plextor, Toshiba/Kioxia, Seagate, and SK hynix (life only). Models using the SMI mapping (ADATA, HP, and select Crucial drives) must report attributes 160, 161, and 169 together to prevent misidentifying drives that switched controllers under the same product name.
+- **Host read/write units and life**: host reads and writes are converted in 512-byte, 32 MiB, or GiB units by vendor/controller family; remaining life is parsed from either the normalized value or raw bytes of confirmed attributes, preserving zero life as 0% and keeping missing or invalid fields as `null`. For exact model and firmware exception mappings, see `crates/argus-core/src/hardware/disk_details/ata_health.rs`.
+- **HDD families**: covers Seagate ST, WD/HGST/Ultrastar, Toshiba, and select legacy Samsung/Maxtor/Fujitsu/Hitachi ATA series, displaying runtime and sector counts. Displays "Caution" when reallocated, pending, or offline uncorrectable sectors are present; for model-specific time, temperature, and sector conversions on legacy drives, see `ata_health/hdd.rs`.
 
-### 映射依据
+### Mapping references
 
-各型号的映射依据以下资料：
+Model mappings are based on the following sources:
 
-- [smartmontools 型号数据库](https://github.com/smartmontools/smartmontools/blob/main/drivedb/drivedb.h)
-- [CrystalDiskInfo 厂商解析](https://github.com/hiyohiyo/CrystalDiskInfo/blob/master/AtaSmart.cpp)
-- [Intel 730 规格](https://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/ssd-730-series-spec.pdf)
+- [smartmontools drive database](https://github.com/smartmontools/smartmontools/blob/main/drivedb/drivedb.h)
+- [CrystalDiskInfo vendor parsing](https://github.com/hiyohiyo/CrystalDiskInfo/blob/master/AtaSmart.cpp)
+- [Intel 730 specification](https://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/ssd-730-series-spec.pdf)
 - [Kingston UV400 SMART](https://media.kingston.com/support/downloads/UV400-SMART-attribute.pdf)
 - [Kingston KC600 SMART](https://media.kingston.com/support/downloads/KC600-SMART-attribute.pdf)
-- [ATA IDENTIFY 字段](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ata/ns-ata-_identify_device_data)
+- [ATA IDENTIFY fields](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ata/ns-ata-_identify_device_data)

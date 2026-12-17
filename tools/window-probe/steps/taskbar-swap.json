@@ -1,5 +1,5 @@
 {
-  "about": "在组件页任务栏监控分组的“显示的读数”卡片核对成对速率的上下交换：指针移到已选的网络或磁盘速率（锚点 `taskbarMetrics-<行>-<读数>`）时 ⋯ 之前出现的 ⇅（锚点再加 `-swap`），单击后的设置（`monitors.taskbarSwapped`）与替身任务栏上两项速率的顺序（`monitors.taskbarLabels`，每个数值一对标签与参数名），且单击 ⇅ 不改变读数的勾选。交换后 ⇅ 以强调色常显；自定义名称后保留标记（Net↑ 在 Net↓ 之前）；排成一行与另外三种样式同样交换；再次单击恢复默认顺序；经测试控制写入的设置只保留能识别的成对速率。捕获深浅主题下的卡片与替身任务栏。依赖测试控制 `taskbarMonitor`、`reveal`、`hoverAnchor`、`clickAnchor` 与检查字段 `monitors.taskbarSwapped`、`monitors.taskbarLabels`。",
+  "about": "Hover selected paired network or disk rates and click -swap before the name action. Check taskbarSwapped, taskbarLabels, unchanged selection and persistent accent. Keep arrows after renaming (Net↑ before Net↓). Apply to single-row and other styles. Click again to reset. Retain only recognized pairs from injected settings. Capture both themes.",
   "window": [1100, 900],
   "steps": [
     {"note":"a CPU, both network rates, both disk rates and memory on the taskbar, none swapped"},

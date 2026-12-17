@@ -8,9 +8,9 @@
 
 <!-- languages:start · node scripts/lang-bar.mjs -->
 <p align="center">
-  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
+  <a href="README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
   <a href="README.zh-TW.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-TW-inactive-dark.svg"><img src="../docs/images/languages/zh-TW-inactive-light.svg" alt="繁體中文" height="32"></picture></a>
-  <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
   <a href="#argus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/es-active-dark.svg"><img src="../docs/images/languages/es-active-light.svg" alt="Español" height="32"></picture></a>
   <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/de-inactive-dark.svg"><img src="../docs/images/languages/de-inactive-light.svg" alt="Deutsch" height="32"></picture></a>
   <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/ja-inactive-dark.svg"><img src="../docs/images/languages/ja-inactive-light.svg" alt="日本語" height="32"></picture></a>
@@ -65,7 +65,7 @@ Argus consulta directamente las API nativas de Windows mediante Rust. Su interfa
 | Lecturas de hardware | Temperatura de la CPU (requiere los sensores del kernel) y potencia, estado de los discos y atributos SMART | Sin temperatura de la CPU ni estado de los discos |
 | Diagnóstico | Archivos en uso, conexiones y puertos, avisos de fugas de recursos | No disponible; las conexiones y los identificadores de archivo requieren el Monitor de recursos |
 
-Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en frío, desde que se inicia el programa) hasta que la ventana muestra completa la vista de destino. En un equipo ocupado la diferencia aumenta: ordenar en el Administrador de tareas de Windows tarda 2,5 segundos, mientras que Argus sigue por debajo de 100 ms. La comparación completa y las condiciones de medición están en [Comparación con el Administrador de tareas de Windows](../docs-en/start/comparison.md), en inglés.
+Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en frío, desde que se inicia el programa) hasta que la ventana muestra completa la vista de destino. En un equipo ocupado la diferencia aumenta: ordenar en el Administrador de tareas de Windows tarda 2,5 segundos, mientras que Argus sigue por debajo de 100 ms. La comparación completa y las condiciones de medición están en [Comparación con el Administrador de tareas de Windows](../docs/start/comparison.md), en inglés.
 
 <a id="features"></a>
 
@@ -85,7 +85,7 @@ Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-es-dark.svg"><img src="../docs/images/features/ports-es-light.svg" width="390" alt="Una búsqueda de 8080 en la página Conexiones encuentra el proceso que escucha en el puerto y el que está conectado a él, y se cierra la conexión"></picture><br><b>Conexiones y puertos</b>: buscar conexiones y sus procesos por puerto, y cerrarlas</td>
 </tr>
 <tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-es-dark.svg"><img src="../docs/images/features/ai-es-light.svg" width="806" alt="Un cliente de IA pregunta por qué el equipo se volvió lento ayer por la tarde y responde tras llamar a dos herramientas de Argus mediante MCP; al lado, la página Historial de Argus marca de 15:05 a 15:20 y muestra los procesos más activos de ese intervalo"></picture><br><b>Acceso de IA</b>: los clientes de IA de este equipo pueden consultar, solo en lectura, procesos, rendimiento, historial, servicios y elementos de inicio mediante MCP; desactivado de forma predeterminada (<a href="../docs-en/guide/settings/ai-access.md">guía</a>, en inglés)</td>
+<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-es-dark.svg"><img src="../docs/images/features/ai-es-light.svg" width="806" alt="Un cliente de IA pregunta por qué el equipo se volvió lento ayer por la tarde y responde tras llamar a dos herramientas de Argus mediante MCP; al lado, la página Historial de Argus marca de 15:05 a 15:20 y muestra los procesos más activos de ese intervalo"></picture><br><b>Acceso de IA</b>: los clientes de IA de este equipo pueden consultar, solo en lectura, procesos, rendimiento, historial, servicios y elementos de inicio mediante MCP; desactivado de forma predeterminada (<a href="../docs/guide/settings/ai-access.md">guía</a>, en inglés)</td>
 </tr>
 </table>
 
@@ -95,12 +95,12 @@ Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en
 <td width="50%" valign="top"><b>Bandeja y monitores</b><br>El icono de la bandeja muestra el uso de CPU en tiempo real, y los monitores de escritorio y de la barra de tareas mantienen las lecturas a la vista; <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> muestra u oculta la ventana</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Sustitución del Administrador de tareas</b><br>Puede <a href="../docs-en/architecture/task-manager.md">sustituir el Administrador de tareas de Windows</a> —documentación en inglés— y abrirse con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>; ejecuta tareas nuevas y reinicia el Explorador de Windows. Ejecutar nueva tarea ofrece cinco opciones en «Ejecutar como».</td>
+<td width="50%" valign="top"><b>Sustitución del Administrador de tareas</b><br>Puede <a href="../docs/architecture/task-manager.md">sustituir el Administrador de tareas de Windows</a> —documentación en inglés— y abrirse con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>; ejecuta tareas nuevas y reinicia el Explorador de Windows. Ejecutar nueva tarea ofrece cinco opciones en «Ejecutar como».</td>
 <td width="50%" valign="top"><b>Aspecto e idiomas</b><br>Fondo Mica, color de énfasis y tema claro u oscuro según Windows; 14 idiomas de interfaz</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Actualizaciones integradas</b><br>Canales Estable y Beta, descarga en segundo plano y notas de la versión en la aplicación</td>
-<td width="50%" valign="top"><b>Permisos y privacidad</b><br>Todos los procesos son visibles con una cuenta estándar; el servicio privilegiado y el inicio como administrador son opcionales. Sin telemetría de uso ni informes automáticos de errores (<a href="../PRIVACY.md#english">política de privacidad</a>, en inglés)</td>
+<td width="50%" valign="top"><b>Permisos y privacidad</b><br>Todos los procesos son visibles con una cuenta estándar; el servicio privilegiado y el inicio como administrador son opcionales. Sin telemetría de uso ni informes automáticos de errores (<a href="../PRIVACY.md">política de privacidad</a>, en inglés)</td>
 </tr>
 </table>
 
@@ -112,7 +112,7 @@ Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en
 
 La última versión está disponible en [GitHub Releases](https://github.com/Ray-lea/Argus/releases/latest) o en la [página oficial de descargas](https://argustask.com/es/download/).
 
-Las diferencias entre la versión instalada y la versión portátil, la verificación de las descargas y las actualizaciones se describen en [Instalación y actualizaciones](../docs-en/start/install.md), en inglés.
+Las diferencias entre la versión instalada y la versión portátil, la verificación de las descargas y las actualizaciones se describen en [Instalación y actualizaciones](../docs/start/install.md), en inglés.
 
 <a id="system-requirements"></a>
 
@@ -121,7 +121,7 @@ Las diferencias entre la versión instalada y la versión portátil, la verifica
 - **Sistema operativo**: Windows 10 22H2 —compilación 19045— o posterior, incluido Windows 11; arquitecturas x64 y ARM64.
 - **Gráficos**: dispositivo gráfico y controlador compatibles con DirectX 11.
 
-Las versiones de Windows verificadas, las diferencias entre funciones y los permisos necesarios se detallan en la [guía de compatibilidad](../docs-en/guide/hardware-data.md#system-compatibility), en inglés.
+Las versiones de Windows verificadas, las diferencias entre funciones y los permisos necesarios se detallan en la [guía de compatibilidad](../docs/guide/hardware-data.md#system-compatibility), en inglés.
 
 <a id="keyboard-shortcuts"></a>
 
@@ -137,7 +137,7 @@ Las versiones de Windows verificadas, las diferencias entre funciones y los perm
 | Finalizar tarea | <kbd>Alt</kbd>+<kbd>E</kbd> o <kbd>Delete</kbd>; <kbd>Shift</kbd>+<kbd>Delete</kbd> omite la confirmación |
 | Mostrar u ocultar la ventana, global | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
 
-La lista completa está en **Configuración → Atajos de teclado → Ver atajos**. La [guía de uso](../docs-en/guide/README.md), en inglés, incluye más detalles.
+La lista completa está en **Configuración → Atajos de teclado → Ver atajos**. La [guía de uso](../docs/guide/README.md), en inglés, incluye más detalles.
 
 <a id="documentation"></a>
 
@@ -147,12 +147,12 @@ Las guías detalladas están en inglés. La [documentación en línea](https://a
 
 | Documento | Contenido |
 | --- | --- |
-| [Primeros pasos](../docs-en/start/quick-start.md) | Inicio rápido, presentación de Argus, instalación y actualizaciones, comparación con el Administrador de tareas de Windows |
-| [Guía de uso](../docs-en/guide/README.md) | Interfaz y operaciones, bandeja y atajos, configuración, fuentes y límites de los datos de hardware |
-| [Guía de desarrollo](../docs-en/development/README.md) | Entorno y comandos, compilación y cachés, referencias y medición del rendimiento |
-| [Arquitectura](../docs-en/architecture/README.md) | Capas del sistema, flujo de datos, tecnologías y responsabilidades de los módulos |
-| [Diseño](../docs-en/design/README.md) | Principios de diseño, animación de gráficos, aspecto y materiales de las ventanas |
-| [Problemas conocidos](../docs-en/known-issues.md) | Limitaciones de la versión actual |
+| [Primeros pasos](../docs/start/quick-start.md) | Inicio rápido, presentación de Argus, instalación y actualizaciones, comparación con el Administrador de tareas de Windows |
+| [Guía de uso](../docs/guide/README.md) | Interfaz y operaciones, bandeja y atajos, configuración, fuentes y límites de los datos de hardware |
+| [Guía de desarrollo](../docs/development/README.md) | Entorno y comandos, compilación y cachés, referencias y medición del rendimiento |
+| [Arquitectura](../docs/architecture/README.md) | Capas del sistema, flujo de datos, tecnologías y responsabilidades de los módulos |
+| [Diseño](../docs/design/README.md) | Principios de diseño, animación de gráficos, aspecto y materiales de las ventanas |
+| [Problemas conocidos](../docs/known-issues.md) | Limitaciones de la versión actual |
 | [Registro de cambios](../changelog/es-ES.md) | Cambios detallados de cada versión |
 
 <a id="community"></a>
@@ -180,21 +180,21 @@ Ejecutar en PowerShell desde la raíz del repositorio:
 .\start.bat build     # Compilación de distribución: genera target\release\argus.exe
 ```
 
-La [guía de desarrollo](../docs-en/development/README.md), en inglés, explica las comprobaciones de código, la creación del instalador y la limpieza de cachés.
+La [guía de desarrollo](../docs/development/README.md), en inglés, explica las comprobaciones de código, la creación del instalador y la limpieza de cachés.
 
 <a id="contributing"></a>
 
 ## 🤝 Contribuir
 
-Se agradecen los informes de problemas y las solicitudes de cambios. Antes de contribuir, consulte la [guía de contribución](../.github/contributing/CONTRIBUTING.es.md). Las vulnerabilidades deben comunicarse de forma privada según la [política de seguridad](../.github/SECURITY.md), en chino.
+Se agradecen los informes de problemas y las solicitudes de cambios. Antes de contribuir, consulte la [guía de contribución](../.github/CONTRIBUTING.md). Las vulnerabilidades deben comunicarse de forma privada según la [política de seguridad](../.github/SECURITY.md).
 
 <a id="roadmap"></a>
 
 ## 🧭 Hoja de ruta
 
-Consulte el [registro de cambios](../changelog/es-ES.md) para conocer las novedades publicadas y la [hoja de ruta](../docs-en/roadmap.md) (en inglés) para conocer los planes. Estas son algunas de las tareas previstas.
+Consulte el [registro de cambios](../changelog/es-ES.md) para conocer las novedades publicadas y la [hoja de ruta](../docs/roadmap.md) (en inglés) para conocer los planes. Estas son algunas de las tareas previstas.
 
-- [ ] **Más sensores de hardware**: ampliar la cobertura de hardware de consumo mediante el controlador oficial PawnIO; consultar el [hardware compatible](../docs-en/guide/hardware-data.md), en inglés.
+- [ ] **Más sensores de hardware**: ampliar la cobertura de hardware de consumo mediante el controlador oficial PawnIO; consultar el [hardware compatible](../docs/guide/hardware-data.md), en inglés.
 - [ ] **Más combinaciones de teclas**: distinguir modificadores izquierdos y derechos, y admitir combinaciones compuestas solo por modificadores o por dos teclas normales.
 
 <a id="code-signing-policy"></a>
@@ -209,7 +209,7 @@ La firma de prueba está integrada. Actualmente, las versiones oficiales se dist
 
 - **Responsable del código y las revisiones**: [@Ray-lea](https://github.com/Ray-lea), encargado de mantener el código y revisar contribuciones externas.
 - **Responsable de las aprobaciones**: [@Ray-lea](https://github.com/Ray-lea), encargado de aprobar manualmente cada solicitud de firma de producción.
-- **Política de privacidad**: [English](../PRIVACY.md#english) · [简体中文](../PRIVACY.md#简体中文). Describe la búsqueda de actualizaciones activada de forma predeterminada, el uso alternativo de proxies, las descargas de PawnIO bajo demanda, los comentarios voluntarios y el tratamiento de datos por terceros.
+- **Política de privacidad**: [English](../PRIVACY.md) · [简体中文](https://argustask.com/privacy/). Describe la búsqueda de actualizaciones activada de forma predeterminada, el uso alternativo de proxies, las descargas de PawnIO bajo demanda, los comentarios voluntarios y el tratamiento de datos por terceros.
 
 Las actualizaciones integradas utilizan una clave de publicación Minisign independiente para verificar los instaladores y sus números de versión. Windows Authenticode identifica al firmante del ejecutable.
 

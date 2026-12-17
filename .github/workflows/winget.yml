@@ -49,11 +49,11 @@ jobs:
           $ErrorActionPreference = "Stop"
           $version = ($env:RAW_VERSION -replace '^v', '').Trim()
           if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
-            Write-Error "WinGet 仅发布正式稳定版（X.Y.Z），当前为：$($env:RAW_VERSION)"
+            Write-Error "WinGet requires a stable release (X.Y.Z). Received $($env:RAW_VERSION)"
             exit 1
           }
           if ($env:DRY_RUN -ne "true" -and $env:HAS_TOKEN -ne "true") {
-            Write-Error "缺少 Secret WINGET_GITHUB_TOKEN"
+            Write-Error "Missing WINGET_GITHUB_TOKEN secret"
             exit 1
           }
           "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

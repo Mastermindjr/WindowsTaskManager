@@ -1,5 +1,5 @@
 {
-  "about": "核对进程检查的详情入口、预载、复制隔离、四页签、确认框覆盖时接收结果、关闭重开及刷新后选中行。用 inspector 查看报告、选择和列宽。hold 到 resolve 之间保留待处理请求，收到结果后再等待空闲。模拟快照不读取其他进程。",
+  "about": "Check inspector details entry, preload, clipboard isolation, four tabs, results behind confirmation, reopening and selected row after refresh. Inspect report, selection and widths. Keep requests pending between hold and resolve then await idle. Mocks never read other processes.",
   "window": [1024, 768],
   "steps": [
     {"control":{"data":{"inspector":{"request":{"pid":1234,"createTime":123456,"kind":"handles"},"entries":[{"kind":"handle","value":64,"object_type":"Event","name":"PreloadedFixture","access":1}]}},"dialog":"inspector","args":{"pid":1234,"createTime":123456,"name":"Contoso.exe"}},"inspect":"layout","label":"preloaded","expect":{"dialog.kind":"inspector","dialog.ready":true},"capture":"preloaded"},

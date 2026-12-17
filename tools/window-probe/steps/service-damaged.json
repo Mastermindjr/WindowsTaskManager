@@ -1,5 +1,5 @@
 {
-  "about": "用 `data` 控制注入运行中的特权服务与任务管理器替换状态，核对入口由其他程序接管、已替换为 Argus 和使用 Windows 任务管理器时，卸载确认框的正文各自说明入口的去向；再注入特权服务的“已损坏”与“正在移除”状态，核对设置页卡片在授权记录缺失、服务程序缺失和授权给其他账户时的说明与按钮、修复确认框，以及浅色主题、最小窗口加大字号下的排版；用 `resolve` 给出 `privileged_service_status` 的失败结果，核对错误显示在卡片上且不弹出通知；在其他页面读到损坏状态时只提示一次，单击通知中的按钮回到设置页。断言中的标题与通知文字为简体中文，更换 `--language` 时仅用于查看排版。",
+  "about": "Inject running service and Task Manager states. Check uninstall prompts for third-party, Argus and Windows ownership. Cover damaged and removing states, missing authorization or executable, another account, repair confirmation and light or minimum large-type layouts. Resolve privileged_service_status failure inline without a toast. Elsewhere show one actionable notification returning to Settings. Chinese assertions support layout-only language overrides.",
   "window": [1280, 860],
   "steps": [
     { "note": "Running, the removal says what becomes of the task manager entry: another program's stays as it is, Argus's is restored first, Windows's own is not mentioned. Ends on the fixture's own entry." },

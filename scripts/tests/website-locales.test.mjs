@@ -78,7 +78,7 @@ test("narrow policy tables retain the translated column labels", () => {
 });
 test("every translated privacy page covers the current English policy", async () => {
   const policy = await readFile(new URL("../../PRIVACY.md", import.meta.url), "utf8");
-  const html = renderPrivacy(policy, "English");
+  const html = renderPrivacy(policy);
   for (const { id } of languages.filter(item => !["zh", "en"].includes(item.id))) {
     const catalog = JSON.parse(await readFile(new URL(`../../website/src/locales/${id}.json`, import.meta.url), "utf8"));
     assert.doesNotThrow(() => translateHtml(html, catalog), id);

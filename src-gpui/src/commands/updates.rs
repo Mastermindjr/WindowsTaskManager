@@ -78,11 +78,10 @@ pub fn open_project_page(page: String) -> Result<(), String> {
     app_commands::open_project_page(&HostShellPort(None), updater::REPO, page)
 }
 
-/// Opens the guide's section on resolving an error, in the interface's
-/// language where the guide has it.
+/// Opens the English troubleshooting section for this error.
 pub fn open_help(help: crate::help::Help) -> Result<(), String> {
     use argus_app::ports::ShellPort as _;
-    HostShellPort(None).open_url(&help.url(app_commands::homepage(), argus_core::i18n::locale()))
+    HostShellPort(None).open_url(&help.url(app_commands::homepage()))
 }
 
 /// Opens the newest release on GitHub, with the installer among its files.

@@ -1,5 +1,5 @@
 {
-  "about": "核对指针停在桌面监控的读数组上时打开的读数卡片。测试控制 `desktopCard` 取某组第一项读数的键（如 `cpu`、`memory`）时，如同指针停在该组上，在监控旁打开其设备的卡片：面板右侧有空位时开在右侧、否则在左侧，与该组顶端对齐；横条下方有空位时开在下方、否则在上方，与该组居中对齐。卡片内容与任务栏监控的读数卡片相同（见 `taskbar-detail.json`）。卡片打开时再停在另一组上，卡片换为该组的，并滑到与该组对齐的位置（以 `settle: false` 在途中检查 `tray.gliding`）；停在没有卡片的组（电池）上时卡片关闭；`desktopCard` 取 false 时如同在监控上按下按钮，卡片关闭。依次在列表、曲线、仪表与横条下捕获监控和卡片，并以 `monitors.desktop.spots` 核对每组都记下了位置。模拟快照只有一次采样，开头先以 `sample` 喂入几次虚构的采样，使卡片的曲线有内容，最后一次恢复模拟快照的数值。",
+  "about": "Simulate desktop group hover via desktopCard using its first key such as cpu or memory. Align panels to group top on the right or left if needed, and bars centered below or above. Match taskbar-detail.json. Switch groups and check tray.gliding mid-slide with settle false. Battery or desktopCard false closes the card. Capture list, chart, gauge and bar styles and verify monitors.desktop.spots. Seed charts with synthetic samples then restore fixture readings.",
   "window": [1100, 900],
   "steps": [
     {"note":"a panel listing CPU, memory, GPU, disk, network and battery, a group each"},

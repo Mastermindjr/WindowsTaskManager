@@ -1,5 +1,5 @@
 {
-  "about": "核对设置页“导入与导出”分组的配置文件卡片（深色与浅色主题）、通过设置页搜索定位该分组，以及模拟快照下单击“导出…”记录 `inspectLayout.configTransfer`、单击“导入…”弹出确认对话框并在确认后记录导入结果。",
+  "about": "Check the Import and export configuration card in both themes and find it through settings search. In mock mode verify inspectLayout.configTransfer on export, import confirmation and recorded results.",
   "window": [1240, 860],
   "steps": [
     { "control": { "page": "settings", "settingsSection": "transfer", "pointerOutside": true }, "wait": 600,

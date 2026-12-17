@@ -8,9 +8,9 @@
 
 <!-- languages:start · node scripts/lang-bar.mjs -->
 <p align="center">
-  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
+  <a href="README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
   <a href="README.zh-TW.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-TW-inactive-dark.svg"><img src="../docs/images/languages/zh-TW-inactive-light.svg" alt="繁體中文" height="32"></picture></a>
-  <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
   <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/es-inactive-dark.svg"><img src="../docs/images/languages/es-inactive-light.svg" alt="Español" height="32"></picture></a>
   <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/de-inactive-dark.svg"><img src="../docs/images/languages/de-inactive-light.svg" alt="Deutsch" height="32"></picture></a>
   <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/ja-inactive-dark.svg"><img src="../docs/images/languages/ja-inactive-light.svg" alt="日本語" height="32"></picture></a>
@@ -65,7 +65,7 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 | 하드웨어 측정값 | CPU 온도(커널 센서 필요)와 소비 전력, 디스크 상태와 SMART 특성 | CPU 온도와 디스크 상태 미표시 |
 | 문제 해결 | 파일 사용 확인, 연결 및 포트, 리소스 누수 알림 | 없음, 연결과 파일 핸들은 리소스 모니터에서 확인 |
 
-시간은 유휴 PC에서 클릭(콜드 스타트는 프로그램 시작)부터 대상 화면이 창에 모두 표시될 때까지 측정한 중앙값입니다. 부하가 높은 PC에서는 차이가 더 커져, Windows 작업 관리자의 정렬은 2.5초가 걸리지만 Argus는 여전히 100 ms 미만입니다. 전체 비교와 측정 조건은 [Windows 작업 관리자와의 비교](../docs-en/start/comparison.md)(영어)를 참고하세요.
+시간은 유휴 PC에서 클릭(콜드 스타트는 프로그램 시작)부터 대상 화면이 창에 모두 표시될 때까지 측정한 중앙값입니다. 부하가 높은 PC에서는 차이가 더 커져, Windows 작업 관리자의 정렬은 2.5초가 걸리지만 Argus는 여전히 100 ms 미만입니다. 전체 비교와 측정 조건은 [Windows 작업 관리자와의 비교](../docs/start/comparison.md)(영어)를 참고하세요.
 
 <a id="features"></a>
 
@@ -85,7 +85,7 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-ko-dark.svg"><img src="../docs/images/features/ports-ko-light.svg" width="390" alt="연결 페이지에서 8080을 검색해 포트를 수신 대기 중인 프로세스와 연결된 프로세스를 찾고 연결을 끊습니다"></picture><br><b>연결 및 포트</b>: 포트 번호로 연결과 소유 프로세스를 찾고 바로 연결 끊기</td>
 </tr>
 <tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ko-dark.svg"><img src="../docs/images/features/ai-ko-light.svg" width="806" alt="AI 클라이언트가 어제 오후에 PC가 느려진 이유를 묻고, MCP로 Argus 도구 두 개를 호출한 뒤 답합니다. 옆의 Argus 기록 페이지는 15:05–15:20 구간을 표시하고 그 시간에 가장 바빴던 프로세스를 보여 줍니다"></picture><br><b>AI 액세스</b>: 이 컴퓨터의 AI 클라이언트가 MCP를 통해 프로세스, 성능, 기록, 서비스, 시작 프로그램을 읽기 전용으로 조회할 수 있으며, 기본값은 꺼짐입니다(<a href="../docs-en/guide/settings/ai-access.md">사용 설명</a>, 영어)</td>
+<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ko-dark.svg"><img src="../docs/images/features/ai-ko-light.svg" width="806" alt="AI 클라이언트가 어제 오후에 PC가 느려진 이유를 묻고, MCP로 Argus 도구 두 개를 호출한 뒤 답합니다. 옆의 Argus 기록 페이지는 15:05–15:20 구간을 표시하고 그 시간에 가장 바빴던 프로세스를 보여 줍니다"></picture><br><b>AI 액세스</b>: 이 컴퓨터의 AI 클라이언트가 MCP를 통해 프로세스, 성능, 기록, 서비스, 시작 프로그램을 읽기 전용으로 조회할 수 있으며, 기본값은 꺼짐입니다(<a href="../docs/guide/settings/ai-access.md">사용 설명</a>, 영어)</td>
 </tr>
 </table>
 
@@ -95,12 +95,12 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 <td width="50%" valign="top"><b>시스템 트레이 및 모니터</b><br>트레이 아이콘에 실시간 CPU 사용률을 표시하고 데스크톱·작업 표시줄 모니터에 측정값을 상시 표시. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd>로 언제든 창 표시·숨기기</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>작업 관리자 대체</b><br><a href="../docs-en/architecture/task-manager.md">Windows 작업 관리자 대체</a>(문서는 영어) 후 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>로 열기, 새 작업 실행 및 Windows 탐색기 다시 시작. ‘새 작업 실행’에서 다섯 가지 실행 계정 옵션 중 하나를 선택할 수 있습니다.</td>
+<td width="50%" valign="top"><b>작업 관리자 대체</b><br><a href="../docs/architecture/task-manager.md">Windows 작업 관리자 대체</a>(문서는 영어) 후 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>로 열기, 새 작업 실행 및 Windows 탐색기 다시 시작. ‘새 작업 실행’에서 다섯 가지 실행 계정 옵션 중 하나를 선택할 수 있습니다.</td>
 <td width="50%" valign="top"><b>모양 및 언어</b><br>Mica 배경, 시스템 강조색과 밝은·어두운 테마 연동, 14개 인터페이스 언어 지원</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>앱 내 업데이트</b><br>안정 버전과 베타 채널, 백그라운드 다운로드, 앱 내 업데이트 내역 확인</td>
-<td width="50%" valign="top"><b>권한과 개인 정보</b><br>표준 사용자 권한으로 모든 프로세스 확인 가능, 특권 서비스와 관리자 권한 실행은 선택 사항. 사용 원격 분석과 자동 충돌 보고 없음(<a href="../PRIVACY.md#english">개인정보 처리방침</a>, 영어)</td>
+<td width="50%" valign="top"><b>권한과 개인 정보</b><br>표준 사용자 권한으로 모든 프로세스 확인 가능, 특권 서비스와 관리자 권한 실행은 선택 사항. 사용 원격 분석과 자동 충돌 보고 없음(<a href="../PRIVACY.md">개인정보 처리방침</a>, 영어)</td>
 </tr>
 </table>
 
@@ -112,7 +112,7 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 
 최신 버전은 [GitHub Releases](https://github.com/Ray-lea/Argus/releases/latest) 또는 [공식 다운로드 페이지](https://argustask.com/ko/download/)에서 받을 수 있습니다.
 
-설치 버전과 포터블 버전의 차이, 다운로드 확인 및 업데이트 방법은 [설치 및 업데이트](../docs-en/start/install.md)(영어)를 참고하세요.
+설치 버전과 포터블 버전의 차이, 다운로드 확인 및 업데이트 방법은 [설치 및 업데이트](../docs/start/install.md)(영어)를 참고하세요.
 
 <a id="system-requirements"></a>
 
@@ -121,7 +121,7 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 - **운영 체제**: Windows 10 22H2(빌드 19045) 이상 및 Windows 11, x64 및 ARM64 아키텍처 지원
 - **그래픽**: DirectX 11을 지원하는 그래픽 장치 및 드라이버
 
-검증된 Windows 버전, 기능 차이와 권한 요구 사항은 [호환 범위](../docs-en/guide/hardware-data.md#system-compatibility)(영어)를 참고하세요.
+검증된 Windows 버전, 기능 차이와 권한 요구 사항은 [호환 범위](../docs/guide/hardware-data.md#system-compatibility)(영어)를 참고하세요.
 
 <a id="keyboard-shortcuts"></a>
 
@@ -137,7 +137,7 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 | 작업 끝내기 | <kbd>Alt</kbd>+<kbd>E</kbd> 또는 <kbd>Delete</kbd>(<kbd>Shift</kbd>+<kbd>Delete</kbd>는 확인 생략) |
 | 창 표시 또는 숨기기(전역) | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
 
-전체 목록은 **설정 → 바로 가기 키 → 바로 가기 키 보기**에서 확인할 수 있으며, 자세한 조작 방법은 [사용 가이드](../docs-en/guide/README.md)(영어)를 참고하세요.
+전체 목록은 **설정 → 바로 가기 키 → 바로 가기 키 보기**에서 확인할 수 있으며, 자세한 조작 방법은 [사용 가이드](../docs/guide/README.md)(영어)를 참고하세요.
 
 <a id="documentation"></a>
 
@@ -147,12 +147,12 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 
 | 문서 | 내용 요약 |
 | --- | --- |
-| [시작하기](../docs-en/start/quick-start.md) | 빠른 시작, Argus 소개, 설치 및 업데이트, Windows 작업 관리자와의 비교 |
-| [사용 가이드](../docs-en/guide/README.md) | 화면과 조작, 트레이 상주와 바로 가기 키, 설정 안내, 하드웨어 데이터 출처와 제한 |
-| [개발 가이드](../docs-en/development/README.md) | 개발 환경과 명령, 빌드와 캐시 구조, 성능 기준선과 측정 방법 |
-| [아키텍처](../docs-en/architecture/README.md) | 시스템 계층과 데이터 흐름, 기술 스택 선택, 모듈별 역할 |
-| [디자인](../docs-en/design/README.md) | 디자인 원칙, 그래프 애니메이션 구현, 창 모양과 재질 |
-| [알려진 문제](../docs-en/known-issues.md) | 현재 버전의 알려진 제한 사항 |
+| [시작하기](../docs/start/quick-start.md) | 빠른 시작, Argus 소개, 설치 및 업데이트, Windows 작업 관리자와의 비교 |
+| [사용 가이드](../docs/guide/README.md) | 화면과 조작, 트레이 상주와 바로 가기 키, 설정 안내, 하드웨어 데이터 출처와 제한 |
+| [개발 가이드](../docs/development/README.md) | 개발 환경과 명령, 빌드와 캐시 구조, 성능 기준선과 측정 방법 |
+| [아키텍처](../docs/architecture/README.md) | 시스템 계층과 데이터 흐름, 기술 스택 선택, 모듈별 역할 |
+| [디자인](../docs/design/README.md) | 디자인 원칙, 그래프 애니메이션 구현, 창 모양과 재질 |
+| [알려진 문제](../docs/known-issues.md) | 현재 버전의 알려진 제한 사항 |
 | [업데이트 기록](../changelog/ko-KR.md) | 버전별 상세 변경 사항 |
 
 <a id="community"></a>
@@ -180,21 +180,21 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 .\start.bat build     # 릴리스 빌드: target\release\argus.exe 생성
 ```
 
-코드 검사, 설치 프로그램 패키징, 캐시 정리 등 자세한 명령은 [개발 가이드](../docs-en/development/README.md)(영어)를 참고하세요.
+코드 검사, 설치 프로그램 패키징, 캐시 정리 등 자세한 명령은 [개발 가이드](../docs/development/README.md)(영어)를 참고하세요.
 
 <a id="contributing"></a>
 
 ## 🤝 기여하기
 
-이슈 제보와 Pull Request를 환영합니다. 참여하기 전에 [기여 가이드](../.github/contributing/CONTRIBUTING.ko.md)를 먼저 읽어 주세요. 보안 취약점은 [보안 정책](../.github/SECURITY.md)(중국어)에 따라 비공개로 제보해 주세요.
+이슈 제보와 Pull Request를 환영합니다. 참여하기 전에 [기여 가이드](../.github/CONTRIBUTING.md)를 먼저 읽어 주세요. 보안 취약점은 [보안 정책](../.github/SECURITY.md)에 따라 비공개로 제보해 주세요.
 
 <a id="roadmap"></a>
 
 ## 🧭 로드맵
 
-출시된 변경 사항은 [업데이트 기록](../changelog/ko-KR.md)에서, 향후 계획은 [로드맵](../docs-en/roadmap.md)(영어)에서 확인할 수 있습니다. 현재 주요 계획은 다음과 같습니다.
+출시된 변경 사항은 [업데이트 기록](../changelog/ko-KR.md)에서, 향후 계획은 [로드맵](../docs/roadmap.md)(영어)에서 확인할 수 있습니다. 현재 주요 계획은 다음과 같습니다.
 
-- [ ] **하드웨어 센서 확장**: 공식 PawnIO 드라이버를 바탕으로 일반 소비자용 하드웨어의 센서 지원 범위 확대([현재 지원 범위](../docs-en/guide/hardware-data.md)(영어) 참고)
+- [ ] **하드웨어 센서 확장**: 공식 PawnIO 드라이버를 바탕으로 일반 소비자용 하드웨어의 센서 지원 범위 확대([현재 지원 범위](../docs/guide/hardware-data.md)(영어) 참고)
 - [ ] **바로 가기 키 확장**: 왼쪽·오른쪽 보조 키 구분, 보조 키만으로 이루어진 조합 또는 일반 키 두 개 조합 지원
 
 <a id="code-signing-policy"></a>
@@ -209,7 +209,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 - **코드 관리 및 리뷰(Committers and reviewers)**: [@Ray-lea](https://github.com/Ray-lea), 코드 유지 보수와 외부 기여 리뷰를 담당합니다.
 - **서명 승인(Approvers)**: [@Ray-lea](https://github.com/Ray-lea), 모든 정식 서명 요청을 직접 검토하고 승인합니다.
-- **개인정보 처리방침(Privacy policy)**: [English](../PRIVACY.md#english) · [简体中文](../PRIVACY.md#简体中文). 기본으로 켜져 있는 업데이트 확인, 프록시 대체 연결, 필요 시 PawnIO 다운로드, 사용자 피드백 제출 및 타사 서비스의 데이터 처리를 설명합니다.
+- **개인정보 처리방침(Privacy policy)**: [English](../PRIVACY.md) · [简体中文](https://argustask.com/privacy/). 기본으로 켜져 있는 업데이트 확인, 프록시 대체 연결, 필요 시 PawnIO 다운로드, 사용자 피드백 제출 및 타사 서비스의 데이터 처리를 설명합니다.
 
 앱 내 업데이트는 별도의 Minisign 배포 키로 설치 패키지와 버전 번호를 검증하며, Windows Authenticode는 실행 파일의 서명자를 확인하는 데 사용됩니다.
 

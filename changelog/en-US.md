@@ -175,7 +175,7 @@ The [user guide](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/
 
 - **Privileged service**: Upgrading the installed edition attempts to update an already installed privileged service. If the portable edition still uses an older service or the installer could not update it, click “Update service” under “Settings → Permissions → Privileged service” and approve elevation. Until the service is updated, readings that depend on it are unavailable, and manual actions and rules run with Argus’s own privileges.
 - **CPU temperature**: Starting with this release, no new CPU temperatures are collected when kernel sensors are off. Previously recorded history remains available. On supported x64 computers, enable “Kernel sensors” under “Settings → Permissions” to continue displaying and recording CPU temperature.
-- **Upgrading from 0.5.0**: History files written by v0.5.0 cannot be viewed. Continuing to record on the day of the upgrade also overwrites that day’s old file. To keep these files, exit Argus and back up the history folder before upgrading. See [Upgrading older versions and preserving data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据) (in Chinese).
+- **Upgrading from 0.5.0**: History files written by v0.5.0 cannot be viewed. Continuing to record on the day of the upgrade also overwrites that day’s old file. To keep these files, exit Argus and back up the history folder before upgrading. See [Upgrading older versions and preserving data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data) (in Chinese).
 - **Upgrading from 0.4.x or earlier**: A global shortcut disabled solely by an empty value is re-enabled with its default combination, Ctrl+Alt+Esc. Disable it again under “Settings → Keyboard shortcuts”. If only “Interface animations” was set, “Window transitions” now follows Windows. Select it again under “Settings → Animations”. If Argus fails to start at Windows logon, turn “Start when signing in to Windows” off and back on under “Settings → Startup and tray”.
 - **Viewing multi-GPU history in an older version**: 0.8.0 can read 0.7.0 history. After reverting to 0.7.0, sample frames or aggregated periods containing the new per-GPU data omit the process list. System readings remain available.
 
@@ -483,7 +483,7 @@ This release adds Run new task, Windows Explorer restart and copying PC specific
 
 ### Breaking changes
 
-- **History**: After upgrading, the History page starts with new recordings. The old file for the current day is replaced. To keep old recordings, [back up the history folder](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史) first.
+- **History**: After upgrading, the History page starts with new recordings. The old file for the current day is replaced. To keep old recordings, [back up the history folder](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history) first.
 
 ### Upgrading
 
@@ -608,5 +608,5 @@ The first public release of Argus.
 ### Known issues
 
 - The program is not code-signed yet, so Windows SmartScreen may warn about an "unknown publisher" the first time it runs.
-- The CPU's internal sensors need kernel sensors (the privileged service and the PawnIO driver); for supported processors and motherboards, see [hardware data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围) (in Chinese).
+- The CPU's internal sensors need kernel sensors (the privileged service and the PawnIO driver); for supported processors and motherboards, see [hardware data](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility) (in Chinese).
 - For other known issues, see [known issues](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md) (in Chinese).

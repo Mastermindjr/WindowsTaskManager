@@ -1,5 +1,5 @@
 {
-  "about": "检查关于页官网与 GitHub 卡片的悬停、独立按钮及社区分组的深浅主题、窄窗口和大字号布局。模拟快照下用 inspectLayout.lastCopy 核对 QQ 群号和 Discord、Telegram 完整链接，用 skippedRequest 核对各入口的打开命令。项目页面地址由 commands.rs 的单元测试覆盖。",
+  "about": "Check About website and GitHub hover cards, separate buttons and community layout in both themes, narrow windows and large type. Verify QQ group ID and full Discord and Telegram URLs via inspectLayout.lastCopy and open commands via skippedRequest. commands.rs tests project URLs.",
   "window": [1240, 900],
   "steps": [
     {"control": {"page": "about", "theme": "dark"}, "wait": 1200, "capture": "dark"},

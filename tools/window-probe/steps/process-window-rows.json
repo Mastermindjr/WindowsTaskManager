@@ -1,5 +1,5 @@
 {
-  "about": "核对按应用视图的窗口子行（模拟快照）：单进程应用有任务栏窗口时可展开，展开后按标题列出窗口；多进程应用展开后窗口行排在进程之前；窗口行数值列留空，右键菜单只提供置于前台、还原、最小化、最大化、关闭窗口与复制标题，Enter 将窗口置于前台，Delete 不结束任何进程；搜索窗口标题可找到并展开所属应用（深浅主题）。真实窗口操作与标题读取由采集层验证。",
+  "about": "Check expandable single-process taskbar windows sorted by title and window rows before members in multi-process apps. Keep numeric cells blank. Allow only foreground, restore, minimize, maximize, close and title copy. Enter activates and Delete never ends a process. Search titles to find and expand apps in both themes. Core tests cover real windows and titles.",
   "window": [1240, 900],
   "steps": [
     {"control":{"page":"processes","view":"apps","details":"closed","motion":"off","uiMotion":"off","preference":{"processSort":{"key":"cpu","desc":true}},"sample":{"set":{"/processes":[

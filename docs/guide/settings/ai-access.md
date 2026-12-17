@@ -1,32 +1,32 @@
-# AI 访问
+# AI access
 
-本页说明设置页 **AI 访问**分组：允许本机的 AI 客户端通过 MCP 只读查询 Argus 的数据，在客户端中添加 Argus 的方法（交给 AI 客户端自行配置或手动添加），可查询与不提供的数据，以及无法查询时的提示。
+This page describes the **AI access** section on the Settings page: allowing local AI clients to query Argus read-only over MCP, adding Argus to a client (either by letting the AI client configure itself or manually), what data can and cannot be queried, and messages returned when a query cannot be answered.
 
-## 开关与状态
+## Switch and status
 
-**允许 AI 客户端访问**默认关闭。开启后，Argus 在本机创建一个仅供当前 Windows 用户访问的命名管道，供 AI 客户端查询；关闭后立即移除该管道。管道不接受其他计算机的连接。
+**Allow AI clients** is off by default. When turned on, Argus creates a local named pipe accessible only to the current Windows user for AI clients to query; turning it off removes the pipe immediately. The pipe does not accept connections from other computers.
 
-AI 客户端只能读取数据，不能结束进程、更改服务、启动项或设置。进程与性能读数取自最近一次采样，历史工具查询已保存的记录，服务与启动项在查询时读取当前列表。查询不会让 Argus 额外采样。
+AI clients can only read data—they cannot end processes or change services, startup items, or settings. Process and performance readings come from the latest sample, history tools query saved records, and service and startup tools read the current list on demand. Queries never trigger extra sampling in Argus.
 
-关闭时，下方的访问状态与添加方式收起，开启后展开。**访问状态**卡片显示开关是否生效，以及 Argus 本次启动后最近一次被查询的时间和发起查询的客户端。无法创建管道时显示错误代码，关闭后重新开启即可重试。
+When off, the access status and setup cards below collapse, expanding once turned on. The **Access status** card shows whether the switch is active, along with the time of the last query since Argus started and which client made it. If the pipe cannot be created, the card shows the error code; turn the switch off and on again to retry.
 
-## 在 AI 客户端中添加 Argus
+## Adding Argus to an AI client
 
-AI 客户端以 stdio 方式启动 `argus.exe --mcp`。该进程不显示窗口，不请求管理员权限，经标准输入输出与客户端通信，再向正在运行的 Argus 查询。查询期间 Argus 须保持运行，可在托盘中常驻。
+AI clients launch `argus.exe --mcp` over stdio. That process shows no window, requests no administrator permissions, communicates with the client over standard input and output, and queries the running Argus instance. Argus must stay running during queries and can remain in the system tray.
 
-可执行命令或编辑文件的 AI 客户端（例如编程助手）可自行完成配置：
+For AI clients that can run commands or edit files (such as coding assistants), let the client configure itself:
 
-1. 在设置页的 **AI 访问**分组中，开启**允许 AI 客户端访问**。
-2. 单击**交给 AI 配置**卡片中的**复制指令**，把指令发送给该 AI 客户端。指令写明了服务器名称 `argus`、stdio 方式、程序路径与参数，并请客户端写入自身的 MCP 配置。
-3. 按客户端的说明重新加载 MCP 服务器。
+1. In the **AI access** section on the Settings page, turn on **Allow AI clients**.
+2. Click **Copy instruction** on the **Let the AI client set it up** card and send it to the AI client. The instruction specifies the server name `argus`, stdio transport, program path, and arguments, asking the client to update its own MCP configuration.
+3. Reload MCP servers according to the client's instructions.
 
-客户端无法修改自身配置时，手动添加：
+If the client cannot edit its own configuration, add Argus manually:
 
-1. 在设置页的 **AI 访问**分组中，开启**允许 AI 客户端访问**。
-2. 单击**客户端配置**卡片中的**复制配置**，把内容合并到 AI 客户端的 MCP 配置文件中。客户端只需填写命令时，单击**复制命令**。
-3. 重新启动 AI 客户端，或在其中重新加载 MCP 服务器。
+1. In the **AI access** section on the Settings page, turn on **Allow AI clients**.
+2. Click **Copy configuration** on the **Client setup** card and merge the snippet into the AI client's MCP configuration file. If the client asks for a command only, click **Copy command**.
+3. Restart the AI client or reload its MCP servers.
 
-复制的配置与以下示例类似，程序路径以卡片中显示的为准：
+The copied configuration looks like the example below; use the exact program path shown on the card:
 
 ```json
 {
@@ -39,50 +39,50 @@ AI 客户端以 stdio 方式启动 `argus.exe --mcp`。该进程不显示窗口�
 }
 ```
 
-免安装版的路径即程序所在的位置，移动程序后须重新复制配置；管理员运行与[替换的任务管理器入口](task-manager.md)自动指向对应的主程序路径。
+For the portable version, the path points to the executable's current location (copy the configuration again if you move the program); administrator startup and [Task Manager replacement](task-manager.md) automatically point to the corresponding main executable path.
 
-## 可查询的内容
+## What can be queried
 
-AI 客户端可调用以下工具：
+AI clients can call the following tools:
 
-| 工具 | 内容 |
+| Tool | Contents |
 | --- | --- |
-| `get_overview` | CPU、内存、磁盘、网络适配器、GPU 与电池的当前读数，进程数量、疑似泄漏，以及历史记录的时间范围 |
-| `list_processes` | 按 CPU、内存、磁盘、网络或 GPU 占用排序的进程，可按名称筛选，或按程序合并 |
-| `get_process` | 单个进程的路径、发布者与版本、父进程与子进程、任务栏窗口标题、资源占用，以及是否以管理员身份运行、已暂停或处于效率模式 |
-| `list_history_metrics` | 一段时间内记录了哪些读数 |
-| `get_history_series` | 最多 8 项读数在一段时间内的平均值与最大值，最多 200 个点 |
-| `find_history_events` | 历史记录中 CPU、内存、GPU、磁盘、网络占用或 CPU 温度较高的时段，以及占用最多的程序 |
-| `get_history_processes` | 一段时间内各进程的平均或峰值 CPU、峰值内存、磁盘与网络总量、平均 GPU |
-| `get_history_moment` | 某一时刻记录的系统读数与 CPU 占用最高的进程 |
-| `list_services` | Windows 服务的状态、启动类型与进程 ID，可按状态或名称筛选 |
-| `list_startup_items` | 启动项的名称、发布者、位置、是否启用、更改时是否需要管理员权限及程序路径 |
+| `get_overview` | Current readings for CPU, memory, disks, network adapters, GPUs, and battery, plus process counts, possible resource leaks, and the available history time range |
+| `list_processes` | Processes sorted by CPU, memory, disk, network, or GPU usage, with optional name filtering or grouping by program |
+| `get_process` | A single process's path, publisher and version, parent and child processes, taskbar window titles, resource usage, and whether it is elevated, suspended, or in Efficiency mode |
+| `list_history_metrics` | Which readings were recorded during a time range |
+| `get_history_series` | Average and maximum values for up to 8 readings over a time range, up to 200 points |
+| `find_history_events` | Time spans in history with elevated CPU, memory, GPU, disk, or network usage or CPU temperature, along with the busiest programs |
+| `get_history_processes` | Per-process average or peak CPU, peak memory, total disk and network traffic, and average GPU over a time range |
+| `get_history_moment` | System readings and the highest-CPU processes recorded at a specific moment |
+| `list_services` | Status, startup type, and PID of Windows services, with optional status or name filtering |
+| `list_startup_items` | Startup items' name, publisher, location, enabled state, whether administrator permission is required to change them, and program path |
 
-历史工具读取[数据与历史](data.md)中保存的记录。关闭**记录历史**后，仍可查询已保存的记录。
+History tools read the records stored under [Data and history](data.md). Even after turning off **Record history**, previously saved records remain queryable.
 
-Argus 以管理员身份运行时，回答包含 Argus 以该身份读取到的数据，例如普通权限下不可见的计划任务。
+When Argus runs as administrator, responses include data readable with those permissions, such as scheduled tasks hidden from standard users.
 
-## 不提供的数据
+## Data excluded from AI access
 
-以下数据不通过 AI 访问提供：
+The following data is never exposed through AI access:
 
-- 进程的命令行与运行账户。
-- 网络连接、IP 地址与 MAC 地址。
-- 硬件序列号，以及磁盘详细信息中的 SMART 属性与健康日志。系统概况仍提供磁盘的型号、容量、卷与介质类型。
-- 进程打开的句柄与文件占用。系统概况与进程回答仅提供句柄数量。
-- 服务与启动项的命令行参数和登录账户。
+- Process command lines and user account names.
+- Network connections, IP addresses, and MAC addresses.
+- Hardware serial numbers, as well as disk SMART attributes and health logs. System overview still provides disk model, capacity, volumes, and media type.
+- Open process handles and file locks. Overview and process responses include handle counts only.
+- Command-line arguments and logon accounts of services and startup items.
 
-路径中当前用户的文件夹以环境变量代替，例如 `%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe`。其他账户的用户文件夹写作 `<user>`，网络共享路径中的服务器名称或地址写作 `<host>`。进程、服务与启动项的名称和路径仍可反映已安装的软件。AI 客户端可能把查询结果发送给其使用的模型服务，开启前请确认该客户端的隐私规则。
+Paths replace the current user's folders with environment variables, such as `%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe`. Other users' profile folders appear as `<user>`, and server names or addresses in network share paths appear as `<host>`. Process, service, and startup item names and paths can still reveal installed software. Because AI clients may send query results to their model provider, review the client's privacy policy before turning this on.
 
-## 无法查询时的提示
+## Messages when queries fail
 
-`argus.exe --mcp` 无法从 Argus 取得回答时，以英文告诉 AI 客户端原因：
+When `argus.exe --mcp` cannot obtain a response from Argus, it returns one of the following English messages to the AI client:
 
-| 提示 | 原因 | 处理 |
+| Message | Cause | Action |
 | --- | --- | --- |
-| `Argus is not running.` | Argus 未运行 | 启动 Argus |
-| `AI access is turned off in Argus.` | **允许 AI 客户端访问**已关闭 | 在设置页开启 |
-| `Argus is busy answering another request.` | 正在回答其他客户端的查询 | 稍后重试 |
-| `Argus did not answer: it answers only programs of the same Windows user that are not sandboxed.` | AI 客户端以其他 Windows 用户身份运行，或运行在沙盒、低完整性级别中 | 以运行 Argus 的用户身份在沙盒外启动 AI 客户端 |
-| `Argus answered in a form this program cannot read.` | 更新后，正在运行的 Argus 与 `argus.exe` 的版本不同 | 重新启动 Argus |
-| `Argus has not taken its first sample yet.` | Argus 刚刚启动 | 稍后重试 |
+| `Argus is not running.` | Argus is not running | Launch Argus |
+| `AI access is turned off in Argus.` | **Allow AI clients** is off | Turn it on in Settings |
+| `Argus is busy answering another request.` | Argus is currently answering another client | Retry shortly |
+| `Argus did not answer: it answers only programs of the same Windows user that are not sandboxed.` | The AI client is running as a different Windows user, or inside a sandbox or low-integrity level | Launch the AI client outside the sandbox under the same Windows account as Argus |
+| `Argus answered in a form this program cannot read.` | After an update, the running Argus instance and `argus.exe` are different versions | Restart Argus |
+| `Argus has not taken its first sample yet.` | Argus has just started | Retry shortly |

@@ -1,8 +1,8 @@
 // Routes and native names are shared by metadata, navigation and build checks.
 export const languages = [
-  { id: "zh", tag: "zh-CN", name: "简体中文", readme: "README.md", requirements: "系统要求" },
+  { id: "zh", tag: "zh-CN", name: "简体中文", readme: "readme/README.zh-CN.md", requirements: "系统要求" },
   { id: "zh-TW", tag: "zh-TW", name: "繁體中文", readme: "readme/README.zh-TW.md", requirements: "系統需求" },
-  { id: "en", tag: "en-US", name: "English", readme: "readme/README.en.md", requirements: "System requirements" },
+  { id: "en", tag: "en-US", name: "English", readme: "README.md", requirements: "System requirements" },
   { id: "es", tag: "es-ES", name: "Español", readme: "readme/README.es.md", requirements: "Requisitos del sistema" },
   { id: "de", tag: "de-DE", name: "Deutsch", readme: "readme/README.de.md", requirements: "Systemanforderungen" },
   { id: "ja", tag: "ja-JP", name: "日本語", readme: "readme/README.ja.md", requirements: "動作環境" },

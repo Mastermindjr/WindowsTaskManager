@@ -8,9 +8,9 @@
 
 <!-- languages:start · node scripts/lang-bar.mjs -->
 <p align="center">
-  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
+  <a href="README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
   <a href="README.zh-TW.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-TW-inactive-dark.svg"><img src="../docs/images/languages/zh-TW-inactive-light.svg" alt="繁體中文" height="32"></picture></a>
-  <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
   <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/es-inactive-dark.svg"><img src="../docs/images/languages/es-inactive-light.svg" alt="Español" height="32"></picture></a>
   <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/de-inactive-dark.svg"><img src="../docs/images/languages/de-inactive-light.svg" alt="Deutsch" height="32"></picture></a>
   <a href="#argus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/ja-active-dark.svg"><img src="../docs/images/languages/ja-active-light.svg" alt="日本語" height="32"></picture></a>
@@ -65,7 +65,7 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 | ハードウェアの測定値 | CPU 温度（カーネル センサーが必要）と消費電力、ディスクの正常性と SMART 属性 | CPU 温度とディスクの正常性は表示しない |
 | トラブルシューティング | ファイルの使用状況、接続とポート、リソース リークの通知 | なし。接続とファイル ハンドルはリソース モニターで確認 |
 
-時間は、アイドル状態の PC で、クリック（コールド スタートではプログラムの起動）から目的の画面がウィンドウにすべて表示されるまでを計測した中央値です。高負荷の PC では差がさらに広がり、Windows タスク マネージャーの並べ替えには 2.5 秒かかりますが、Argus は 100 ms 未満のままです。比較の全体と計測条件は [Windows タスク マネージャーとの比較](../docs-en/start/comparison.md)（英語）を参照してください。
+時間は、アイドル状態の PC で、クリック（コールド スタートではプログラムの起動）から目的の画面がウィンドウにすべて表示されるまでを計測した中央値です。高負荷の PC では差がさらに広がり、Windows タスク マネージャーの並べ替えには 2.5 秒かかりますが、Argus は 100 ms 未満のままです。比較の全体と計測条件は [Windows タスク マネージャーとの比較](../docs/start/comparison.md)（英語）を参照してください。
 
 <a id="features"></a>
 
@@ -85,7 +85,7 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-ja-dark.svg"><img src="../docs/images/features/ports-ja-light.svg" width="390" alt="接続ページで 8080 を検索し、ポートを待ち受けるプロセスと接続中のプロセスを見つけて接続を閉じる"></picture><br><b>接続とポート</b>：ポート番号で接続と関連プロセスを検索し、切断できます</td>
 </tr>
 <tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ja-dark.svg"><img src="../docs/images/features/ai-ja-light.svg" width="806" alt="AI クライアントが昨日の午後に PC が重くなった理由を尋ね、MCP 経由で Argus のツールを 2 つ呼び出してから回答する。横の Argus の履歴ページでは 15:05–15:20 が示され、その間に最も負荷の高かったプロセスが表示される"></picture><br><b>AI アクセス</b>：このコンピューターの AI クライアントが MCP を通じて、プロセス、パフォーマンス、履歴、サービス、スタートアップ項目を読み取り専用で照会できます。既定ではオフです（<a href="../docs-en/guide/settings/ai-access.md">説明</a>は英語）</td>
+<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ja-dark.svg"><img src="../docs/images/features/ai-ja-light.svg" width="806" alt="AI クライアントが昨日の午後に PC が重くなった理由を尋ね、MCP 経由で Argus のツールを 2 つ呼び出してから回答する。横の Argus の履歴ページでは 15:05–15:20 が示され、その間に最も負荷の高かったプロセスが表示される"></picture><br><b>AI アクセス</b>：このコンピューターの AI クライアントが MCP を通じて、プロセス、パフォーマンス、履歴、サービス、スタートアップ項目を読み取り専用で照会できます。既定ではオフです（<a href="../docs/guide/settings/ai-access.md">説明</a>は英語）</td>
 </tr>
 </table>
 
@@ -95,12 +95,12 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 <td width="50%" valign="top"><b>通知領域とモニター</b><br>通知領域のアイコンに CPU 使用率をリアルタイム表示。デスクトップ モニターとタスク バー モニターで読み取り値を常時表示。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> でいつでも表示・非表示</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>タスク マネージャーの置き換え</b><br><a href="../docs-en/architecture/task-manager.md">Windows タスク マネージャーを置き換え</a>（説明は英語）、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> で開けます。新しいタスクの実行とエクスプローラーの再起動にも対応。「新しいタスクの実行」では「実行する資格情報」を 5 種類から選べます。</td>
+<td width="50%" valign="top"><b>タスク マネージャーの置き換え</b><br><a href="../docs/architecture/task-manager.md">Windows タスク マネージャーを置き換え</a>（説明は英語）、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> で開けます。新しいタスクの実行とエクスプローラーの再起動にも対応。「新しいタスクの実行」では「実行する資格情報」を 5 種類から選べます。</td>
 <td width="50%" valign="top"><b>外観と言語</b><br>Mica 背景。アクセント カラーとライト・ダーク テーマは Windows に連動。14 言語に対応</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>アプリ内更新</b><br>安定版とベータ版のチャネル、バックグラウンドでのダウンロード、アプリ内での更新内容の確認</td>
-<td width="50%" valign="top"><b>権限とプライバシー</b><br>標準ユーザー権限で全プロセスを表示。特権サービスと管理者としての起動は任意。利用状況のテレメトリや自動クラッシュ レポートは含まない（<a href="../PRIVACY.md#english">プライバシー ポリシー</a>は英語）</td>
+<td width="50%" valign="top"><b>権限とプライバシー</b><br>標準ユーザー権限で全プロセスを表示。特権サービスと管理者としての起動は任意。利用状況のテレメトリや自動クラッシュ レポートは含まない（<a href="../PRIVACY.md">プライバシー ポリシー</a>は英語）</td>
 </tr>
 </table>
 
@@ -112,7 +112,7 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 
 最新版は [GitHub Releases](https://github.com/Ray-lea/Argus/releases/latest) または[公式ダウンロード ページ](https://argustask.com/ja/download/)から取得できます。
 
-インストール版とポータブル版の違い、ダウンロードの検証、更新方法は [インストールと更新](../docs-en/start/install.md)（英語）を参照してください。
+インストール版とポータブル版の違い、ダウンロードの検証、更新方法は [インストールと更新](../docs/start/install.md)（英語）を参照してください。
 
 <a id="system-requirements"></a>
 
@@ -121,7 +121,7 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 - **OS**：Windows 10 22H2（ビルド 19045）以降、Windows 11 を含む。x64 および ARM64 に対応。
 - **グラフィックス**：DirectX 11 に対応したグラフィックス デバイスとドライバー。
 
-確認済みの Windows バージョン、機能差、権限要件は、[互換性の説明](../docs-en/guide/hardware-data.md#system-compatibility)（英語）を参照してください。
+確認済みの Windows バージョン、機能差、権限要件は、[互換性の説明](../docs/guide/hardware-data.md#system-compatibility)（英語）を参照してください。
 
 <a id="keyboard-shortcuts"></a>
 
@@ -137,7 +137,7 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 | タスクの終了 | <kbd>Alt</kbd>+<kbd>E</kbd> または <kbd>Delete</kbd>。<kbd>Shift</kbd>+<kbd>Delete</kbd> は確認を省略 |
 | ウィンドウの表示・非表示（グローバル） | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> |
 
-全一覧は **設定 → キーボード ショートカット → ショートカットを表示** から確認できます。詳しい操作は、[利用ガイド](../docs-en/guide/README.md)（英語）を参照してください。
+全一覧は **設定 → キーボード ショートカット → ショートカットを表示** から確認できます。詳しい操作は、[利用ガイド](../docs/guide/README.md)（英語）を参照してください。
 
 <a id="documentation"></a>
 
@@ -147,12 +147,12 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 
 | ドキュメント | 内容 |
 | --- | --- |
-| [はじめに](../docs-en/start/quick-start.md) | クイック スタート、Argus の概要、インストールと更新、Windows タスク マネージャーとの比較 |
-| [利用ガイド](../docs-en/guide/README.md) | 画面と操作、通知領域とショートカット、設定、ハードウェア データの取得元と制限 |
-| [開発ガイド](../docs-en/development/README.md) | 環境とコマンド、ビルドとキャッシュ、性能の基準と測定方法 |
-| [アーキテクチャ](../docs-en/architecture/README.md) | システム構成、データ フロー、技術構成、各モジュールの役割 |
-| [設計](../docs-en/design/README.md) | 設計方針、グラフのアニメーション、ウィンドウの外観とマテリアル |
-| [既知の問題](../docs-en/known-issues.md) | 現行バージョンの制限事項 |
+| [はじめに](../docs/start/quick-start.md) | クイック スタート、Argus の概要、インストールと更新、Windows タスク マネージャーとの比較 |
+| [利用ガイド](../docs/guide/README.md) | 画面と操作、通知領域とショートカット、設定、ハードウェア データの取得元と制限 |
+| [開発ガイド](../docs/development/README.md) | 環境とコマンド、ビルドとキャッシュ、性能の基準と測定方法 |
+| [アーキテクチャ](../docs/architecture/README.md) | システム構成、データ フロー、技術構成、各モジュールの役割 |
+| [設計](../docs/design/README.md) | 設計方針、グラフのアニメーション、ウィンドウの外観とマテリアル |
+| [既知の問題](../docs/known-issues.md) | 現行バージョンの制限事項 |
 | [更新履歴](../changelog/ja-JP.md) | 各バージョンの詳細な変更内容 |
 
 <a id="community"></a>
@@ -180,21 +180,21 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 .\start.bat build     # リリース ビルド：target\release\argus.exe を生成
 ```
 
-コードのチェック、インストーラーの作成、キャッシュの削除は、[開発ガイド](../docs-en/development/README.md)（英語）を参照してください。
+コードのチェック、インストーラーの作成、キャッシュの削除は、[開発ガイド](../docs/development/README.md)（英語）を参照してください。
 
 <a id="contributing"></a>
 
 ## 🤝 貢献
 
-Issue や Pull Request を歓迎します。[貢献ガイド](../.github/contributing/CONTRIBUTING.ja.md)を確認してから参加してください。セキュリティ上の問題は、[セキュリティ ポリシー](../.github/SECURITY.md)（中国語）に従って非公開で報告してください。
+Issue や Pull Request を歓迎します。[貢献ガイド](../.github/CONTRIBUTING.md)を確認してから参加してください。セキュリティ上の問題は、[セキュリティ ポリシー](../.github/SECURITY.md)に従って非公開で報告してください。
 
 <a id="roadmap"></a>
 
 ## 🧭 ロードマップ
 
-公開済みの変更は[更新履歴](../changelog/ja-JP.md)、今後の計画は[ロードマップ](../docs-en/roadmap.md)（英語）に掲載しています。現在の主な項目は次のとおりです。
+公開済みの変更は[更新履歴](../changelog/ja-JP.md)、今後の計画は[ロードマップ](../docs/roadmap.md)（英語）に掲載しています。現在の主な項目は次のとおりです。
 
-- [ ] **ハードウェア センサーの拡充**：公式 PawnIO ドライバーを利用して、コンシューマー向けハードウェアの対応範囲を拡大。[現在の対応範囲](../docs-en/guide/hardware-data.md)（英語）を参照。
+- [ ] **ハードウェア センサーの拡充**：公式 PawnIO ドライバーを利用して、コンシューマー向けハードウェアの対応範囲を拡大。[現在の対応範囲](../docs/guide/hardware-data.md)（英語）を参照。
 - [ ] **ショートカットの拡張**：左右の修飾キーの区別、修飾キーのみの組み合わせ、通常キー 2 つの組み合わせに対応。
 
 <a id="code-signing-policy"></a>
@@ -209,7 +209,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 - **コードの管理とレビュー**：[@Ray-lea](https://github.com/Ray-lea)。コードの保守と外部からの貢献のレビューを担当します。
 - **署名の承認**：[@Ray-lea](https://github.com/Ray-lea)。正式署名のリクエストを毎回手動で承認します。
-- **プライバシー ポリシー**：[English](../PRIVACY.md#english) · [简体中文](../PRIVACY.md#简体中文)。既定で有効な更新確認、プロキシへの切り替え、必要時の PawnIO ダウンロード、任意のフィードバック、第三者によるデータの取り扱いを説明しています。
+- **プライバシー ポリシー**：[English](../PRIVACY.md) · [简体中文](https://argustask.com/privacy/)。既定で有効な更新確認、プロキシへの切り替え、必要時の PawnIO ダウンロード、任意のフィードバック、第三者によるデータの取り扱いを説明しています。
 
 アプリ内更新では、独立した Minisign リリース キーでインストーラーとバージョン番号を検証します。Windows Authenticode は実行ファイルの署名者を確認するための仕組みです。
 

@@ -1,6 +1,6 @@
 // Compares two builds (or environments) via alternating runs of
 // scripts/perf-native.mjs and writes target/native-validation/<label>/summary.json.
-// Method and options: docs/development/performance.md#对照两个构建.
+// Method and options: docs/development/performance.md#comparing-two-builds.
 //
 //   node scripts/perf-ab.mjs <label> <base.exe> <new.exe> [--pairs N]
 //     [--base-env NAME=VALUE]… [--new-env NAME=VALUE]… [--default-scheduling]

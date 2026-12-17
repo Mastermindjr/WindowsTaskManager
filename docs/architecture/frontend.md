@@ -1,399 +1,399 @@
-# 原生界面
+# Native Frontend
 
-本页说明原生界面的模块与机制。[`src-gpui/src/frontend`](../../src-gpui/src/frontend) 包含窗口布局、虚拟表格、图表、菜单、对话框与各页面；采样与系统操作由[原生宿主](host.md)调度。
+This page describes the modules and mechanisms of the native frontend. [`src-gpui/src/frontend`](../../src-gpui/src/frontend) contains the window layout, virtualized tables, charts, menus, dialogs, and pages; sampling and system operations are scheduled by the [Native Host](host.md).
 
-## 不依赖 GPUI 的逻辑
+## GPUI-Independent Logic
 
-界面中不依赖 GPUI、操作系统接口及 `argus-app` 的逻辑集中在 [`crates/argus-view-logic`](../../crates/argus-view-logic)，包括：
+UI logic that does not depend on GPUI, OS interfaces, or `argus-app` lives in [`crates/argus-view-logic`](../../crates/argus-view-logic), including:
 
-- `model/`（`app_keys`、`core_grid`、`process_rows`、`process_tree`、`sensor_layout`、`timeline`、`user_groups`）
-- `collation`、`fonts`、`gpu_usage`、`prefs`、`units`、`update_notice`、`regional`
-- `columns` 的列定义与列偏好（`ProcessColumn`）
-- `visibility` 的系统进程筛选规则、`featured` 的关注进程匹配、`search_fold` 与 `type_ahead` 的列表搜索和直接键入，以及 `selection` 的多选（Ctrl、Shift 与全选）
-- `section_search`（设置页与组件页的分组和设置项搜索）与 `inspector`（进程检查页签与导出格式）
-- `history_series`（历史曲线分桶）与 `taskbar_layout`（任务栏监控排版）
-- `rate_scale`（磁盘、网络吞吐量图表的纵轴上限和单位标签）
-- `disk_health_sheet`（磁盘健康评估与多表响应式 `Sheet` 布局求解）
-- `monitor_projection`（桌面监控、任务栏监控与设备列表共用的仪表、曲线与设备键投影，以及读数在任务栏上的名称）与 `heat`（读数的偏高与严重等级及其持续判定）
-- `reading_card`（悬停读数卡片的数据与前 5 名应用聚合）与 `sensor_gap`（内核传感器缺失原因与引导动作）
-- `value_format`（任务栏监控的数值格式：预设，按格式写出的占比、温度与速率，以及数值平滑所用的最近几次采样）
-- `page`（窗口的九个页面 `Page`：导航顺序，以及偏好、文案键与测试控制使用的名称）
-- `views`（页面内的选择：进程与连接的视图、CPU 图表的模式、设备的概览与详情页，以及各自保存的名称）
-- `catalog::register` 界面文案目录注册
+- `model/` (`app_keys`, `core_grid`, `process_rows`, `process_tree`, `sensor_layout`, `timeline`, `user_groups`)
+- `collation`, `fonts`, `gpu_usage`, `prefs`, `units`, `update_notice`, `regional`
+- Column definitions and column preferences in `columns` (`ProcessColumn`)
+- System process filtering rules in `visibility`, featured process matching in `featured`, list search and direct type-ahead in `search_fold` and `type_ahead`, and multi-selection (Ctrl, Shift, and Select All) in `selection`
+- `section_search` (section and item search on the Settings and Components pages) and `inspector` (process inspector tabs and export formatting)
+- `history_series` (history curve bucketing) and `taskbar_layout` (taskbar monitor layout)
+- `rate_scale` (Y-axis ceiling and unit labels for disk and network throughput charts)
+- `disk_health_sheet` (disk health evaluation and multi-table responsive `Sheet` layout solver)
+- `monitor_projection` (shared gauges, curves, device keys, and taskbar labels for the desktop monitor, taskbar monitor, and device list) and `heat` (high/critical severity levels and hold-duration settlement)
+- `reading_card` (hover reading-card data and top-5 application aggregation) and `sensor_gap` (missing kernel-sensor reasons and guided actions)
+- `value_format` (taskbar monitor number formats: presets, formatted percentages, temperatures, and rates, and recent-sample smoothing)
+- `page` (the nine window pages `Page`: navigation order plus names used for preferences, locale keys, and test controls)
+- `views` (in-page selections: Processes and Connections views, CPU chart mode, device overview and details subpages, and their persisted names)
+- `catalog::register` for registering the UI string catalog
 
-平台相关能力通过注入端口接入：
+Platform-specific capabilities plug in through injected ports:
 
-- `src-gpui/src/platform/collation.rs` 实现 `CollationProvider`。
-- `src-gpui/src/platform/regional.rs` 实现 `RegionalFormatProvider`。
-- `crates/argus-app/src/preferences.rs` 的 `FilePreferenceStore` 实现 `PreferenceStore`。
+- `src-gpui/src/platform/collation.rs` implements `CollationProvider`.
+- `src-gpui/src/platform/regional.rs` implements `RegionalFormatProvider`.
+- `FilePreferenceStore` in `crates/argus-app/src/preferences.rs` implements `PreferenceStore`.
 
-`src-gpui` 在原路径保留同名模块，只重新导出其中的项，调用方的写法不变。需要 GPUI 或 DirectWrite 的部分留在 `src-gpui`：列对话框、筛选规则编辑、任务栏监控的 `Painter` 与 `catalog::set_locale`。
+`src-gpui` keeps same-named modules at their original paths that simply re-export these items so call sites stay unchanged. Parts that require GPUI or DirectWrite remain in `src-gpui`: the columns dialog, filter-rule editing, the taskbar monitor's `Painter`, and `catalog::set_locale`.
 
-该 crate 不依赖 `gpui` 与 `gpui_kit`。改动其中的逻辑后，用 `cargo test -p argus-view-logic` 运行测试，只需重编这一个 crate（耗时见[构建与缓存](../development/build.md)）。
+This crate does not depend on `gpui` or `gpui_kit`. After editing its logic, `cargo test -p argus-view-logic` recompiles only this crate (for timings, see [Build and Caching](../development/build.md)).
 
-## 数据、排序与偏好
+## Data, Sorting, and Preferences
 
-`Desktop` 通过 `state.rs` 的七个内联子结构分组持有状态（进程、网络列表、性能、图表运行时、表格框架、导航外观与浮层弹窗），不增加热路径上的 `Entity` 间接层。交互与模态对话框由 `FrontendAction` 与 `ModalKind` 统一路由。
+`Desktop` holds state grouped into seven inline substructs in `state.rs` (processes, network lists, performance, chart runtime, table frames, navigation/appearance, and overlays/modals), avoiding extra `Entity` indirection on hot paths. Interactions and modal dialogs are routed uniformly through `FrontendAction` and `ModalKind`.
 
-当前页面是 `Page` 枚举。按页面分支的代码对它做穷举匹配，新增页面时由编译器指出每一处；页面的名称只用于偏好键、文案键、控件标识与测试输出。页面内的选择同样是枚举：进程页与连接页的视图、CPU 图表的模式、设备的概览与详情页在 `views.rs`，历史页的系统记录与进程观察是 `Source`。已保存的名称不是其中任何一项时，读作默认值。
+The active page is the `Page` enum. Code branching on pages matches it exhaustively so adding a page produces compiler errors at every branch; page names are used only for preference keys, locale keys, control IDs, and test output. In-page selections are enums as well: Processes and Connections views, CPU chart mode, and device overview/details live in `views.rs`, while History's system records vs. process observation is `Source`. Any unrecognized persisted name falls back to the default.
 
-`model/` 以 PID 和创建时间标识进程，使用零拷贝的 `(Arc<Snapshot>, u32)` 索引（`RowKind::Process` 与 `RowKind::ProcessGroup`）引用当前快照中的进程，不逐行克隆原始进程数据。表格列定义与排序使用 `ProcessColumn` 枚举，各页面独立保存选择、筛选和排序。
+`model/` identifies processes by PID and creation time and references processes in the current snapshot via zero-copy `(Arc<Snapshot>, u32)` indices (`RowKind::Process` and `RowKind::ProcessGroup`), avoiding per-row cloning of raw process data. Table column definitions and sorting use `ProcessColumn`, and each page persists its selection, filter, and sort independently.
 
-`model/` 另以 `RowKind::Window` 表示按应用视图中的窗口行，仅保存 `Snapshot::windows` 的下标与所属进程的下标。窗口行不代表进程，`members()`、`pid()` 与 `primary_process()` 均为空，进程操作、多选（`selection::Picks`）与详情窗格会跳过此类行。
+`model/` also represents window rows in the By app view via `RowKind::Window`, storing only an index into `Snapshot::windows` and the index of the owning process. Window rows do not represent a process—`members()`, `pid()`, and `primary_process()` all return empty—so process actions, multi-selection (`selection::Picks`), and the Details pane skip them.
 
-各列表的排序列是该表自己的类型（`tables/sorting.rs`）：进程页用 `ProcessColumn`，服务、启动项、连接与历史页的进程表各有一个只列出可排序列的枚举，合为 `SortColumn`。四个列表页的当前顺序集中保存在 `Sorts`，切换页面不必保存和恢复；历史页进程表的顺序只保存在偏好里。表头是否可单击排序，取决于该列在本表的排序列枚举里有没有对应项。
+Each list's sort column has its own type (`tables/sorting.rs`): Processes uses `ProcessColumn`, while Services, Startup, Connections, and the History process table each define an enum listing only their sortable columns, unified under `SortColumn`. The four list pages store their active sorts in `Sorts` so switching pages needs no save/restore; the History process table's sort is stored in preferences only. Whether a column header is clickable to sort depends on whether it has an entry in that table's sort enum.
 
-`model/timeline.rs` 以强类型 `SeriesKey` 管理曲线时间线，跳过空可选传感器的键构造，并在进程突发退出或降频采样后收缩缓冲区高水位容量。`model/sensor_layout.rs` 的 `SensorFieldMask` 仅记录出现过的传感器字段而非数值，在采样短暂缺测时保留卡片结构。`frontend/leaks.rs` 从 `Snapshot::leaks` 与过滤规则计算不可变的 `LeakAnnotations` 侧表，无泄漏或关闭检测时走零分配快速路径。
+`model/timeline.rs` manages curve timelines with strongly typed `SeriesKey`, skipping key construction for empty optional sensors and shrinking high-water buffer capacity after bursts of process exits or slower sampling. `SensorFieldMask` in `model/sensor_layout.rs` records only which sensor fields have been seen rather than their values, keeping card structure stable across transient missing readings. `frontend/leaks.rs` computes an immutable `LeakAnnotations` side table from `Snapshot::leaks` and filter rules, taking a zero-allocation fast path when there are no leaks or detection is off.
 
-`collation` 经 `CollationProvider` 在 Windows 上调用 ICU 按界面语言生成排序键并缓存，数字按数值比较，字母忽略大小写与重音；列表搜索提供零分配 ASCII 大小写折叠匹配与栈上 PID 前缀匹配。
+`collation` calls Windows ICU through `CollationProvider` to generate and cache locale-aware sort keys with numeric comparison and case-/accent-insensitive letters; list search provides zero-allocation ASCII case-folding matching and stack-based PID prefix matching.
 
-暂停排序期间行位置固定，数值继续更新；展开或折叠时同样保持，新显示的行跟在所属条目之后（`Desktop::holds_order`）。新出现的进程仅在同一层级中排位，不插入其他条目的子树（`Row::keep_places`）。在指针处打开的右键菜单或对话框会结束表格的悬停，但不算指针离开列表：此后指针是否离开，由表格区域外的鼠标移动或指针移出窗口判断（`Desktop::leave_watch`），菜单关闭时指针仍在列表上则继续保持行位置。
+While sorting is paused, row positions stay fixed as values keep updating; expanding or collapsing also preserves positions, placing newly revealed rows beneath their parent item (`Desktop::holds_order`). Newly appeared processes insert only within their own level without entering another item's subtree (`Row::keep_places`). Opening a context menu or dialog at the pointer ends table hover without counting as leaving the list: whether the pointer subsequently leaves is tracked by mouse movement outside the table or leaving the window (`Desktop::leave_watch`), keeping row positions held if the pointer is still over the list when the menu closes.
 
-### 宿主的回答
+### Host Replies
 
-宿主的回答以 `answers.rs` 的 `Answer` 为名，保存在 `held.rs` 的 `Held` 中：每一项是宿主回答它所用的类型，界面直接读取字段，`Heard` 区分尚未回答、回答为空与已有内容。服务、启动项与连接三个列表另在 `NetworkLists`。同一枚举也标识在途的请求（`Desktop::awaits`），按进程和按磁盘的回答各带自己的参数。界面自己的状态不放在这里：进程观察与历史迁移的状态在 `PerformanceState`，模拟快照下代替剪贴板、导出文件与磁盘读取标记的记录在 `FixtureTrace`。
+Host replies are named by `Answer` in `answers.rs` and stored in `Held` in `held.rs`: each entry holds the exact type returned by the host so the UI reads fields directly, with `Heard` distinguishing unanswered, empty, and populated responses. Services, Startup, and Connections lists live separately in `NetworkLists`. The same enum tracks in-flight requests (`Desktop::awaits`), with per-process and per-disk replies carrying their own parameters. UI-only state does not live here: process observation and history migration state live in `PerformanceState`, while clipboard, export-file, and disk-read-marker stubs under fixture snapshots live in `FixtureTrace`.
 
-历史页针对当前窗口的查询（曲线点、通道、某一时刻的进程、某一范围的进程表、记录范围）与提问时的窗口有关，回答连同所问的窗口由页面自己保存在 `HistoryState`，同样是宿主回答所用的类型；`Held` 只保存范围选择器的逐小时数据与事件。模拟快照没有提问的过程，它给出的这几项连同各自的窗口放在 `Held::history_given`，由页面取用。
+History queries tied to the current viewport (curve points, channels, processes at a timestamp, range process table, recorded span) depend on the queried window and are stored alongside that window in `HistoryState`, still using the host's reply types; `Held` stores only the range navigator's hourly data and events. Fixture snapshots have no query round-trip, so their pre-populated entries and windows are placed in `Held::history_given` for the page to consume.
 
-模拟快照文件与 `data` 测试控制经 `fixture.rs` 按宿主回答类型强类型解码后从 `Held::keep` 进入界面（规则见[数据与命令](../development/gpui/test-controls.md#数据与命令)）。
+Fixture snapshot files and the `data` test control decode strongly against the host's reply types via `fixture.rs` and enter the UI through `Held::keep` (for rules, see [Data and commands](../development/gpui/test-controls.md#data-and-commands)).
 
-### 进程的多选
+### Process Multi-Selection
 
-进程页的选中行（`ProcessPageState::selected`）是键盘移动与进程操作的依据。`selection::Picks` 记录与它一同选中的其他行，以及 Shift 选择的起点；`frontend/picks.rs` 把单击时的修饰键、按住 Shift 的方向键与 Ctrl+A 交给它，并据此生成批量菜单、确认框参数与复制内容。用户可见的行为见[多选与批量操作](../guide/processes.md#多选与批量操作)。
+The primary selected row on the Processes page (`ProcessPageState::selected`) drives keyboard navigation and process actions. `selection::Picks` tracks additional selected rows and the Shift-selection anchor; `frontend/picks.rs` feeds click modifiers, Shift+Arrow keys, and Ctrl+A into it and builds batch menus, confirmation dialog arguments, and clipboard text. For user-facing behavior, see [Multi-Select and Batch Actions](../guide/processes.md#multi-select-and-batch-actions).
 
-单击选中的可展开行时，`frontend/row_click.rs` 立即清除选择。双击间隔从首次按下起算。第二次按下命中同一行时恢复选中，松开时展开或折叠。`Desktop::details_target` 在双击范围内暂时保留进程标识，用于常显面板和恢复临时查看。
+Clicking an already-selected expandable row clears selection immediately in `frontend/row_click.rs`, measuring the double-click interval from the first button-down. If a second press hits the same row in time, selection is restored and releasing expands or collapses the row. `Desktop::details_target` temporarily retains the process identity across the double-click window for the pinned Details pane and for restoring temporary inspection.
 
-自动显示和临时查看的面板由 `Desktop::details_visible_key` 决定是否收起。开启动画时，分隔线随取消选择开始移动，先用面板内边距容纳短距离移动，随后滑出。收起期间 `closing_details` 保留原进程内容，第二次按下可反向播放同一段过渡。关闭动画时，面板最多等待 100 ms 合并快速双击，系统的双击识别时限照常生效。
+Auto-shown and temporary Details panes decide whether to collapse via `Desktop::details_visible_key`. When animations are enabled, the splitter begins moving as soon as selection clears—absorbing short travel in pane padding before sliding out—while `closing_details` retains the previous process content during collapse so a second press can reverse the same transition. When animations are off, the pane waits up to 100 ms to coalesce rapid double-clicks while preserving the system double-click recognition window.
 
-行重建后只保留仍显示的行（`Desktop::follow_picks`），批量操作的进程按 PID 与创建时间去重，再逐个执行。桌面把选中行同步回表格组件时按顺序记下行号（`NativeTable::echo`），组件随后报告的选中事件逐一认领，不当作新的单击。
+After rows rebuild, only still-visible rows remain selected (`Desktop::follow_picks`), and batch actions deduplicate target processes by PID and creation time before running sequentially. When syncing selection back to the table component, the desktop records row indices in order (`NativeTable::echo`) so subsequent selection events reported by the component are matched and ignored rather than treated as new clicks.
 
-### 服务、启动项与连接的行
+### Services, Startup, and Connections Rows
 
-`lists` 生成服务、启动项与连接的表格行。连接数据每两秒读取一次，进程名称和图标来自采样。
+`lists` builds table rows for Services, Startup, and Connections. Connection data is read every two seconds, with process names and icons taken from sampling.
 
-后台线程根据新连接或所属进程变化准备行，界面线程接收结果。再次进入时，筛选、搜索、排序和备注仍匹配的缓存可直接显示。
+A background thread prepares rows whenever connections or owning processes change and hands the results to the UI thread. On re-entering a page, cached rows whose filter, search, sort, and notes still match display immediately.
 
-### 系统进程的隐藏
+### Hiding System Processes
 
-界面的系统进程隐藏借鉴 [System Informer 的筛选实现](https://github.com/winsiderss/systeminformer/blob/32ef60573927b26a153df29c258e63db15ab4f7c/SystemInformer/mwpgproc.c#L399)：依据进程元数据筛选展示结果，并保存筛选状态。用户可见的行为见[隐藏系统进程](../guide/processes.md#隐藏系统进程)。
+System process hiding is inspired by [System Informer's filter implementation](https://github.com/winsiderss/systeminformer/blob/32ef60573927b26a153df29c258e63db15ab4f7c/SystemInformer/mwpgproc.c#L399): it filters displayed rows by process metadata and persists the filter state. For user-facing behavior, see [Hiding System Processes](../guide/processes.md#hiding-system-processes).
 
-System Informer 使用 Windows 签名，未启用签名查询时按 Microsoft 公司名称筛选。Argus 复用已有的 `windowsProcess`（系统目录、Windows 产品与公司信息，或内核伪进程身份），避免额外采集或验签。
+System Informer checks Windows signatures, falling back to Microsoft as the company name when signature checks are disabled. Argus reuses its existing `windowsProcess` flag (system directory, Windows product/company metadata, or kernel pseudo-process identity), avoiding extra collection or signature verification.
 
-`visibility.rs` 编辑例外和额外隐藏名单，规则本身在 `argus-view-logic` 的 `visibility`，筛选在应用分组与进程树构建之前执行。连接列表的缓存输入包含筛选规则与归属进程的 Windows 标识，规则或身份变化后重新构建。
+`visibility.rs` edits the always-show and also-hide lists, while the rules themselves live in `visibility` in `argus-view-logic`; filtering runs before app grouping and process tree construction. The Connections list's cache key includes the visibility rules and owning processes' Windows flags so it rebuilds whenever either changes.
 
-### 进程图标
+### Process Icons
 
-`process_icons` 按当前快照持有程序及 WebView2 宿主的原始 PNG，表格、详情窗格和规则界面共用同一份图像。解码后的 `Arc<Image>` 按 PNG 内容哈希去重并维护引用计数，前台可见期间以 LRU 保留最多 128 项解码图像与图集贴图。
+`process_icons` retains raw PNGs for executables and WebView2 hosts from the current snapshot, shared across the table, Details pane, and Rules UI. Decoded `Arc<Image>` entries are deduplicated by PNG content hash with reference counting, keeping up to 128 decoded images and atlas textures in an LRU cache while visible in the foreground.
 
-主窗口隐藏或最小化时立即丢弃 GPU 与 WARP 图集贴图（配合 `IDXGIDevice3::Trim` 释放 4 MiB 多色图集页），内存中仅保留最近使用的 24 项解码缓冲以保证恢复首帧无闪烁。达到**隐藏时释放内存**时限后，`release_hidden` 清空剩余解码缓冲（主窗口更新回调内直接借用 `&mut Window` 释放）；暂停与隐藏期间仍保留快照的原始 PNG 引用。
+When the main window is hidden or minimized, GPU and WARP atlas textures are dropped immediately (paired with `IDXGIDevice3::Trim` to release 4 MiB multicolor atlas pages), keeping only the 24 most recently used decoded buffers in memory so restoring the window has no first-frame flicker. Once the **Free memory when hidden** timeout elapses, `release_hidden` clears the remaining decoded buffers (borrowing `&mut Window` directly inside the main window update callback); raw PNG references from the snapshot stay intact while paused or hidden.
 
-### 界面偏好
+### UI Preferences
 
-界面偏好在内存中立即生效，由后台线程写入磁盘，退出前完成写入。各项偏好的键如下：
+UI preferences take effect in memory immediately, are written to disk on a background thread, and flush before exit. Preference keys are:
 
-| 键 | 保存的内容 |
+| Key | Stored Data |
 | --- | --- |
-| `tableSort.<表>` | 各表的排序 |
-| `tableWidths.<表>` | 服务表与启动项表中拖动过的列宽 |
-| `services.filter` | 服务按状态的筛选条件 |
-| `connections.filter` | 连接按状态的筛选条件 |
-| `connections.protocolFilter` | 连接按协议的筛选条件 |
-| `connectionView` | 连接页的视图：`list`，或按应用分组的 `apps` |
-| `openedConnectionApps` | 按应用视图中展开的分组 |
-| `processes.featured`、`processes.featuredOnly` | 关注的进程列表，以及是否仅显示关注的进程 |
-| `confirmEndProcess` | 结束进程或进程树前是否确认，默认开启 |
-| `cpuKernelTime` | 性能页的 CPU 图表是否叠加内核时间，默认开启 |
-| `perfHiddenDevices` | 性能页设备列表中已隐藏设备的标识 |
-| `perfHiddenDeviceNames` | 性能页设备列表中不显示设备名称的设备标识，默认为空，即全部显示 |
-| `perfDeviceOrder`、`perfDiskOrder` | 性能页设备列表的拖动顺序，以及磁盘之间的排序方式 |
-| `memoryEmptySlots` | 内存详情是否显示空插槽，默认关闭 |
+| `tableSort.<tableName>` | Sort state for each table |
+| `tableWidths.<tableName>` | Manually dragged column widths for Services and Startup tables |
+| `services.filter` | Service status filter |
+| `connections.filter` | Connection state filter |
+| `connections.protocolFilter` | Connection protocol filter |
+| `connectionView` | Connections page view: `list`, or `apps` grouped by application |
+| `openedConnectionApps` | Expanded groups in the by-application view |
+| `processes.featured`, `processes.featuredOnly` | Featured process list, and whether to show only featured processes |
+| `confirmEndProcess` | Whether to confirm before ending a process or process tree (on by default) |
+| `cpuKernelTime` | Whether the Performance CPU chart overlays kernel time (on by default) |
+| `perfHiddenDevices` | Identifiers of hidden devices in the Performance device list |
+| `perfHiddenDeviceNames` | Identifiers of devices whose names are hidden in the Performance device list (empty by default, showing all names) |
+| `perfDeviceOrder`, `perfDiskOrder` | Custom drag order in the Performance device list, and sort order among disks |
+| `memoryEmptySlots` | Whether Memory details shows empty slots (off by default) |
 
-`openedConnectionApps` 以规范化的可执行文件路径记录分组，路径缺失时使用小写文件名。
+`openedConnectionApps` identifies groups by normalized executable path, falling back to lowercase filename when the path is missing.
 
-### 隐藏设备的标识
+### Hidden Device Identifiers
 
-`perfHiddenDevices` 与 `perfHiddenDeviceNames` 中的标识由 `argus-view-logic` 中 `monitor_projection::stable_key`（由 `performance/rail.rs` 重导出）生成：
+Identifiers in `perfHiddenDevices` and `perfHiddenDeviceNames` are generated by `monitor_projection::stable_key` in `argus-view-logic` (re-exported by `performance/rail.rs`):
 
-- **磁盘**：总线、型号与容量。
-- **网络适配器**：适配器型号与连接名称。
-- **显卡**：名称。
-- **电池**：名称与序列号。
+- **Disks**: bus type, model, and capacity.
+- **Network adapters**: adapter model and connection name.
+- **GPUs**: name.
+- **Batteries**: name and serial number.
 
-标识相同的设备按列表顺序追加序号。磁盘编号和适配器 LUID 随插拔顺序与重启变化，不用作标识。
+Devices with identical identifiers append an ordinal by list order. Disk numbers and adapter LUIDs change across reconnects and reboots and are not used.
 
-列表至少显示一项：保存的选择隐藏了当前全部设备时，显示第一项。
+The list always shows at least one item: if saved preferences hide every currently present device, the first item is shown.
 
-## 表格、滚动与提示
+## Tables, Scrolling, and Tooltips
 
-进程检查对话框沿用页面栏的 `segments`、`tool_face` 与 `tool_button`，进程图标复用详情面板的实例核对和图标解析。`dialogs/inspector/table.rs` 通过轻量 `TableDelegate` 将只读检查结果交给主列表同源的 `DataTable`，由组件提供表头、虚拟行、列宽调整、键盘选择与辅助技术。
+The Process Inspector dialog reuses the page bar's `segments`, `tool_face`, and `tool_button`, and its process icon reuses instance verification and icon resolution from the Details pane. `dialogs/inspector/table.rs` feeds read-only inspection results through a lightweight `TableDelegate` into the same `DataTable` component used by primary lists, letting the component provide headers, virtualized rows, column resizing, keyboard selection, and assistive technology support.
 
-滚动继续使用 `scrollbar` 与 `wheel_glide`；数字使用 `theme::count` 和 `theme::tabular`，长文本使用共享提示控件。检查数据不进入主列表的 `Page`、`Row` 和采样模型。
+Scrolling continues using `scrollbar` and `wheel_glide`; numeric cells use `theme::count` and `theme::tabular`, and long text uses the shared tooltip widget. Inspection data never enters the primary lists' `Page`, `Row`, or sampling models.
 
-`tables` 的表头使用组件库的 `DataTable`，可见行由 Argus 自行虚拟化和绘制，见[行的绘制](#行的绘制)。进程表的名称列固定在左侧，其他列按保存的顺序排列。
+`tables` uses `DataTable` from the component library for headers, while Argus virtualizes and paints visible rows itself; see [Row Rendering](#row-rendering). The Processes table pins the Name column on the left and arranges the remaining columns in saved order.
 
-### 分组标题与组名
+### Group Headers and Group Labels
 
-`tables::groups` 由进程行求出用户与分类分组的行范围和颜色（`Tone`，色值为主题的 `group-*`）。它在列表之上、页面绘制的滚动条之下，绘制固定在顶部的分组标题、滚动条旁的分组标记与组名。
+`tables::groups` derives row ranges and colors (`Tone`, backed by theme `group-*` tokens) for user and category groups from process rows. Layered above the list and below the page-drawn scrollbar, it paints sticky group headers at the top alongside group markers and labels next to the scrollbar.
 
-这些内容由表格行所在的视图画在列表之外，不随行重排；该视图为 `TableBody`，组件绘制行时为表格框架 `TableFrame`。滚轮平滑滚动在列表自身的预绘制阶段推进偏移，固定标题与组名在各自的预绘制阶段按推进后的偏移重新定位（`Follow`），与行在同一帧对齐。
+These elements are painted outside the list by the row-owning view so they do not reflow with rows (`TableBody`, or `TableFrame` when the component paints rows). Smooth wheel scrolling advances the offset during the list's prepaint phase, and sticky headers and group labels reposition in their own prepaint phase (`Follow`) so they align with rows on the exact same frame.
 
-固定标题以不透明底色遮住下方的行，阻止其悬停与点按，但保留滚轮。
+Sticky headers paint an opaque fill over rows beneath them, blocking hover and clicks while letting wheel scrolling pass through.
 
-### 列的换位
+### Column Reordering
 
-进程表头由 Argus 自行处理拖动：越过相邻列中线即交换并保存顺序，换位的列由 `flip` 从原位置滑到新位置。
+Processes table headers handle dragging directly in Argus: crossing an adjacent column's midpoint swaps and saves the order, and displaced columns slide to their new positions via `flip`.
 
-移动中的单元格内容以表格可视区为裁剪范围延后绘制，不受单元格自身裁剪。
+Moving cell content is deferred and clipped to the table viewport rather than its own cell bounds.
 
-### 列宽
+### Column Widths
 
-自动宽度测量表头与汇总值，表头另计组件为排序图标保留的右侧内边距。百分比、内存、速率等数值列及其汇总值，先按格式的常见最大值预留宽度（`tables::widths::envelope`）。数字按等宽字形测量，数值列只增不减并按 8 px 取整；`AutoWidths` 按字号角色分桶缓存测量结果以支持 `&str` 零分配查询，并在栈上完成数字等宽映射与徽章计数格式化。
+Automatic widths measure headers and summary values, accounting for the right padding the component reserves for sort icons. Numeric columns such as percentages, memory, and rates (and their summaries) first reserve space for typical format maximums (`tables::widths::envelope`). Digits are measured with tabular glyphs, numeric columns only grow and round to 8 px steps, and `AutoWidths` caches measurements per font-size role for zero-allocation `&str` lookups while performing tabular digit mapping and badge-count formatting on the stack.
 
-其他列测量完整的进程列表（`tables::WidthRows`）：全部分组展开、不含搜索条件且不含窗口行，与显示的行分开生成。每行只保留名称单元格的组成和各列文字（`WidthRow`），不保留进程数据。
+Other columns measure the full process list (`tables::WidthRows`): all groups expanded, with no search filter and no window rows, built separately from displayed rows. Each entry keeps only the Name cell structure and column text (`WidthRow`), without retaining process data.
 
-该列表在后台线程生成，随采样最多每 5 秒一次；切换视图、名称排序、分组方式、所选列或语言时立即生成，完成前沿用原列表。搜索与折叠只改变显示的行，不触发重新测量；两次生成之间只测可见行，且只加宽。
+This list is built on a background thread at most once every 5 seconds with sampling, or immediately when switching views, name sorting, grouping, selected columns, or language, reusing the previous list until ready. Searching and collapsing change only displayed rows and do not trigger re-measurement; between full rebuilds, only visible rows are measured and only to widen.
 
-#### 文本列的宽度分配
+#### Text Column Width Allocation
 
-名称、路径等文本列记录两个宽度：多数行所需的宽度，以及全部行所需的宽度（`Natural`）。计算前者时，四分位距上界以外的行视为过长，且至少容纳 95% 的行。
+Text columns such as Name and Image path record two widths: what most rows need and what all rows need (`Natural`). For the former, rows above the interquartile-range upper fence are treated as outliers while guaranteeing at least 95% of rows fit.
 
-`widths::allocate` 先给每列前者，再把表格剩余宽度按各列差额比例分配，至多到后者，不拉伸任何列。文本列收窄超过一档才更新。
+`widths::allocate` first grants each column its typical width, then distributes remaining table width proportionally to each column's deficit up to its full width, never stretching any column beyond what it needs. Text columns narrow only when shrinking by more than one step.
 
-#### 手动宽度与过渡
+#### Manual Widths and Transitions
 
-拖动过的列在 `processColumns.overrides` 中保持手动宽度，不参与分配，其他列宽度不受影响；双击列边界移除。**全宽**让未拖动过的名称列取剩余宽度。
+Manually dragged columns persist their width in `processColumns.overrides` and opt out of automatic allocation without disturbing other columns; double-clicking a column edge removes the override. **Full width** lets an un-dragged Name column take remaining width.
 
-表头的列边界由组件的调整手柄接管悬停。Argus 在表头放置画布，以窗口级鼠标事件判断指针所在的边界（`header::edge_probe`），并绘制提示线。
+Because the component's resize handles intercept hover on header edges, Argus places a canvas over the header that tracks the hovered edge via window-level mouse events (`header::edge_probe`) and draws the guide line.
 
-宽度变化由 `TableFrame` 逐帧插值（`WidthGlide`），窗口尺寸、字号、字体或语言变化时直接应用；字号、字体或语言变化时重新测量。拖列表头或滚动期间冻结宽度，汇总值在各自列内裁剪并同步滚动。
+Width changes interpolate per frame in `TableFrame` (`WidthGlide`), applying immediately when window size, font size, font family, or language changes; changing font size, font family, or language triggers re-measurement. Widths freeze during header drags or scrolling, and summary values clip within their columns and scroll in sync.
 
-#### 服务表与启动项表
+#### Services and Startup Tables
 
-服务表与启动项表按同样的方法测量载入的完整列表（`AutoWidths::apply_list`），不受搜索与筛选影响：
+The Services and Startup tables measure their full loaded list the same way (`AutoWidths::apply_list`), unaffected by search or filters:
 
-- 名称、服务名称与发布者记录多数行与全部行所需的宽度。
-- PID 与位置取全部行所需的宽度。
-- 状态、启动类型等标签列取最宽的标签（`fit_fixed`）。
+- Name, Service name, and Publisher record typical and full widths.
+- PID and Location use full width.
+- Badge columns such as Status and Startup type use the widest badge (`fit_fixed`).
 
-最后一列（描述、命令）不可拖动，取其余各列剩下的宽度（`widths::fill`）。该宽度不足表格宽度的三分之一、且短于其最长内容时，文本列先按差额比例收窄到各自的下限；仍不足该列下限时，拖动过的列也让出宽度，之后才出现横向溢出。超出其最长内容所需时，文本列加宽至完整显示全部行。
+The last column (Description, Command) is not draggable and takes the remaining width (`widths::fill`). If that width is less than one third of the table and narrower than its longest content, text columns shrink proportionally down to their lower bounds; if still below the last column's lower bound, manually dragged columns yield space too before horizontal overflow appears. When extra width exceeds the last column's longest content, text columns expand up to full fit.
 
-拖动列边界时，`TableFrame` 按拖动中的宽度重新分配，最后一列随之伸缩；可拖宽的上限是最后一列与其他文本列能让出的宽度。松开后宽度存入 `tableWidths.<表>`，双击列边界移除。
+While dragging a column edge, `TableFrame` reallocates live so the last column flexes accordingly, capping drag expansion at what the last column and other text columns can yield. On release, the width is saved to `tableWidths.<tableName>`, and double-clicking the edge clears it.
 
-### 行的绘制
+### Row Rendering
 
-表格每次重建都重新布局全部可见单元格，节点数决定一帧的开销。组件的表格为每个可见单元格建两层包装，并把每行的横向滚动列作为一个独立布局（每格一个布局根）。`tables::body` 因此改由 Argus 绘制行：组件的表格只绘制表头，行放在独立视图 `TableBody` 中。
+Every table rebuild lays out all visible cells, making element count the dominant per-frame cost. The component library's table wraps each visible cell in two containers and gives each row's horizontally scrolled columns a separate layout root. `tables::body` therefore lets Argus paint rows directly: the component draws only the header, while rows live in a standalone `TableBody` view.
 
-发布构建、1240×800 窗口与固定快照下，进程列表纵向滑动的一帧从约 4.5 ms 降到 2.3 ms，滚动期间界面线程的 CPU 时间减少约四成。
+In a release build at 1240×800 with a fixed snapshot, vertical scrolling frame time on the process list dropped from ~4.5 ms to 2.3 ms, reducing UI-thread CPU time during scrolling by ~40%.
 
-每行仍是同样的行元素：底色、悬停、选中与右键标记、单击和右键。行内的单元格由一个元素放置：
+Each row keeps identical row semantics—background, hover, selection and context-menu highlights, left-click, and right-click. Cells inside a row are placed by a single element:
 
-- 名称单元格按原有布局排一次。
-- 横向滚动的各列按组件的算法求出位置，按设备像素取整后直接绘制。
-- 带状态点、开关或标签的单元格保留各自的元素。
+- The Name cell lays out as before.
+- Horizontally scrolled columns compute positions with the component's formula, snap to device pixels, and paint directly.
+- Cells containing status dots, switches, or badges keep their own elements.
 
-名称单元格与带标记的单元格里不响应输入的方框用 `plain` 构建（`frontend/plain.rs`）：样式通过精简的 `PlainStyled` 特征构造，布局、裁剪和填充与 `div` 一致，但不带交互状态与完整反射开销。只含一行文字的方框（名称、镜像名、分组标题）与文字合为一个布局节点（`PlainText`），名称单元格的外框与内边距框合为一个。展开按钮、开关、图标和图片仍是各自的元素。
+Non-interactive boxes inside the Name cell and badge cells are built with `plain` (`frontend/plain.rs`): styled through a slim `PlainStyled` trait with the same layout, clipping, and fill as `div`, without interaction state or full reflection overhead. Single-line text boxes (name, image name, group headers) collapse box and text into one layout node (`PlainText`), and the Name cell merges its outer and padding frames. Expand buttons, switches, icons, and images remain individual elements.
 
-键盘移动选中行由 `TableFrame` 先于组件处理。辅助技术读取窗口、拖动列和列换位动画期间仍由组件绘制行，两种绘制逐像素相同。
+Keyboard selection movement is handled by `TableFrame` ahead of the component. While assistive technology reads the window, during column drags, and during column-reorder animations, the component paints rows instead; both renderers are pixel-identical.
 
-### 单元格文字
+### Cell Text
 
-只显示一行文字的单元格由 `tables::cell_text` 绘制，例如读数、PID、路径、说明和分类标题的合计。它通过双代有界 `ShapePool` 与首列 `CachedInlineText`（`CachedTextLayout`），跨滚动帧和周期采样按列宽与缩放比例缓存单行文本整形与省略号截断结果；设备像素位置、对齐、裁剪和提示区域均与常规节点一致。
+Single-line text cells—such as readings, PIDs, paths, descriptions, and category totals—are painted by `tables::cell_text`. Using a two-generation bounded `ShapePool` and first-column `CachedInlineText` (`CachedTextLayout`), it caches single-line text shaping and ellipsis truncation by column width and scale factor across scroll frames and samples, matching standard nodes in device-pixel placement, alignment, clipping, and tooltip hit boxes.
 
-`cells::CellValues` 以列槽与行下标索引的扁平数组及代数标记槽位保存单元格键值、颜色与热度底色，实现 `O(1)` 采样失效。行下标与键未变化的静止行原地保留槽位内的 `NameFacts`，复用键、标题、详情字符串与 `CachedTextLayout` 并仅刷新动态标量标记，行重排时才回退至按行键查找；滚动与悬停不再读取进程数据。切换页面时自动释放非活动表格的单元格缓存、行切片与分组带，以及**历史**页的瞬态渲染和悬停缓存。
+`cells::CellValues` stores cell keys, colors, and heat fills in flat arrays indexed by column slot and row index with generation-tagged slots for `O(1)` sample invalidation. Stationary rows whose index and key have not changed retain `NameFacts` in place—reusing keys, titles, detail strings, and `CachedTextLayout` while refreshing only dynamic scalar flags—falling back to row-key lookup only when rows reorder; scrolling and hovering no longer touch process data. Switching pages automatically frees cell caches, row slices, and group bands of inactive tables as well as transient render and hover caches on the **History** page.
 
-### 滚动条
+### Scrollbars
 
-`scrollbar` 从滚动句柄取得范围与偏移，在内容边缘绘制滑块。拖动可直接定位，单击轨道翻过 87.5% 的视口。
+`scrollbar` reads range and offset from the scroll handle and draws the thumb along the content edge. Dragging jumps directly, and clicking the track pages by 87.5% of the viewport.
 
-虚拟表格的纵向滚轮、横向滚轮和 Shift+滚轮共用平滑滚动，内层到达边缘后再由外层处理。实现见 [GPUI 补丁](../../vendor/gpui-pre/ARGUS-PATCHES.md)。
+Vertical wheel, horizontal wheel, and Shift+wheel in virtual tables share smooth scrolling, chaining to outer containers once an inner scroll reaches its edge. See [GPUI Patches](../../vendor/gpui-pre/ARGUS-PATCHES.md).
 
-### 悬停提示
+### Hover Tooltips
 
-`tips` 由每张表统一跟踪指针，只让指针下的行报告名称、读数或说明的位置。指针移到另一行时表格不重建：在该行停留 250 ms 后表格重建一次，由该行报告；快速划过的行不触发重建。
+`tips` tracks the pointer centrally per table, asking only the hovered row to report bounds for names, readings, or descriptions. Moving to another row does not rebuild the table immediately: after resting on a row for 250 ms, the table rebuilds once so that row reports its regions; briskly passing over rows triggers no rebuilds.
 
-提示在指针进入该部分 500 ms 后由独立视图显示，等待重建的时间计入其中；按键、按下鼠标、滚动或离开时隐藏。
+A standalone view shows the tooltip 500 ms after the pointer enters the region (including the rebuild wait) and hides it on key presses, mouse presses, scrolling, or exit.
 
-### 菜单
+### Menus
 
-菜单由 `menus` 在指针附近布局，靠近窗口边缘时调整方向。方向键可移动焦点和进入子菜单，Esc 返回。
+`menus` lays out menus near the pointer, flipping direction near window edges. Arrow keys move focus and open submenus; Esc steps back.
 
-进程优先级与核心共用一个子菜单。`menus/tabs.rs` 按所有页签中最宽和最高的内容确定面板位置，切换时保留页签栏的位置，面板高度随当前选项数变化。单选、应用组与多选共用 `Desktop::batch_items` 生成的选项。
+Process priority and CPU cores share a single tabbed submenu. `menus/tabs.rs` positions the panel using the widest and tallest content across all tabs, keeping the tab bar stationary when switching tabs while resizing panel height to match the active tab's options. Single selection, app groups, and multi-selection share options generated by `Desktop::batch_items`.
 
-菜单及其子菜单关闭时直接消失，不播放退出动画；菜单打开期间，表格与控件的悬停提示都不显示。
+Menus and submenus vanish immediately on close without an exit animation; while a menu is open, table and control tooltips are suppressed.
 
-## 区域绘制与曲线
+## Region Painting and Curves
 
-区域内的滚动或动画只重绘相关区域，其余区域重放上一帧的绘制结果。`regions` 分别缓存以下区域：
+Scrolling or animating inside a region repaints only the affected region while replaying the previous frame for the rest. `regions` caches these regions separately:
 
-- 标题栏（`Toolbar`）
-- 导航与侧边导航页头（`Navigation`、`Header`）
-- 页面（`Page`）与各页虚拟表格
-- **进程**页的概况带与详情窗格（`Vitals`、`Details`）
-- **历史**页的图表卡片与进程表卡片（`HistoryChart`、`HistoryTable`）
+- Title bar (`Toolbar`)
+- Navigation and side-navigation header (`Navigation`, `Header`)
+- Page (`Page`) and each page's virtual table
+- **Processes** page overview band and Details pane (`Vitals`, `Details`)
+- **History** page chart card and process-table card (`HistoryChart`, `HistoryTable`)
 
-随整个桌面一同重放过的区域，之后仍可单独重放。区域渲染计数、实时图表变换栈和卡片内标题标记通过 `state.rs` 的 RAII 守卫在作用域结束时自动恢复。
+Regions replayed as part of the full desktop can still be replayed individually afterward. Region render counters, live chart transform stacks, and in-card title flags are restored automatically at scope exit by RAII guards in `state.rs`.
 
-**历史**页进程表在独立的 `HistoryTable` 区域内以 `uniform_list` 与 `isolate_glides` 按视口虚拟化渲染，不包裹弹性越界变换，使纵向滚轮保持整设备像素偏移。表格经 `ProcRef` 统一读取实时 `ProcessRow` 与历史记录中的 `FrameProcess` 或 `TableProcess`，暂停态平移或缩放未改变采样时刻时直接复用已缓存区域（`CachedHistoryTable`）。
+The **History** page process table renders inside its own `HistoryTable` region using `uniform_list` and `isolate_glides` with viewport virtualization, omitting elastic overscroll transforms so vertical wheel scrolling stays aligned to whole device pixels. The table reads live `ProcessRow` and historical `FrameProcess` or `TableProcess` entries uniformly via `ProcRef`, and reuses the cached region (`CachedHistoryTable`) directly when panning or zooming while paused without changing the selected sample time.
 
-### 表格滚动的重绘
+### Repaints During Table Scrolling
 
-表格纵向平滑滚动的各帧只重建行所在的视图：行、固定分组标题与组名，其他表格连同纵向滚动条。表头、页面区域和桌面不重建自身的元素树，重放上一帧的绘制结果，行在原位置重新绘制。横向滚动的各帧重建整张表格。
+Frames of smooth vertical table scrolling rebuild only the row-owning view: rows, sticky group headers, group labels, and—on non-Processes tables—the vertical scrollbar. Headers, the page region, and the desktop replay their previous frame while rows repaint in place. Horizontal scrolling rebuilds the whole table.
 
-这由表格两个滚动句柄的 `isolate_glides` 请求（`Window::request_isolated_animation_frame`）。纵向滑动只重绘 `TableBody`（组件绘制行时为 `TableFrame`），横向滑动重绘 `TableFrame`，外层把它拼回原位置。
+This is requested by `isolate_glides` on the table's two scroll handles (`Window::request_isolated_animation_frame`). Vertical glides repaint only `TableBody` (or `TableFrame` when the component paints rows), and horizontal glides repaint `TableFrame`, composited back into place by the outer layer.
 
-固定分组标题、组名与非进程页的纵向滚动条因此画在 `TableBody` 里。`TableBody` 以 `following` 缓存，随表格渲染，自身不保存状态。
+Sticky group headers, group labels, and non-Processes vertical scrollbars are therefore painted inside `TableBody`. `TableBody` caches with `following`, renders with the table, and holds no state of its own.
 
-在这些视图之外按滚动偏移绘制的内容（如由别的视图绘制的 `scrollbar::Scrollbar`）在滑动期间自行请求隔离帧，否则停在滑动开始时的位置。
+Any element outside these views that paints from a scroll offset (such as `scrollbar::Scrollbar` painted by another view) must request isolated frames during glides or it will freeze at the scroll's starting offset.
 
-滚轮每转一格的那一帧仍完整重建。进程页的纵向滚动条由页面区域绘制，滑动期间页面区域随之逐帧重建。
+The frame on which each wheel notch arrives still performs a full rebuild. Because the Processes page's vertical scrollbar is painted by the page region, the page region rebuilds per frame during vertical glides on Processes.
 
-### 采样后的重建范围
+### Rebuild Scope After Sampling
 
-新采样只重建显示它的部分：
+New samples rebuild only the parts that display them:
 
-- 进程页：重建列表、概况带和状态栏。详情窗格隐藏时跳过进程采样跟随；显示所选进程时随采样重建，显示本机配置时仅在硬件信息变化后重建。
-- 性能、历史等页面：重建页面区域和状态栏。
-- 服务、启动和连接等页面：只重建状态栏。
+- Processes page: rebuilds the list, overview band, and status bar. The Details pane skips sample tracking when hidden, rebuilds on each sample when showing a selected process, and rebuilds only when hardware info changes when showing system specs.
+- Performance, History, and similar pages: rebuild the page region and status bar.
+- Services, Startup, and Connections pages: rebuild only the status bar.
 
-标题栏与导航不随采样重建。传感器状态变化、弹窗或菜单打开及拖动期间，采样仍重建整个窗口。新的列表行、弹窗或布局变化按需重建相应内容。
+The title bar and navigation do not rebuild on sampling. When sensor status changes, a modal or menu is open, or a drag is active, sampling still rebuilds the full window. New list rows, popups, or layout changes rebuild their targets on demand.
 
-### 悬停与按下的重绘
+### Hover and Press Repaints
 
-悬停、按下、松开以及提示的出现和消失只重绘元素所在的视图。
+Hover, press, release, and tooltip appearance/dismissal repaint only the view containing the element.
 
-表格和详情窗格以 `hover_fills_in_place` 标记：其中悬停样式只改变底色的元素（列表行、详情条目和按钮）直接修改已呈现画面中的底色并提交，不重建视图。
+Tables and the Details pane are marked with `hover_fills_in_place`: elements whose hover style changes only their background fill (list rows, detail items, and buttons) patch the fill directly in the already-presented scene and commit without rebuilding the view.
 
-这两处随指针变化的内容自行请求重绘：单元格提示由 `tips` 在指针停稳后请求，带动效的图标由 `icon_probe` 自带的悬停样式触发。实现见 [GPUI 补丁](../../vendor/gpui-pre/ARGUS-PATCHES.md)。
+Two pointer-driven features request their own repaints: cell tooltips via `tips` once the pointer settles, and animated icons via hover styles on `icon_probe`. See [GPUI Patches](../../vendor/gpui-pre/ARGUS-PATCHES.md).
 
-### 页面切换
+### Page Transitions
 
-切换页面和性能设备时，先按目标位置布局，绘制时再滑入。页面与导航选中标记的移动都用 250 ms。
+When switching pages or Performance devices, the target is laid out at its final position and slides in during paint. Both page transitions and the navigation selection marker run for 250 ms.
 
-页面滑入从新页面首次呈现的那一帧起计时。新页面的第一帧要完整布局与绘制，性能页还要先测量布局而不呈现；若从切换时刻计时，页面一出现就已滑过大半距离。
+Page slide-in starts timing on the first frame the new page actually presents. Because a new page's first frame requires full layout and painting—and Performance also runs a layout-only measurement pass first—timing from the click instant would make the page appear already more than halfway across.
 
-页面不淡入，曲线取 ease-out cubic；Fluent 的入场曲线把位移集中在开头，交给淡入掩盖。详情窗格和多核网格用实时变换重放画面，图表与所属区域在同一帧移动和裁剪。
+Pages do not fade in and use an ease-out cubic curve; Fluent's entrance curve concentrates motion at the start where a fade normally masks it. The Details pane and multi-core grid replay via live transforms, and charts move and clip on the same frame as their enclosing region.
 
-### 图表层
+### Chart Layer
 
-`frontend/charts/` 与 `frontend/pages/performance/` 按职责拆分为以下子模块：
+`frontend/charts/` and `frontend/pages/performance/` are split by responsibility into:
 
-- `frontend/charts/`：几何（`geometry.rs`）、斜线填充（`hatch.rs`）、速率刻度（`rate.rs`）、纹理精灵（`sprites.rs`）、栅格化（`raster.rs`）与后台线程（`worker.rs`）。
-- `frontend/pages/performance/`：各设备的子页面（CPU、内存及详情、磁盘及详情、网络、GPU 引擎与详情、电池与 NPU）。另有共享轨道与过渡模块（`rail.rs`、`rail_view.rs`、`telemetry.rs`、`cpu_motion.rs`、`kernel_fade.rs`）。
+- `frontend/charts/`: geometry (`geometry.rs`), diagonal hatch fills (`hatch.rs`), rate scales (`rate.rs`), texture sprites (`sprites.rs`), rasterization (`raster.rs`), and background worker (`worker.rs`).
+- `frontend/pages/performance/`: device subpages (CPU, memory and details, disk and details, network, GPU engines and details, battery, and NPU), plus shared rail and transition modules (`rail.rs`, `rail_view.rs`, `telemetry.rs`, `cpu_motion.rs`, `kernel_fade.rs`).
 
-`ChartLayer` 在滚动帧平移缓存的曲线纹理，更新数据或绘制样式时重新栅格化。图层、显存预算和量程变化见[曲线与时间轴](../design/charts.md)。
+`ChartLayer` translates cached curve textures on scrolling frames and re-rasterizes when data or drawing styles change. For layers, GPU memory budgets, and range scaling, see [Charts and timelines](../design/charts.md).
 
-关于页的点阵（`hundred.rs`）由图表层之上的 `HundredLayer` 绘制，页面只留出位置并记录其边界与裁剪范围。开场动画的各帧与每次采样只重绘该图层，不重新布局页面。
+The dot matrix on the About page (`hundred.rs`) is painted by `HundredLayer` above the chart layer; the page merely reserves space and records its bounds and clip rect. Intro animation frames and samples repaint only that layer without re-laying out the page.
 
-### 图表的栅格预算
+### Chart Rasterization Budget
 
-图表的栅格化（`charts/raster.rs`）按可分配内存的余量调整栅格预算。余量取物理可用内存、进程可提交的内存、可用的虚拟地址空间与所在作业的剩余提交限额中的最小值，由 `src-gpui/src/memory_pressure.rs` 计算。余量低于 32 MiB 时，图表做以下调整，为采样和操作保留分配空间：
+Chart rasterization (`charts/raster.rs`) adapts its budget to available allocatable memory headroom—the minimum of available physical memory, remaining process commit headroom, available virtual address space, and remaining job commit limit, computed by `src-gpui/src/memory_pressure.rs`. When headroom drops below 32 MiB, charts make these adjustments to preserve headroom for sampling and actions:
 
-- 释放原有纹理，降低栅格精度。
-- 并发工作缓冲限制为 4 MiB。
-- 大图表按像素预算继续缩小。
+- Release existing textures and lower rasterization resolution.
+- Cap concurrent worker scratch buffers to 4 MiB.
+- Further downscale large charts against the pixel budget.
 
-实时读数、曲线数据、平滑与填充保留。余量回升至 64 MiB 后恢复原有精度。
+Live readings, curve data, smoothing, and fills remain intact. Full resolution is restored once headroom recovers to 64 MiB.
 
-## 对话框与输入
+## Dialogs and Input
 
-对话框按职责拆分为 `frontend/dialogs/`（框架、动效、遮罩、提示、文件占用、进程、服务与任务启动）与 `frontend/welcome/`（`onboarding.rs`、`update_reader.rs`）。窗口状态由 `ModalKind` 枚举标识，关闭对话框时清理焦点与锚点表中的对应 `modal-{id}-*` 条目。
+Dialogs are split by responsibility across `frontend/dialogs/` (frame, motion, backdrop, alerts, file locks, processes, services, and task launch) and `frontend/welcome/` (`onboarding.rs`, `update_reader.rs`). Window modal state is identified by `ModalKind`, and closing a dialog cleans up corresponding `modal-{id}-*` entries in the focus and anchor tables.
 
-对话框打开时居中。首次测量正文和页脚高度时，绘制变换使整个面板透明，窗口继续显示上一帧。测量完成后，面板直接从居中位置开始淡入。
+Dialogs open centered. On the first frame measuring body and footer height, a paint transform keeps the panel transparent while the window continues showing the previous frame. Once measured, the panel fades in directly at its centered position.
 
-对话框从首个可见帧起由 96% 放大到原尺寸（250 ms，曲线 `cubic-bezier(0, 0, 0, 1)`），前 83 ms 线性淡入。关闭时从当时的尺寸和透明度开始，向 96% 缩小（167 ms，同一曲线），100 ms 内线性淡出后移除（`dialogs/presence.rs`）。
+From its first visible frame, a dialog scales from 96% to 100% (250 ms, `cubic-bezier(0, 0, 0, 1)`) with a linear fade-in over the first 83 ms. On close, it shrinks from its current scale and opacity toward 96% (167 ms, same curve) and fades out linearly over 100 ms before removal (`dialogs/presence.rs`).
 
-组件以自身的不透明度与投影覆盖表面样式，缩放和淡入淡出因此放进样式携带的变换（`Styled::paint_transform`，见 [GPUI 补丁](../../vendor/gpui-pre/ARGUS-PATCHES.md)）。表面的投影、底色、边框与内容一同变换；静止时不带变换，文字按整像素绘制。
+Because components override surface styling with their own opacity and shadow, scale and fade are carried via `Styled::paint_transform` (see [GPUI Patches](../../vendor/gpui-pre/ARGUS-PATCHES.md)) so shadow, fill, border, and content transform together; at rest no transform is attached and text renders on whole pixels.
 
-关闭**界面动画**后，对话框与遮罩直接出现和消失。
+When **Interface animations** is off, dialogs and backdrops appear and disappear immediately.
 
-### 遮罩
+### Backdrop
 
-首个对话框出现与最后一个对话框关闭时，遮罩在 167 ms 内线性淡入或淡出，嵌套弹窗保持底层遮罩亮度；云母与实色窗口的分层合成方案见[对话框遮罩](../design/window.md#对话框遮罩)。
+When the first dialog opens or the last dialog closes, the backdrop fades linearly over 167 ms while nested dialogs keep the underlying backdrop at steady brightness; for the layered compositing scheme on Mica and solid windows, see [Dialog backdrop](../design/window.md#dialog-backdrop).
 
-### 高度变化
+### Height Changes
 
-表单在异步查询返回或展开说明时保持顶部位置，高度在 167 ms 内过渡到新值。
+Forms keep their top edge fixed when asynchronous queries return or explanations expand, transitioning height over 167 ms.
 
-更新与更新内容窗口在内容加载、展开及高度过渡期间保持居中。其中的版本展开或折叠时由内容自身过渡高度，时长与曲线沿用官网更新日志：每像素 1.6 ms，限于 240–420 ms，曲线为 `cubic-bezier(0.2, 0.8, 0.2, 1)`。窗口在此期间直接跟随内容高度，不再叠加自身的过渡；悬停高亮与入场动画同样使用这条曲线。
+The Update and What's New dialogs stay centered while loading, expanding, and transitioning height. When a release entry expands or collapses, the content itself animates height using the website changelog's timing and curve: 1.6 ms per pixel clamped to 240–420 ms on `cubic-bezier(0.2, 0.8, 0.2, 1)`. The window follows content height directly during that transition without stacking its own transition; hover highlights and entrance animations use the same curve.
 
-达到窗口可用高度后，正文使用带持久滚动句柄的原生滚动容器，滚轮沿用页面的平滑动画，页脚固定。调整窗口大小会重新居中。
+Once content reaches the available window height, the body switches to a native scroll container with a persistent scroll handle and smooth wheel animation while the footer stays pinned. Resizing the window recenters the dialog.
 
-对话框正文与页脚测量、桌面监控、托盘面板、列宽和布局反馈共用 `state.rs` 的 `measurement_changed`（`1/64` 物理像素死区 `MEASUREMENT_DEADBAND_PX`）。死区忽略分数缩放下的浮点误差，避免反复触发布局与过渡。内容增减及窗口尺寸变化仍按实际测量更新。
+Dialog body/footer measurement, desktop monitor, tray panel, column widths, and layout feedback share `measurement_changed` in `state.rs` (a `1/64` physical-pixel deadband `MEASUREMENT_DEADBAND_PX`). The deadband ignores floating-point jitter under fractional scaling to avoid repeated layout and transition triggers, while real content or window size changes update normally.
 
-### 文本框与按键
+### Text Fields and Keys
 
-`widgets::text_field` 统一文本框的焦点与边框样式。输入元素由 `widgets::input` 构造；右键菜单为系统原生菜单，剪切、复制、粘贴和全选的文案取自 `common.edit`，随界面语言切换。
+`widgets::text_field` standardizes focus and border styling for text inputs. Input elements are built by `widgets::input`; right-clicking opens a native system menu whose Cut, Copy, Paste, and Select All labels come from `common.edit` and follow the UI language.
 
-数字框支持单击和长按增减，方向键步进后立即提交。
+Numeric steppers support click and hold-to-repeat, committing immediately on arrow-key steps.
 
-进程页的 `SearchComposer` 在列表获得文字输入时为输入法保留输入上下文。开始组字后，将文字和焦点交给搜索框；取消时恢复原内容与焦点。
+On the Processes page, `SearchComposer` preserves an active IME composition context when typing directly into the list. Once composition begins, text and focus hand off to the search field; canceling restores the prior query and focus.
 
-弹窗、菜单与已聚焦的输入框优先处理按键。
+Modals, menus, and focused text inputs receive keyboard events first.
 
-## 缩放与排版
+## Scaling and Typography
 
-`appearance` 使用 `Window::set_content_zoom` 将界面缩放与 Windows DPI 合并，布局、绘制和命中测试共用坐标。字体大小按 13 px 基准单独换算。
+`appearance` combines UI scale with Windows DPI via `Window::set_content_zoom` so layout, painting, and hit-testing share one coordinate space. Font size scales independently from a 13 px base.
 
-### 窄窗口的布局
+### Narrow Window Layout
 
-概况带随卡片宽度调整数字字号，标题栏与页面栏的紧凑分级策略见[标题栏与页面栏](../design/window.md#标题栏与页面栏)。每个页面按字号、字体、语言与导航位置缓存各级别所需宽度，切回时直接选定；未测得时以 `Window::defer_presentation_until_layout` 仅测量不呈现，避免控件先出现在行尾再跳行。
+The overview band adapts figure font sizes to card width; for the compact tier strategy of the title bar and page bar, see [Title bar and page bar](../design/window.md#title-bar-and-page-bar). Each page caches the width required for each tier keyed by font size, font family, language, and navigation position so returning selects the matching tier immediately; when not yet measured, `Window::defer_presentation_until_layout` runs layout-only without presenting so controls never flash at the end of a row before wrapping.
 
-### 字体与行高
+### Fonts and Line Height
 
-`theme` 从 [`theme.json`](../../resources/theme.json) 读取色板、字体和行高。西文使用 Segoe UI Variable，大号数字使用 Display 光学尺寸，简体中文回退至微软雅黑 UI。选中标签和分组标题使用 500 字重。
+`theme` loads palettes, fonts, and line heights from [`theme.json`](../../resources/theme.json). Latin text uses Segoe UI Variable (with the Display optical size for large figures), falling back to Microsoft YaHei UI for Simplified Chinese. Active tabs and group headers use weight 500.
 
-提示框单独设置系统提示字体和行高。正文默认行高为字号的 1.4 倍，换行采用 UAX #14 与 ICU 的中日文调整规则。
+Tooltips configure their own system tooltip font and line height. Body text defaults to 1.4× line height, wrapping via UAX #14 with ICU Chinese/Japanese tailoring.
 
-各字体列表取本机已安装的第一项。设置中选定的界面字体（偏好 `fontFamily`）取代 `sans`、`display` 与 `tooltip` 列表的首选，等宽字体（`monoFontFamily`）取代 `mono`。两项按 DirectWrite 的英文家族名保存，空值为主题字体。
+Each font list picks the first font installed on the system. The UI font chosen in Settings (`fontFamily`) replaces the primary entry of `sans`, `display`, and `tooltip`, and the monospaced font (`monoFontFamily`) replaces `mono`; both are stored by DirectWrite English family name, with empty meaning the theme default.
 
-选定字体缺少字符时，先尝试同一列表中的其余字体。`argus_view_logic::fonts::fallbacks` 再按界面语言选择 `japanese`、`korean`、`traditionalChinese`、`hebrew`、`arabic` 或 `fallback` 列表。
+When the chosen font lacks a character, remaining fonts in the same list are tried first, after which `argus_view_logic::fonts::fallbacks` selects the `japanese`, `korean`, `traditionalChinese`, `hebrew`, `arabic`, or `fallback` list according to the UI language.
 
-保存的字体未安装、为符号字体或不含拉丁字母时（`system_fonts`），沿用主题字体并在设置卡片上说明原因，偏好保持不变。GPUI 把找不到的字体固定解析为回退字体，之后安装的同名字体在重新启动后才生效。
+If a saved font is uninstalled, a symbol font, or lacks Latin characters (`system_fonts`), Argus falls back to the theme font, explains why on the Settings card, and leaves the preference untouched. Because GPUI pins unresolved font names to fallback fonts for the lifetime of the process, installing a missing font with that name takes effect after restarting.
 
-所用字体变化时 `theme::font_epoch` 递增。列宽测量（`NativeTable` 的字号与字体代际）和页面栏级别的宽度记录都带上它，换字体后重新测量；其余按字体缓存的测量以 `cx.theme().font_family` 为键。字体选择对话框在后台线程读取已安装的字体，列表只用界面字体绘制名称，仅预览选中的一项，滚动列表不会加载其余字体。
+Whenever the effective font changes, `theme::font_epoch` increments. Column-width measurement (`NativeTable`'s font size and font epoch) and toolbar-tier width caches include it so switching fonts triggers re-measurement; other font-dependent caches key on `cx.theme().font_family`. The font picker reads installed fonts on a background thread, renders list names in the UI font, and previews only the selected entry so scrolling never loads every font.
 
-### 等宽数字
+### Tabular Digits
 
-界面统一启用字体的等宽数字特性（`tnum`），文本测量使用相同设置。进程列表、性能读数、图表标注、详情、状态栏和提示框中的数字在位数及格式相同时保持宽度，避免刷新时横向跳动。
+The UI enables tabular numerals (`tnum`) consistently, and text measurement uses the same setting. Numbers in the process list, performance readings, chart labels, details, status bar, and tooltips keep constant width for the same digit count and format, preventing horizontal jitter on refresh.
 
-进程 CPU、GPU 列及分组汇总值显示百分号，自动列宽为百分号预留空间。
+Process CPU, GPU, and group summary cells display percent signs, and automatic column widths reserve room for them.
 
-### 文字渲染
+### Text Rendering
 
-字形按 DirectWrite 为该字体、字号和缩放推荐的渲染方式栅格化，与 Windows 和 Chromium 一致。微软雅黑 UI 的字号不超过 21 设备像素时按字体的网格对齐，仅做水平抗锯齿，更大时双向抗锯齿；Segoe UI Variable 始终双向抗锯齿。
+Glyphs are rasterized with the rendering mode DirectWrite recommends for each font, size, and scale, matching Windows and Chromium. At 21 device pixels or smaller, Microsoft YaHei UI snaps to its font grid with horizontal-only antialiasing, switching to symmetric antialiasing above that; Segoe UI Variable always uses symmetric antialiasing.
 
-行的上伸与下伸取文字所请求字体的度量，不取回退字体，纯中文、纯西文与中西混排在相同行高中基线一致。
+Line ascent and descent come from the requested font's metrics rather than fallback fonts so pure CJK, pure Latin, and mixed lines share the same baseline at a given line height.
 
-文字抗锯齿采用 DirectWrite 的亮度自适应对比度校正：额外增强在前景亮度 50%–75% 之间逐渐减弱，更亮的文字保留原始覆盖率与 Gamma 校正。深色背景上的浅色文字据此避免边缘额外加厚，Markdown 的加粗字重和强调层级保持原设定。参考 [DirectWrite 混合实现](https://github.com/microsoft/terminal/blob/1283c0f5b99a2961673249fa77c6b986efb5086c/src/renderer/atlas/dwrite.hlsl)。
+Text antialiasing uses DirectWrite's luminance-adaptive contrast enhancement: extra boost tapers off between 50% and 75% foreground luminance, leaving brighter text with raw coverage and gamma correction so light text on dark backgrounds does not thicken excessively and Markdown bold/emphasis hierarchy stays faithful. Reference: [DirectWrite blending implementation](https://github.com/microsoft/terminal/blob/1283c0f5b99a2961673249fa77c6b986efb5086c/src/renderer/atlas/dwrite.hlsl).
 
-云母与实色窗口的灰阶 / RGB ClearType 策略及曲线前景文字规则分别见[按区域使用 ClearType 的方案](../design/window.md#按区域使用-cleartype-的方案)与[静态前景](../design/charts.md#静态前景)。
+For grayscale vs. RGB ClearType policies on Mica and solid windows and rules for foreground text over curves, see [Regional ClearType proposal](../design/window.md#regional-cleartype-proposal) and [Static foreground](../design/charts.md#static-foreground).
 
-### 行内控件
+### Inline Controls
 
-`inline` 用等宽占位将按钮和键帽嵌入一行文字，使控件随文本整体换行。数字与单位、标题与型号按首行基线对齐，基线取整到设备像素。
+`inline` embeds buttons and keycaps inside a line of text using equal-width placeholders so controls wrap together with prose. Numbers and units, as well as headings and model names, align on their first-line baseline snapped to device pixels.
 
-`vendor/gpui-pre` 中的独立扩展包括像素对齐辅助 `argus_layout.rs`、文本排版扩展 `argus_text.rs` 与零克隆样式栈 `text_style_stack.rs`。图像侧另有单通道覆盖率 `argus_coverage.rs` 与解码缓存只读查询 `argus_cached_image.rs`。相关补丁见 [GPUI 补丁](../../vendor/gpui-pre/ARGUS-PATCHES.md) 与 [Windows 平台层补丁](../../vendor/gpui-pre-windows/ARGUS-PATCHES.md)。
+Standalone extensions in `vendor/gpui-pre` include pixel-alignment helpers (`argus_layout.rs`), text layout extensions (`argus_text.rs`), and a zero-clone style stack (`text_style_stack.rs`). On the image side, `argus_coverage.rs` adds single-channel coverage and `argus_cached_image.rs` adds read-only decode-cache queries. See [GPUI Patches](../../vendor/gpui-pre/ARGUS-PATCHES.md) and [Windows Platform Layer Patches](../../vendor/gpui-pre-windows/ARGUS-PATCHES.md).
 
-## 辅助技术
+## Assistive Technology
 
-屏幕阅读器等辅助技术经 AccessKit 读取窗口，有客户端读取时 GPUI 才构建辅助功能树。带 id 与角色的元素是树中的节点。
+Screen readers and other assistive technologies read the window through AccessKit; GPUI builds the accessibility tree only while a client is attached. Elements with an ID and role become nodes in the tree.
 
-### 文字的报告
+### Reporting Text
 
-没有 id 的文字在预绘制时经 `Window::report_a11y_text` 报告，包括字符串、`StyledText`，以及 Argus 自行排版的 `PlainText`、`CellText` 和 `InlineText`。报告的文字按所在的最近节点归属：
+Text without an ID is reported during prepaint via `Window::report_a11y_text`, covering plain strings, `StyledText`, and Argus's custom `PlainText`, `CellText`, and `InlineText`. Reported text attaches to its nearest enclosing node:
 
-- 按钮、页签、菜单项、单元格等控件没有自己的名称时，以文字为名称；名称未包含的文字作为说明。
-- 组合框以文字为值。
-- 其他位置的文字成为独立的标签节点，按所在元素 id 路径中的序号编号；文字本身或其他路径中的内容变化时，节点不变。
+- Buttons, tabs, menu items, and cells without their own accessible name adopt the text as their name; additional text not included in the name becomes the description.
+- Combo boxes adopt the text as their value.
+- Text elsewhere becomes a standalone label node numbered by ordinal along its enclosing element ID path, keeping node identity stable when text or other paths change.
 
-以下文字另作处理：
+Special cases:
 
-- `visibility: hidden` 方框中的文字不报告，例如下拉按钮中为测宽保留的其他选项。
-- `InlineText` 的句子含占位词，改为按原文顺序报告各段文字与其中的元素。
-- 文本框的占位提示以 `Text::new_inaccessible` 绘制，输入框本身已用同一文字命名。
+- Text inside `visibility: hidden` boxes (such as off-screen dropdown options kept for width measurement) is not reported.
+- `InlineText` sentences containing placeholder tokens report each text segment and embedded element in reading order instead.
+- Text-field placeholders are drawn with `Text::new_inaccessible` because the input itself is already named with the same string.
 
-### 区域重放的帧
+### Region-Replayed Frames
 
-区域重放的帧不携带辅助功能节点，这样的帧不发送树。辅助技术保留上一棵完整的树，随后补绘一帧完整画面：停顿后立即补绘，动画持续时至多每 250 ms 一次。焦点变化本身就完整重绘。
+Frames that replay cached regions do not carry accessibility nodes and therefore do not push a tree update. Assistive technologies keep the previous complete tree while a full repaint is scheduled—immediately once motion pauses, or at most once every 250 ms during continuous animation. Focus changes always trigger a full repaint.
 
-辅助技术读取窗口期间，表格行由组件绘制（`NativeTable::draws_rows`），单元格以文字为名称。实现见 [GPUI 补丁](../../vendor/gpui-pre/ARGUS-PATCHES.md)。
+While assistive technology is reading the window, table rows are painted by the component (`NativeTable::draws_rows`) with cells named by their text. See [GPUI Patches](../../vendor/gpui-pre/ARGUS-PATCHES.md).

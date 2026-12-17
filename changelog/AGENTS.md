@@ -1,8 +1,8 @@
-# 更新日志的代理须知
+# Changelog
 
-沿用仓库根目录的规则。条目收录原则、语言格式、署名与发布步骤以 `docs/development/release.md#更新日志的内容` 为准；本文件只列代理容易遗漏的操作点。
+Follow `docs/development/release.md` for inclusion, language conventions, attribution and publication.
 
-- 预写条目时不写比较链接（标签推送前会 404），版本标题由 `pnpm release` 补全；推送标签前补齐全部语言的译文，带标签条目按语言区分全角/半角冒号。
-- `pnpm release` 不为 `refactor`、`build`、`chore` 生成草稿：随应用发布的主要依赖升级（列入“其他”）与重构带来的性能改进（列入“性能”）起草时须按 `git log` 手动补写。
-- 外部贡献者条目用 `gh pr list --state merged` 核对 GitHub 用户名（提交作者名可能不同），维护者自己的 PR 不署名。
-- 发布前准备中改动面大时，交给独立只读复审，审查报告与修复记录放 `archives.local/<日期>/`。
+- Omit comparison links from advance entries until the tag exists. Let `pnpm release` complete headings. Finish every language before pushing the tag. Use the appropriate colon width for each language.
+- The generator skips `refactor`, `build` and `chore`. Review `git log` for major bundled dependency upgrades under Other and improvements from refactoring under Performance.
+- Verify external contributors' GitHub accounts with `gh pr list --state merged`. Commit authors may differ. Omit attribution for maintainers' own pull requests.
+- Request an independent read-only review for extensive release preparation. Keep findings and fixes in `archives.local/<date>/`.

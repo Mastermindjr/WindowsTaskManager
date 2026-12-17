@@ -8,9 +8,9 @@
 
 <!-- languages:start · node scripts/lang-bar.mjs -->
 <p align="center">
-  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
+  <a href="README.zh-CN.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-CN-inactive-dark.svg"><img src="../docs/images/languages/zh-CN-inactive-light.svg" alt="简体中文" height="32"></picture></a>
   <a href="#argus"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/zh-TW-active-dark.svg"><img src="../docs/images/languages/zh-TW-active-light.svg" alt="繁體中文" height="32"></picture></a>
-  <a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
+  <a href="../README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/en-inactive-dark.svg"><img src="../docs/images/languages/en-inactive-light.svg" alt="English" height="32"></picture></a>
   <a href="README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/es-inactive-dark.svg"><img src="../docs/images/languages/es-inactive-light.svg" alt="Español" height="32"></picture></a>
   <a href="README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/de-inactive-dark.svg"><img src="../docs/images/languages/de-inactive-light.svg" alt="Deutsch" height="32"></picture></a>
   <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/languages/ja-inactive-dark.svg"><img src="../docs/images/languages/ja-inactive-light.svg" alt="日本語" height="32"></picture></a>
@@ -98,7 +98,7 @@ Argus 以 Rust 直接呼叫 Windows 原生介面，使用 GPUI Kit 原生元件�
 </tr>
 <tr>
 <td width="50%" valign="top"><b>應用程式內更新</b><br>穩定版與測試版通道，背景下載，可檢視更新內容</td>
-<td width="50%" valign="top"><b>權限與隱私</b><br>以標準權限即可檢視全部處理程序；特殊權限服務與系統管理員執行可依需要開啟。不含使用遙測與自動當機回報（<a href="../PRIVACY.md#简体中文">隱私權政策</a>，簡體中文）</td>
+<td width="50%" valign="top"><b>權限與隱私</b><br>以標準權限即可檢視全部處理程序；特殊權限服務與系統管理員執行可依需要開啟。不含使用遙測與自動當機回報（<a href="https://argustask.com/privacy/">隱私權政策</a>，簡體中文）</td>
 </tr>
 </table>
 
@@ -119,7 +119,7 @@ Argus 以 Rust 直接呼叫 Windows 原生介面，使用 GPUI Kit 原生元件�
 - **作業系統**：Windows 10 22H2（組建 19045）及更新版本（含 Windows 11），支援 x64 與 ARM64 架構
 - **圖形**：支援 DirectX 11 的圖形裝置與驅動程式
 
-已驗證的系統版本、功能差異與權限需求詳見[相容範圍](../docs/guide/hardware-data.md#系统兼容范围)（簡體中文）。
+已驗證的系統版本、功能差異與權限需求詳見[相容範圍](../docs/guide/hardware-data.md#system-compatibility)（簡體中文）。
 
 <a id="keyboard-shortcuts"></a>
 
@@ -141,7 +141,7 @@ Argus 以 Rust 直接呼叫 Windows 原生介面，使用 GPUI Kit 原生元件�
 
 ## 📚 文件
 
-詳細文件使用簡體中文，可瀏覽[線上文件](https://argustask.com/docs/)（含穩定版與開發版）。
+詳細文件使用英文，可瀏覽[線上文件](https://argustask.com/docs/)（含穩定版與開發版）。
 
 | 文件 | 內容概覽 |
 | --- | --- |
@@ -182,7 +182,7 @@ Argus 以 Rust 直接呼叫 Windows 原生介面，使用 GPUI Kit 原生元件�
 
 ## 🤝 參與貢獻
 
-歡迎提交問題與提取要求，參與前請先閱讀[貢獻指南](../.github/contributing/CONTRIBUTING.zh-TW.md)。安全漏洞請依[安全政策](../.github/SECURITY.md)（簡體中文）私下回報。
+歡迎提交問題與提取要求，參與前請先閱讀[貢獻指南](../.github/CONTRIBUTING.md)。安全漏洞請依[安全政策](../.github/SECURITY.md)私下回報。
 
 ## 🧭 路線圖
 
@@ -203,7 +203,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 - **程式碼提交與審查（Committers and reviewers）**：[@Ray-lea](https://github.com/Ray-lea)，負責維護程式碼及審查外部貢獻。
 - **簽署核准（Approvers）**：[@Ray-lea](https://github.com/Ray-lea)，負責手動核准每個正式簽署請求。
-- **隱私權政策（Privacy policy）**：[简体中文](../PRIVACY.md#简体中文) · [English](../PRIVACY.md#english)。說明預設開啟的更新檢查、Proxy 後備連線、按需下載 PawnIO、主動意見反應，以及第三方服務的資料處理。
+- **隱私權政策（Privacy policy）**：[简体中文](https://argustask.com/privacy/) · [English](../PRIVACY.md)。說明預設開啟的更新檢查、Proxy 後備連線、按需下載 PawnIO、主動意見反應，以及第三方服務的資料處理。
 
 應用程式內更新使用獨立的 Minisign 發行金鑰驗證安裝套件與版本號；Windows Authenticode 用於驗證可執行檔的簽署者。
 

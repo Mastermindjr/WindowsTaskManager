@@ -1,6 +1,6 @@
 // Runs the step files in tools/window-probe/steps/ via scripts/ui-shots.mjs
 // and writes target/native-validation/steps/summary.json. Options, parity
-// runs, and known failures: docs/development/gpui/verification.md#运行全部步骤文件.
+// runs, and known failures: docs/development/gpui/verification.md#running-all-step-files.
 //
 //   node scripts/ui-steps.mjs [NAME…] [--release | --executable PATH] [--probe PATH]
 //     [--language TAG] [--theme dark|light] [--skip-recordings] [--parity-tolerance N]

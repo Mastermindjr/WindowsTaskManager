@@ -1,6 +1,6 @@
 # AutoCorrect for `pnpm docs:lint` (scripts/docs-lint.mjs): spaces between
 # Chinese and Latin text, full- and half-width punctuation, and the case of
-# proper names (docs/development/docs-style.md#中英文排版). The script names
+# proper names (docs/development/docs-style.md#chinese-english-typography). The script names
 # the files (scripts/lib/docs-lint/scope.mjs); .autocorrectignore keeps a bare
 # `autocorrect --lint` to the same ones. Levels: 0 off, 1 error, 2 warning;
 # the rules left out keep AutoCorrect's defaults.
@@ -11,7 +11,7 @@ context:
   # Comments and strings in code blocks stay as written.
   codeblock: 0
 textRules:
-  # Key combinations take no spaces around "+" (docs-style.md#格式语义), also
+  # Key combinations take no spaces around "+" (docs-style.md#formatting-semantics), also
   # when the key is followed by Chinese text, where AutoCorrect would add a
   # space after "+". An entry matches part of a run of text without spaces
   # and leaves that whole run unchecked.

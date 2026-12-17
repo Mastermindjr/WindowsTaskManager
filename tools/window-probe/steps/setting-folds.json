@@ -1,5 +1,5 @@
 {
-  "about": "检查功能关闭时收起其从属设置：设置页的 AI 访问（状态、指令、客户端配置）、历史记录（记录内容；保留上限、较早记录的精度与保存位置在关闭记录后仍作用于已有记录，照常显示）与硬件加速（渲染 GPU），组件页的托盘图标（样式、悬停卡片、右键单击）、桌面监控与任务栏监控（开关以外的全部卡片，标签样式独有的两张卡片随样式收起）。收起的卡片见 `inspectLayout.sections.folded`；以 `data` 切换设置，录制展开与收起的动画并拼成图，核对高度、淡入与位移的过渡；开启任务栏监控时，托盘分组的刷新间隔说明在视野上方展开，页面保持任务栏监控分组的位置（`inspectLayout.sections.atTop`）；搜索时收起的卡片照常列出。",
+  "about": "Check dependent cards fold when AI access, recording, acceleration, tray icons or monitors are off. Keep existing history retention, resolution and location visible. Hide label-only cards with other styles. Inspect sections.folded. Toggle via data and assemble animation frames to compare height, fading and displacement. Preserve sections.atTop when enabling taskbar monitoring expands tray refresh help above. Search includes folded cards.",
   "window": [1100, 760],
   "steps": [
     {"control": {"page": "settings", "settingsSection": "ai", "pointerOutside": true, "data": {

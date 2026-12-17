@@ -108,7 +108,7 @@ export default async function Page({ params }: Props) {
           <MarkdownCopyButton markdownUrl={markdownUrl(page, "en")} />
           <ViewOptionsPopover
             markdownUrl={markdownUrl(page, "en")}
-            githubUrl={repo + "/blob/" + edition.ref + "/" + page.data.source}
+            githubUrl={repo + "/blob/" + edition.ref + "/" + page.data.source.replace(/^[^/]+/, edition.sourceDir)}
             pageUrl={origin + pathOf(page, "en")}
           />
         </div>
@@ -172,7 +172,7 @@ export default async function Page({ params }: Props) {
         {page.data.updated && (
           <p className="text-sm text-fd-muted-foreground">Last updated {date(page.data.updated)}</p>
         )}
-        {edition === developmentEn && <EditOnGitHub href={repo + "/edit/main/" + page.data.source} />}
+        {edition === developmentEn && <EditOnGitHub href={repo + "/edit/main/" + page.data.source.replace(/^docs-en\//, "docs/")} />}
       </div>
     </DocsPage>
   );

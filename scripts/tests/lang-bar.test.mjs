@@ -46,10 +46,10 @@ test("tiles adapt to label width and keep active and inactive geometry distinct"
 test("readmeBlock lays out two rows with valid relative links and no whitespace inside anchors", () => {
   assert.ok(Math.abs(ROW_SIZE - (readmes.length - ROW_SIZE)) <= 1);
   assert.equal(readmeHref("README.md", "README.md"), "#argus");
-  assert.equal(readmeHref("README.md", "readme/README.en.md"), "readme/README.en.md");
-  assert.equal(readmeHref("readme/README.en.md", "README.md"), "../README.md");
-  assert.equal(readmeHref("readme/README.en.md", "readme/README.ja.md"), "README.ja.md");
-  assert.equal(readmeHref("readme/README.en.md", "readme/README.en.md"), "#argus");
+  assert.equal(readmeHref("README.md", "readme/README.zh-CN.md"), "readme/README.zh-CN.md");
+  assert.equal(readmeHref("readme/README.zh-CN.md", "README.md"), "../README.md");
+  assert.equal(readmeHref("readme/README.zh-CN.md", "readme/README.ja.md"), "README.ja.md");
+  assert.equal(readmeHref("readme/README.zh-CN.md", "readme/README.zh-CN.md"), "#argus");
 
   for (const { lang } of readmes) {
     const block = readmeBlock(lang);

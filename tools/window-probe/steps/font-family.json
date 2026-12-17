@@ -1,5 +1,5 @@
 {
-  "about": "检查界面字体与等宽字体：设置页的两张卡片（默认、自选、未安装、不适用的符号字体）、自选字体下进程表与工具栏的列宽，以及选择对话框的列表、搜索、键盘选择（焦点留在搜索框）、双击应用、预览与小窗口布局；最小窗口（640×480）放大到 150% 时列表与预览上下排列，滚到底可见预览与页脚，页脚不压住标题。“Contoso Sans”是不存在的字体名；Georgia、Courier New 与 Wingdings 随 Windows 安装。",
+  "about": "Check UI and monospace font cards for default, custom, missing and unsuitable symbol fonts. Verify table and toolbar widths, picker search, keyboard selection retaining search focus, double-click apply and preview. At 640 × 480 and 150% stack list and preview, scroll to the footer and check title clearance. Contoso Sans is fictional. Georgia, Courier New and Wingdings ship with Windows.",
   "steps": [
     {"control":{"page":"settings","settingsSection":"language","theme":"light"},"probe":"size 1240 800","wait":700,"capture":"cards-default"},
     {"crop":{"from":"cards-default","name":"cards-default-button","region":[1040,612,300,50],"scale":4}},

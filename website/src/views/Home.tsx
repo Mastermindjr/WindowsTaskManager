@@ -487,7 +487,7 @@ export function Home({ lang, demo }: { lang: Language; demo: ReactNode }) {
             </ul>
             <p className="note">
               {t.guard.privacy}
-              <SiteLink lang={lang} className="text-link" href={lang === "zh" || lang === "zh-TW" ? docs("docs/guide/settings/ai-access.md") : docsEn("docs-en/guide/settings/ai-access.md")}>
+              <SiteLink lang={lang} className="text-link" href={lang === "zh" || lang === "zh-TW" ? docs("docs/guide/settings/ai-access.md") : docsEn("docs/guide/settings/ai-access.md")}>
                 {t.guide} <Icon name="arrow" size={14} />
               </SiteLink>
             </p>
@@ -527,7 +527,7 @@ export function Home({ lang, demo }: { lang: Language; demo: ReactNode }) {
             <span>{t.oss[2]}</span>
           </p>
         </header>
-        <OpenSource lang={lang} guide={lang === "zh" || lang === "zh-TW" ? docs("docs/development/README.md") : docsEn("docs-en/development/README.md")} />
+        <OpenSource lang={lang} guide={lang === "zh" || lang === "zh-TW" ? docs("docs/development/README.md") : docsEn("docs/development/README.md")} />
       </section>
 
       <section className="site-wrap section faq" id="faq" aria-labelledby="faq-title">

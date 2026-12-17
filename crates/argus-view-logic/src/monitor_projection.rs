@@ -683,7 +683,7 @@ pub struct Part {
     /// (`write_values`): a percent, degrees or a rate; none for other
     /// values and while unknown.
     pub figure: Option<Figure>,
-    /// `text` says why there is no value ("未开启") rather than writing
+    /// `text` says why there is no value ("Disabled") rather than writing
     /// one: shown quieter, as a unit (`mark_sensor_gaps`).
     pub quiet: bool,
 }

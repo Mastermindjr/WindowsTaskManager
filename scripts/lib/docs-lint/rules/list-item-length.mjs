@@ -1,6 +1,6 @@
 // argus-list-item-length: the text of a list item itself (not of the lists
 // nested in it) has at most 200 characters, and lists nest at most two levels
-// (docs/development/docs-style.md#列表). micromark has no token for an item:
+// (docs/development/docs-style.md#lists). micromark has no token for an item:
 // an item runs from its listItemPrefix to the next one of the same list.
 import { t } from "../../console-language.mjs";
 import { LISTS, applies, excerpt, join, length, ofType, pieces, settings } from "../tokens.mjs";

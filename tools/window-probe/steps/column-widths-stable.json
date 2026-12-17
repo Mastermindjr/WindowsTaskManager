@@ -1,5 +1,5 @@
 {
-  "about": "用 expectSame 核对进程树折叠、展开和搜索时的名称列宽度，覆盖浏览器标签页和单进程 WebView2 标题变化。用 inspectLayout 核对启动器下的浏览器名称。",
+  "about": "Use expectSame for name widths across collapse, expansion, search and browser tab or single-process WebView2 title changes. Check browser names under launchers via inspectLayout.",
   "window": [1600, 1000],
   "steps": [
     { "note": "A tree whose deepest branch has the longest names: the automatic widths measure it folded or not." },

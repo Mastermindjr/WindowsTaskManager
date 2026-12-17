@@ -1,5 +1,5 @@
 {
-  "about": "核对进程页的应用标示（模拟快照）：拥有任务栏窗口的进程在图标下方带蓝色短线，应用组展开后只有拥有窗口的成员带短线，窗口行、后台进程与 Windows 进程不带，被 Windows 挂起的应用包短线较浅；可选的类型列显示应用、后台进程或 Windows 进程并带同色圆点，按类型排序时依次为应用、后台进程与 Windows 进程；进程树视图同样标示；悬停图标显示任务栏窗口数（深浅主题）。",
+  "about": "Verify blue underlines only for processes owning taskbar windows, including expanded members and tree view. Exclude window rows, background and Windows processes. Frozen apps use lighter marks. Check optional type text, matching dots, app/background/Windows sort order and window count hover in both themes.",
   "window": [1180, 760],
   "steps": [
     {"control":{"page":"processes","view":"apps","details":"closed","motion":"off","uiMotion":"off","preference":{"processSort":{"key":"cpu","desc":true},"processColumns":{"selected":["name","type","pid","cpu","mem"],"order":["name","type","pid","cpu","mem"],"autoWidth":true}},"sample":{"set":{"/processes":[

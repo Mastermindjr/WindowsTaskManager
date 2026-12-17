@@ -175,7 +175,7 @@ AI 存取的設定方式與可查詢的資料請參閱[使用指南](https://git
 
 - **特殊權限服務**：安裝版升級時會嘗試更新已安裝的特殊權限服務。若免安裝版仍使用舊服務，或安裝程式未能更新服務，請在「設定 → 權限 → 特殊權限服務」中按一下「更新服務」並完成系統管理員授權。服務更新前，依賴服務的讀數暫缺，手動操作與規則以 Argus 自身的權限執行。
 - **CPU 溫度**：從本版起，關閉核心感測器後不再收集新的 CPU 溫度，先前的歷程記錄仍可查看。在支援的 x64 電腦上，可在「設定 → 權限」開啟「核心感測器」，繼續顯示與記錄 CPU 溫度。
-- **從 0.5.0 升級**：無法檢視 v0.5.0 寫入的歷程檔案，升級後若在當天繼續記錄，還會覆寫當天的舊檔案。若需保留這些檔案，請在升級前結束 Argus 並備份歷程記錄資料夾，詳見[舊版升級與資料](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#旧版升级与数据)（簡體中文）。
+- **從 0.5.0 升級**：無法檢視 v0.5.0 寫入的歷程檔案，升級後若在當天繼續記錄，還會覆寫當天的舊檔案。若需保留這些檔案，請在升級前結束 Argus 並備份歷程記錄資料夾，詳見[舊版升級與資料](https://github.com/Ray-lea/Argus/blob/main/docs/guide/settings/updates.md#upgrading-from-older-versions-and-data)（簡體中文）。
 - **從 0.4.x 或更早版本升級**：僅以空值停用的全域快速鍵會依預設組合 Ctrl+Alt+Esc 重新啟用，可在「設定 → 快速鍵」再次關閉。若只設定過「介面動畫」，「視窗轉場動畫」會改為跟隨 Windows，可在「設定 → 動畫」重新選擇。若登入 Windows 後未能啟動 Argus，請在「設定 → 啟動與背景」關閉再重新開啟「登入 Windows 時啟動」。
 - **使用舊版查看多顯示卡歷程記錄**：0.8.0 可讀取 0.7.0 的歷程記錄。退回 0.7.0 後，包含新增的各顯示卡資料的取樣幀或彙總時段不會顯示處理程序清單，系統讀數仍可查看。
 
@@ -483,7 +483,7 @@ v0.4.0 將應用程式介面從 Tauri、SolidJS 與 WebView2 全面遷移至 Rus
 
 ### 破壞性變更
 
-- **歷程記錄**：升級後，歷程記錄頁會從新記錄開始，當天的舊檔案會被替換。若需保留舊記錄，應先[備份歷程資料夾](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#历史)。
+- **歷程記錄**：升級後，歷程記錄頁會從新記錄開始，當天的舊檔案會被替換。若需保留舊記錄，應先[備份歷程資料夾](https://github.com/Ray-lea/Argus/blob/main/docs/guide/README.md#history)。
 
 ### 升級提示
 
@@ -608,5 +608,5 @@ Argus 的首個公開版本。
 ### 已知限制
 
 - 程式尚未進行程式碼簽章，首次執行時 Windows SmartScreen 可能提示「未知的發行者」。
-- CPU 內部感測器需要啟用核心感測器（特殊權限服務與 PawnIO 驅動程式）；支援的處理器與主機板見[硬體資料](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#消费级硬件兼容范围)。
+- CPU 內部感測器需要啟用核心感測器（特殊權限服務與 PawnIO 驅動程式）；支援的處理器與主機板見[硬體資料](https://github.com/Ray-lea/Argus/blob/main/docs/guide/hardware-data.md#consumer-hardware-compatibility)。
 - 其他限制見[已知問題](https://github.com/Ray-lea/Argus/blob/main/docs/known-issues.md)。
