@@ -27,6 +27,43 @@ use serde::{Deserialize, Serialize};
 use store::saved;
 pub use store::{HistoryLeftBehind, SettingsStore, SettingsView, Unsaved};
 
+// Read before single-instance routing. This preference cannot grant elevation
+// and is intentionally outside imported or synchronized settings.
+pub fn startup_profile(root: &std::path::Path) -> argus_core::profile::Profile {
+    use std::io::Read;
+    let mut name = String::new();
+    std::fs::File::open(root.join("startup-profile"))
+        .and_then(|file| file.take(32).read_to_string(&mut name))
+        .ok()
+        .and_then(|_| argus_core::profile::Profile::parse(&name))
+        .unwrap_or_default()
+}
+
+pub fn save_startup_profile(
+    root: &std::path::Path,
+    value: argus_core::profile::Profile,
+) -> std::io::Result<()> {
+    store::write(&root.join("startup-profile"), value.name().as_bytes())
+}
+
+#[cfg(test)]
+#[test]
+fn startup_preference_round_trip() {
+    use argus_core::profile::Profile;
+    let dir = std::env::temp_dir().join(format!("argus-profile-test-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    assert_eq!(startup_profile(&dir), Profile::Basic);
+    for p in Profile::ALL {
+        save_startup_profile(&dir, p).unwrap();
+        assert_eq!(startup_profile(&dir), p);
+    }
+    let file = dir.join("startup-profile");
+    std::fs::write(&file, b"administration --hidden").unwrap();
+    assert_eq!(startup_profile(&dir), Profile::Basic);
+    std::fs::remove_file(file).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
 pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+Escape";
 /// The cadences on offer while minimized or in the tray, ms (Settings and the
 /// onboarding offer the same list).

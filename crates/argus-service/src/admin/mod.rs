@@ -32,7 +32,7 @@ pub const FALLBACK: &str = "--argus-admin-fallback";
 pub const STANDARD_ONCE: &str = "--argus-standard-once";
 pub const STARTED: &str = "--argus-admin-started";
 pub const HANDOFF: &str = "--argus-admin-handoff";
-pub use ticket::{Prepared, acknowledge, handoff_args, prepare, trusted_handoff};
+pub use ticket::{Prepared, acknowledge, handoff_args, prepare, prepare_once, trusted_handoff};
 /// The administrator copy of Argus the task starts. Argus 0.5 and earlier gave
 /// each copy a name of its own, `argus-admin-<GUID>.exe`, which a record may
 /// still name.
@@ -814,15 +814,9 @@ pub fn launcher_mode() -> Option<i32> {
                 let image = dir.join(&record.image);
                 let install_root = crate::layout::root()?;
                 let _image = security::protect_directory(&image, &install_root)?;
-                let mut launch_args = args[2..].to_vec();
-                if enabled(id) {
-                    match prepare(id, &launch_args, true).and_then(Prepared::commit) {
-                        Ok(()) => return Ok(()),
-                        Err(_) => launch_args.insert(0, FALLBACK.into()),
-                    }
-                } else {
-                    launch_args.insert(0, STANDARD_ONCE.into());
-                }
+                // The desktop resolves the per-device profile before deciding
+                // whether to use the protected administrator grant.
+                let launch_args = args[2..].to_vec();
                 // A portable update can be user-writable. Only start its new GUI at
                 // standard integrity; copying it into the grant still needs UAC.
                 let fallback = if outdated(&dir, &record) && record.source.is_file() {
@@ -975,7 +969,12 @@ pub fn run_mode(id: &str) -> Option<i32> {
     let mode = args.first()?.as_str();
     if !matches!(
         mode,
-        MANAGE | RUN | ticket::STANDARD | "--argus-admin-refresh" | "--argus-admin-remove"
+        MANAGE
+            | RUN
+            | ticket::ONCE
+            | ticket::STANDARD
+            | "--argus-admin-refresh"
+            | "--argus-admin-remove"
     ) {
         return None;
     }

@@ -43,8 +43,21 @@ For rollback, check that the rule you created still points to this copy with `Ge
 - [ ] Only after checking compatibility, test the optional kernel sensors. Start without a package. A missing driver should give a local error without a download. See the bundled PawnIO guide before providing any local package.
 - [ ] Compare Argus with HWiNFO in separate runs at idle and under the same normal workload. Record CPU package/core temperatures, clocks, voltage, power, fans, GPU sensors, memory and disk health. Match units and sampling windows. Mark unavailable sensors explicitly. Keep HWiNFO if required readings differ without explanation.
 - [ ] Choose 3 after exiting. Verify Advanced administration. Inspect high-privilege choices and cancel the warning without launching anything. Request a dump of an empty Notepad instance and cancel. Check that no dump was created.
-- [ ] Exit and start the executable directly. Expect Basic again. Recheck Ctrl+Shift+Esc. Optional services and shared drivers may remain installed. Switching profiles does not uninstall them.
+- [ ] Exit and start the executable directly. Expect the saved startup profile (Basic on first use). Recheck Ctrl+Shift+Esc. Optional services and shared drivers may remain installed. Switching profiles does not uninstall them.
 - [ ] Before enabling a service on a personal PC, check the installed version, account authorization, cancellation, upgrades from the old pipe and direct request rejection in a disposable environment. A profile is a client feature selection. The service authorizes reads by Windows account and requires high integrity for mutations. Other processes under an authorized account may request readings. If this is unacceptable, keep the service uninstalled.
+
+### 3.1 Saved profiles, elevation and rollback
+
+Use a disposable Windows session for authorization, setup, sign-in and recovery tests. Keep AI access off throughout. Test Windows 10 and Windows 11 separately.
+
+- [ ] Choose **Startup profile → Advanced monitoring**. Exit completely. Launch normally and verify the profile and standard Windows rights. Launch Basic from the selector once and check that the next regular launch still uses monitoring.
+- [ ] Turn on **Start when signing in to Windows**. Sign out and in. Expect one tray instance with the saved profile. Disable the option and confirm that the next sign-in does not start Argus.
+- [ ] From a standard session of a split-token administrator, cancel **Elevate once** at the Windows prompt. The original process must remain. Approve on a second attempt. Verify Advanced administration and elevated rights, then **Return to standard**. Verify the previous profile and standard rights. No permanent authorization should have been created.
+- [ ] Choose Advanced administration as default, exit and restart. Confirm standard rights until **Allow running as administrator** is explicitly authorized. Check an ordinary shortcut and sign-in after authorization. Check Basic once with the launcher and confirm that it stays standard. Return to administration and revoke the permanent authorization. Verify a fresh startup is standard again.
+- [ ] With the privileged service installed, sensors off and administrative rights, cancel the PawnIO file picker. Try an unrelated local file. Expect rejection without running the file. On a disposable PC with no registered driver, select the verified official installer. Check readings after separately enabling the sensors. Disable readings and close other monitors. After at least 65 seconds, select the same installer for removal. Check the installed driver and reboot if required.
+- [ ] Keep a verified copy of `argus-taskmgr-recover.exe` outside the app folder. Confirm native Task Manager works before enabling replacement. In Advanced administration with the authorized service installed, cancel the replacement prompt first. Then approve only on the test PC and record the recovery path.
+- [ ] Test Ctrl+Shift+Esc and the taskbar menu with Argus running, closed and after reboot. Test **Open Windows Task Manager** and the in-app restore action. Re-enable, exit the UI and test the independent recovery executable with the GUI unavailable. Verify native Task Manager opens again after reboot. Do not remove any other program's redirection.
+- [ ] Return the default to Basic, revoke startup grants and disable automatic sign-in launch. Restore the native manager before removing the service. Check that rollback preserved settings, history and other applications.
 
 ## 4. Codex CLI and GPT-6 Luna · no persistent registration
 
@@ -74,4 +87,4 @@ The UI fixture alone does not feed the MCP sampler. For the optional live test u
 ## 5. Stop and rollback
 
 - [ ] Stop on unexplained traffic, unexpected elevation, persistent changes or data loss. Exit the tray application. Keep redacted evidence locally and restore the known-good copy and backed-up settings.
-- [ ] Keep Windows Task Manager enabled. A future replacement trial needs a separate decision and a recovery exercise on each PC, including a failed launch, reboot, upgrade and uninstall.
+- [ ] Leave native Task Manager enabled after testing. If Argus is unavailable, run the verified standalone recovery executable and approve Windows consent. Check Ctrl+Shift+Esc before deleting or moving files.

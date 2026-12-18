@@ -194,7 +194,7 @@
     }
   },
   "privilege": {
-    "desc": "Permite que o Argus em execução como usuário padrão gerencie processos e serviços do sistema e colete dados que exigem permissão de administrador.",
+    "desc": "Outros aplicativos da sua conta podem consultar leituras. Alterações privilegiadas exigem elevação.",
     "statusDesc": "O Argus conecta-se automaticamente ao serviço enquanto está em execução.",
     "state": {
       "busy": "Aguardando permissão de administrador ou processando o serviço…",
@@ -215,7 +215,7 @@
     "incompatible": "Clique em “Atualizar serviço” para instalar a versão compatível com o Argus e conectar-se.",
     "install": {
       "title": "Ativar o serviço privilegiado?",
-      "body": "O serviço em segundo plano inicia com o Windows e permite que a conta atual do Windows, sem pedir permissão novamente, possa:\n· encerrar, suspender ou retomar processos de qualquer usuário (exceto processos críticos do sistema) e alterar sua prioridade, núcleos da CPU e modo de eficiência;\n· iniciar, parar e excluir qualquer serviço do Windows e alterar seu tipo de inicialização, incluindo serviços de software de segurança e do Windows Update;\n· encerrar qualquer conexão IPv4 TCP e consultar arquivos em uso, tráfego de rede e leituras e gravações em disco de todos os processos;\n· consultar, somente para leitura, dados SMART dos discos e dos sensores do kernel.\n\nOutros programas nesta conta também podem chamar o serviço, concedendo parte dos direitos de administrador; instale apenas em uma conta pessoal. A instalação exige permissão de administrador e pode ser desinstalada a qualquer momento em Configurações.",
+      "body": "O serviço inicia com o Windows e fornece dados de processos, rede, discos e sensores. Um administrador elevado pode gerenciar processos, serviços e conexões. Você pode desinstalar o serviço aqui.\n\nOutros aplicativos da sua conta podem consultar leituras. Alterações privilegiadas exigem elevação.",
       "action": "Instalar e ativar"
     },
     "uninstall": {
@@ -678,7 +678,7 @@
   "administrator": {
     "title": "Executar como administrador",
     "allow": "Permitir execução como administrador",
-    "desc": "Autorize uma vez para executar o Argus como administrador na inicialização do sistema, por atalhos e pelos pontos de entrada do Gerenciador de Tarefas.",
+    "desc": "Autorize a elevação automática desta cópia no perfil de administração avançada.",
     "authorized": "Autorizado",
     "off": "Desativado",
     "busy": "Processando",
@@ -799,6 +799,14 @@
   "personalBasic": "Básico",
   "personalMonitoring": "Monitoramento avançado",
   "personalAdministration": "Administração avançada",
-  "personalHint": "Saia completamente do Argus e use o seletor de perfis para trocar de perfil.",
-  "personalDump": "O despejo de memória pode conter dados privados. Salvar uma cópia local?"
+  "personalDump": "O despejo de memória pode conter dados privados. Salvar uma cópia local?",
+  "personalDefault": "Perfil de inicialização",
+  "personalNext": "Após sair completamente, inclusive ao entrar no Windows.",
+  "personalOnce": "Elevar uma vez",
+  "personalBack": "Voltar ao padrão",
+  "personalFailure": "Operação cancelada ou com falha.",
+  "personalPawn": "Desative os sensores e execute como administrador. Remover o driver compartilhado afeta outros apps.",
+  "personalDone": "Operação concluída",
+  "personalSession": "Reinicia o Argus nesta sessão. Verifique o acesso da IA antes de elevar.",
+  "personalDriver": "PawnIO 2.2.0"
 }

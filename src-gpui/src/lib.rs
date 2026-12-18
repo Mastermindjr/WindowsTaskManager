@@ -215,6 +215,7 @@ pub fn run() -> anyhow::Result<()> {
     }
     let launch_args = std::env::args().collect::<Vec<_>>();
     restart::wait_for_previous(&launch_args);
+    admin::initialize(&paths.app_local_data_dir()?, &launch_args);
     if !restart::has_after_exit(&launch_args) && admin::route(&options.identifier, &launch_args) {
         return Ok(());
     }

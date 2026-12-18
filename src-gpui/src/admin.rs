@@ -5,6 +5,53 @@ use crate::native_runtime::Host;
 use argus_service::AdminError;
 use std::sync::{Mutex, OnceLock};
 
+use argus_core::profile::Profile;
+static DEFAULT: Mutex<Profile> = Mutex::new(Profile::Basic);
+pub fn initialize(root: &std::path::Path, args: &[String]) {
+    let saved = argus_app::settings::startup_profile(root);
+    *DEFAULT.lock().unwrap() = saved;
+    argus_core::profile::initialize(args, saved);
+}
+
+pub fn default_profile() -> Profile {
+    *DEFAULT.lock().unwrap()
+}
+
+pub fn save_default(app: &Host, value: Profile) -> Result<(), String> {
+    let root = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|_| argus_core::tr!("settings.personalFailure"))?;
+    argus_app::settings::save_startup_profile(&root, value)
+        .map_err(|e| argus_core::os_message::io_error(&e))?;
+    *DEFAULT.lock().unwrap() = value;
+    Ok(())
+}
+
+pub fn return_profile() -> Option<Profile> {
+    START_ARGS
+        .get()?
+        .iter()
+        .find_map(|s| Profile::parse(s.strip_prefix("--return-profile=")?))
+}
+
+pub fn change_token(app: &Host) -> Result<(), String> {
+    let id = &app.config().identifier;
+    let prepare = if argus_core::privilege::is_elevated() {
+        if !argus_service::admin::can_drop_elevation().unwrap_or(false) {
+            return Err(argus_core::tr!("settings.personalFailure"));
+        }
+        let target = return_profile().unwrap_or_else(argus_core::profile::current);
+        argus_service::admin::prepare(id, &[target.argument()], false)
+    } else {
+        argus_service::admin::prepare_once(id)
+    };
+    prepare
+        .and_then(|p| p.commit())
+        .map_err(|_| argus_core::tr!("settings.personalFailure"))?;
+    app.exit(0);
+    Ok(())
+}
 static START_ARGS: OnceLock<Vec<String>> = OnceLock::new();
 static DEFERRED: Mutex<Option<bool>> = Mutex::new(None);
 static FAILURE: OnceLock<AdminError> = OnceLock::new();

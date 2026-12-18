@@ -1,5 +1,7 @@
 # Startup and tray
 
+The personal edition uses your [startup profile](../personal.md) at sign-in. Automatic elevation requires both Advanced administration and a separate Windows authorization for this copy.
+
 This page describes the **Startup and tray** section on the Settings page: starting when signing in to Windows, the default page, the shortcut to tray and components settings, and the window state remembered by the main window.
 
 This section contains the following settings:

@@ -194,7 +194,7 @@
     }
   },
   "privilege": {
-    "desc": "Ermöglicht Argus, das als Standardbenutzer ausgeführt wird, Systemprozesse und Dienste zu verwalten und Daten zu erfassen, für die Administratorrechte nötig sind.",
+    "desc": "Andere Apps Ihres Kontos können Messwerte abfragen. Privilegierte Änderungen erfordern erhöhte Rechte.",
     "statusDesc": "Argus verbindet sich während der Ausführung automatisch mit dem Dienst.",
     "state": {
       "busy": "Warten auf Administratorberechtigung oder Arbeiten am Dienst…",
@@ -215,7 +215,7 @@
     "incompatible": "Klicken Sie auf „Dienst aktualisieren“, um die zu Argus passende Version zu installieren und die Verbindung herzustellen.",
     "install": {
       "title": "Privilegierten Dienst aktivieren?",
-      "body": "Der Hintergrunddienst startet mit Windows. Das aktuelle Windows-Konto kann damit ohne erneute Freigabe:\n· Prozesse beliebiger Benutzer beenden, anhalten oder fortsetzen, ausgenommen kritische Systemprozesse, und deren Priorität, CPU-Kerne und Effizienzmodus ändern;\n· beliebige Windows-Dienste starten, beenden und löschen und ihren Starttyp ändern, einschließlich Diensten von Sicherheitssoftware und Windows Update;\n· beliebige IPv4 TCP-Verbindungen schließen und Dateisperren, Netzwerkverkehr sowie Datenträger-Lese- und Schreibzugriffe aller Prozesse abfragen;\n· SMART-Daten der Datenträger und Kernelsensoren ausschließlich lesend abfragen.\n\nAndere Programme dieses Kontos können den Dienst ebenfalls nutzen, was teilweisen Administratorrechten entspricht. Installieren Sie ihn nur auf einem persönlichen Konto. Die Installation erfordert Administratorrechte und lässt sich jederzeit in den Einstellungen entfernen.",
+      "body": "Der Dienst startet mit Windows und liefert Prozess-, Netzwerk-, Datenträger- und Sensordaten. Mit erhöhten Rechten lassen sich Prozesse, Dienste und Verbindungen verwalten. Hier kann der Dienst deinstalliert werden.\n\nAndere Apps Ihres Kontos können Messwerte abfragen. Privilegierte Änderungen erfordern erhöhte Rechte.",
       "action": "Installieren und aktivieren"
     },
     "uninstall": {
@@ -671,7 +671,7 @@
   "administrator": {
     "title": "Als Administrator ausführen",
     "allow": "Ausführung als Administrator zulassen",
-    "desc": "Einmal autorisieren, um Argus als Administrator über die Anmeldung, Verknüpfungen und Task-Manager-Einstiegspunkte auszuführen.",
+    "desc": "Automatische Rechteerhöhung für diese Kopie im erweiterten Verwaltungsprofil zulassen.",
     "authorized": "Autorisiert",
     "off": "Aus",
     "busy": "Wird ausgeführt",
@@ -791,6 +791,14 @@
   "personalBasic": "Basis",
   "personalMonitoring": "Erweiterte Überwachung",
   "personalAdministration": "Erweiterte Verwaltung",
-  "personalHint": "Argus vollständig beenden und über die Profilauswahl neu starten.",
-  "personalDump": "Das Speicherabbild kann private Daten enthalten. Lokal speichern?"
+  "personalDump": "Das Speicherabbild kann private Daten enthalten. Lokal speichern?",
+  "personalDefault": "Startprofil",
+  "personalNext": "Gilt nach vollständigem Beenden, auch bei der Anmeldung.",
+  "personalOnce": "Einmal erhöhen",
+  "personalBack": "Zurück zum Standard",
+  "personalFailure": "Vorgang abgebrochen oder fehlgeschlagen.",
+  "personalPawn": "Sensoren deaktivieren und als Administrator starten. Das Entfernen des Treibers betrifft auch andere Apps.",
+  "personalDone": "Vorgang abgeschlossen",
+  "personalSession": "Startet Argus für diese Sitzung neu. Vorher KI-Zugriff prüfen.",
+  "personalDriver": "PawnIO 2.2.0"
 }

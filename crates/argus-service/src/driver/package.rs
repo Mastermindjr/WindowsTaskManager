@@ -82,6 +82,28 @@ pub(super) fn download(expected: &Manifest) -> Result<Vec<u8>> {
         return Err(PACKAGE_INVALID);
     }
     let path = dir.join(format!("PawnIO-{}.exe", expected.version));
+    read_local(&path, expected)
+}
+
+pub(super) fn read_local(path: &Path, expected: &Manifest) -> Result<Vec<u8>> {
+    use std::os::windows::fs::MetadataExt;
+    use windows::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+    let mut parts = path.components();
+    if !matches!(parts.next(), Some(std::path::Component::Prefix(p)) if matches!(p.kind(), std::path::Prefix::Disk(_)))
+        || !path.is_absolute()
+        || argus_core::meta::is_remote_path(&path.to_string_lossy())
+        || path.to_string_lossy()[2..].contains(':')
+    {
+        return Err(PACKAGE_INVALID);
+    }
+    for part in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
+        let attr = std::fs::symlink_metadata(part)
+            .map_err(|_| super::DOWNLOAD_FAILED)?
+            .file_attributes();
+        if attr & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0 {
+            return Err(PACKAGE_INVALID);
+        }
+    }
     let file = OpenOptions::new()
         .read(true)
         .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT.0)
@@ -93,6 +115,22 @@ pub(super) fn download(expected: &Manifest) -> Result<Vec<u8>> {
         .map_err(io)?;
     check_bytes(&bytes, expected)?;
     Ok(bytes)
+}
+
+#[cfg(test)]
+#[test]
+fn rejects_nonlocal_or_ambiguous_packages_before_open() {
+    for name in [
+        r"relative.exe",
+        r"\\example.invalid\test\driver.exe",
+        r"\\.\pipe\demo",
+        r"C:\a.exe:stream",
+    ] {
+        assert_eq!(
+            read_local(Path::new(name), manifest()),
+            Err(PACKAGE_INVALID)
+        );
+    }
 }
 
 /// Pin the verified executable against replacement until its process exits.

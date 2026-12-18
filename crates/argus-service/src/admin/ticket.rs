@@ -1,7 +1,9 @@
 use super::*;
 use crate::util::valid_guid;
+use argus_core::profile::{self, Profile};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, WAIT_TIMEOUT};
+pub(super) const ONCE: &str = "--argus-admin-once";
 pub(super) const STANDARD: &str = "--argus-admin-standard";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -12,6 +14,10 @@ struct Request {
     created: u64,
     hidden: bool,
     updated: bool,
+    #[serde(default)]
+    profile: Profile,
+    #[serde(default)]
+    previous: Option<Profile>,
     task_manager: Option<Handshake>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -46,6 +52,8 @@ impl Request {
             nonce: guid()?,
             pid: std::process::id(),
             created: identity(unsafe { GetCurrentProcess() })?,
+            profile: profile::resolve(args.iter().map(String::as_str), profile::current()),
+            previous: None,
             hidden: args.iter().any(|a| a == "--hidden"),
             updated: args.iter().any(|a| a == "--updated"),
             task_manager,
@@ -84,6 +92,10 @@ impl Request {
     }
     fn args(&self) -> Vec<String> {
         let mut args = vec![STARTED.into(), self.nonce.clone()];
+        args.push(self.profile.argument());
+        if let Some(previous) = self.previous {
+            args.push(format!("--return-profile={}", previous.name()));
+        }
         if self.hidden {
             args.push("--hidden".into());
         }
@@ -149,18 +161,47 @@ pub fn prepare(
     let root = crate::layout::root().ok();
     util::stage(
         "administrator startup prepare",
-        prepare_inner(id, args, elevated),
+        prepare_inner(id, args, elevated, false),
     )
     .map_err(|code| util::issue(code, root.as_deref()))
 }
-fn prepare_inner(id: &str, args: &[String], elevated: bool) -> Result<Prepared> {
+/// Request a fresh Windows consent prompt. Never install a startup grant.
+pub fn prepare_once(id: &str) -> std::result::Result<Prepared, util::ServiceIssue> {
+    if !supported() || !eligible() || argus_core::privilege::is_elevated() || !valid_id(id) {
+        return Err(util::issue(5, None));
+    }
+    prepare_inner(id, &[], true, true).map_err(|code| util::issue(code, None))
+}
+fn prepare_inner(id: &str, args: &[String], elevated: bool, once: bool) -> Result<Prepared> {
     let sid = security::current_sid()?;
-    let request = Request::new(args)?;
+    let mut request = Request::new(args)?;
+    if once {
+        request.profile = Profile::Administration;
+        request.previous = Some(profile::current());
+    }
     let ready = event(&request.nonce, "ready", true)?;
     let commit = event(&request.nonce, "commit", true)?;
     let done = event(&request.nonce, "done", true)?;
     let token = request.encode()?;
-    let _child = if elevated {
+    let _child = if once {
+        let exe = std::env::current_exe().map_err(io)?;
+        let parameters = format!("{ONCE} {token}");
+        Some(
+            crate::uac::start(&crate::uac::Request {
+                exe: &exe,
+                parameters: &parameters,
+                directory: exe.parent(),
+                timeout_ms: 0,
+                shell_stage: "temporary administrator session",
+                exit_stage: None,
+                collect_label: None,
+            })
+            .map_err(|error| match error {
+                crate::uac::Error::Shell(code) => code,
+                _ => 5,
+            })?,
+        )
+    } else if elevated {
         let (dir, record) = grant(id, &sid)?.ok_or(2u32)?;
         if outdated(&dir, &record) {
             return Err(util::ADMIN_OUTDATED);
@@ -238,11 +279,17 @@ fn caller(request: &Request) -> Result<Handle> {
     Ok(process)
 }
 pub(super) fn broker(id: &str, token: &str) -> Result<()> {
-    broker_as(id, token, true)
+    broker_as(id, token, true, false)
 }
 pub(super) fn standard_mode(id: &str, args: &[String]) -> Option<Result<()>> {
+    if args.first().is_some_and(|a| a == ONCE) {
+        return Some(match args {
+            [_, token] if supported() => broker_as(id, token, true, true),
+            _ => Err(87),
+        });
+    }
     (args.first().is_some_and(|a| a == STANDARD)).then(|| match args {
-        [_, token] => broker_as(id, token, false),
+        [_, token] => broker_as(id, token, false, false),
         _ => Err(87),
     })
 }
@@ -261,7 +308,7 @@ fn handshake_alive(handshake: &Handshake) -> bool {
         && unsafe { WaitForSingleObject(process.0, 0) } == WAIT_TIMEOUT
 }
 
-fn broker_as(id: &str, token: &str, elevated: bool) -> Result<()> {
+fn broker_as(id: &str, token: &str, elevated: bool, once: bool) -> Result<()> {
     argus_core::privilege::raise_self_priority();
     let started = Instant::now();
     let request = Request::decode(token)?;
@@ -269,7 +316,16 @@ fn broker_as(id: &str, token: &str, elevated: bool) -> Result<()> {
         return Err(5);
     }
     let current = std::env::current_exe().map_err(io)?;
-    if elevated {
+    if once != request.previous.is_some()
+        || (once
+            && (request.profile != Profile::Administration
+                || request.task_manager.is_some()
+                || request.updated
+                || request.hidden))
+    {
+        return Err(87);
+    }
+    if elevated && !once {
         let sid = security::current_sid()?;
         let (dir, record) = grant(id, &sid)?.ok_or(2u32)?;
         if current != dir.join(record.image) {
@@ -359,6 +415,10 @@ fn broker_as(id: &str, token: &str, elevated: bool) -> Result<()> {
             .as_ref()
             .is_none_or(|h| child_exited_early && handshake_alive(h))
     {
+        if let Some(previous) = request.previous {
+            args.retain(|a| !a.starts_with("--return-profile=") && !a.starts_with("--profile="));
+            args.push(previous.argument());
+        }
         args.insert(0, FALLBACK.into());
         crate::taskmgr::launch::standard_spawn(&current, &args)
             .map_err(|error| launch_failure("administrator fallback spawn", error))?;
@@ -400,6 +460,8 @@ pub fn trusted_handoff(id: &str, args: &[String]) -> bool {
             nonce: String::new(),
             pid,
             created,
+            profile: Profile::Basic,
+            previous: None,
             hidden: false,
             updated: false,
             task_manager: None,
@@ -448,6 +510,23 @@ pub fn trusted_handoff(id: &str, args: &[String]) -> bool {
 mod tests {
     use super::*;
     #[test]
+    fn temporary_session_remembers_only_the_return_choice() {
+        for p in Profile::ALL {
+            let mut request = Request::new(&[Profile::Administration.argument()]).unwrap();
+            request.previous = Some(p);
+            let restored = Request::decode(&request.encode().unwrap()).unwrap();
+            assert_eq!(restored.profile, Profile::Administration);
+            assert_eq!(restored.previous, Some(p));
+            let args = restored.args();
+            assert_eq!(
+                profile::resolve(args.iter().map(String::as_str), Profile::Basic),
+                Profile::Administration
+            );
+            assert!(args.contains(&format!("--return-profile={}", p.name())));
+        }
+    }
+
+    #[test]
     fn ticket_round_trips_only_fixed_intents() {
         let args = vec![
             "argus.exe".into(),
@@ -464,7 +543,8 @@ mod tests {
         let decoded = Request::decode(&encoded).unwrap();
         assert!(decoded.hidden && decoded.updated);
         assert!(decoded.task_manager.as_ref().unwrap().probe);
-        assert_eq!(decoded.args()[2..], args[1..]);
+        assert_eq!(decoded.args()[2], profile::current().argument());
+        assert_eq!(decoded.args()[3..], args[1..]);
         for invalid in [
             "",
             "a",

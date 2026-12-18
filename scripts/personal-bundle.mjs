@@ -54,7 +54,7 @@ for (const path of pages) {
 <nav><strong>Argus · Personal</strong>${nav}</nav><main><aside>Offline edition · <a href="${rel(page,join(help,"personal.html"))}">Profiles and differences from upstream</a>. Original screenshots may show unavailable features.</aside>${md.render(raw)}</main></html>`);
 }
 if (!process.argv.includes("--help-only")) {
-  for (const [file, name] of [["target/quick/argus.exe","argus.exe"],["LICENSE","LICENSE"],["THIRD-PARTY-NOTICES.txt","THIRD-PARTY-NOTICES.txt"],["scripts/Argus-Profiles.cmd","Argus-Profiles.cmd"],["security-review/test-plan.md","TEST-PLAN.md"]]) {
+  for (const [file, name] of [["target/quick/argus.exe","argus.exe"],["target/quick/argus-taskmgr-recover.exe","argus-taskmgr-recover.exe"],["LICENSE","LICENSE"],["THIRD-PARTY-NOTICES.txt","THIRD-PARTY-NOTICES.txt"],["scripts/Argus-Profiles.cmd","Argus-Profiles.cmd"],["security-review/test-plan.md","TEST-PLAN.md"]]) {
     if (name.endsWith(".cmd")) write(join(output,name), read(join(root,file)).replace(/\r?\n/g, "\r\n"));
     else copyFileSync(join(root,file), join(output,name));
   }

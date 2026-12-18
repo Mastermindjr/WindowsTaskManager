@@ -125,13 +125,19 @@ pub fn relaunch(app: &Host) -> std::io::Result<()> {
     let hidden = app
         .get_window("main")
         .is_some_and(|w| !w.is_visible().unwrap_or(false));
-    let args = restart_args(
+    let mut args = restart_args(
         test,
         identifier,
         &crate::default_identifier(),
         hidden,
         std::process::id(),
     );
+    // Import restarts inherit the token. Preserve the active profile and
+    // return destination without replaying any other launch arguments.
+    args.push(argus_core::profile::current().argument());
+    if let Some(previous) = crate::admin::return_profile() {
+        args.push(format!("--return-profile={}", previous.name()));
+    }
     std::process::Command::new(exe)
         .args(&args)
         .stdin(std::process::Stdio::null())

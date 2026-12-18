@@ -548,6 +548,86 @@ fn install_package(
 /// `replace`: the user agreed to replace a registration other software made
 /// outside the official folders (`REPLACE_ARG`).
 pub(crate) fn run_helper(replace: bool) -> Result<()> {
+    with_setup_lock(|root| prepare_locked(root, replace))
+}
+
+/// Only the elevated desktop can select a local package. Never accept a command,
+/// path or package selection over the service pipe.
+pub fn manage_local(path: &Path, remove: bool) -> std::result::Result<(), DriverError> {
+    let dir = crate::layout::root().ok();
+    let map = |code| error_from_code(code, dir.as_deref());
+    if !SUPPORTED || !argus_core::profile::administration() || !argus_core::privilege::is_elevated()
+    {
+        return Err(map(5));
+    }
+    if !remove {
+        require_service()?;
+    }
+    with_setup_lock(|root| {
+        let bytes = package::read_local(path, package::manifest())?;
+        let directory = root.join(format!("{:?}", unsafe { CoCreateGuid() }.map_err(win)?));
+        let guard = protected_dir(&directory)?;
+        let installer = directory.join(INSTALLER);
+        let result = (|| {
+            let _verified = stage_package(&installer, &bytes, package::manifest())?;
+            if !remove {
+                // A manual install must never remove or replace a shared registration.
+                if open(SERVICE_QUERY_STATUS)?.is_some() || legacy::registration()?.is_some() {
+                    return Err(LEGACY_LAYOUT);
+                }
+                run_installer(&installer, &INSTALL_ARGS, false, &InstallerExits::default())?;
+                return match current_plan()? {
+                    Plan::Ready => Ok(()),
+                    Plan::Start => start(),
+                    _ => Err(NOT_READY),
+                };
+            }
+            {
+                let service =
+                    open(SERVICE_QUERY_CONFIG | SERVICE_QUERY_STATUS)?.ok_or(NOT_READY)?;
+                let mut trace = Inspection::default();
+                let (plan, _pins) = inspect_with_trace(&service, &mut trace)?;
+                if !removable(plan, trace.version, legacy::registration()?) {
+                    return Err(LEGACY_LAYOUT);
+                }
+            }
+            run_installer(
+                &installer,
+                &UNINSTALL_ARGS,
+                false,
+                &InstallerExits::default(),
+            )?;
+            if open(SERVICE_QUERY_STATUS)?.is_some() || legacy::registration()?.is_some() {
+                return Err(REBOOT_REQUIRED);
+            }
+            Ok(())
+        })();
+        let _ = fs::remove_file(installer);
+        drop(guard);
+        let _ = fs::remove_dir(directory);
+        result
+    })
+    .map_err(map)
+}
+type VersionTuple = (u32, u32, u32, u32);
+fn removable(plan: Plan, image: Option<VersionTuple>, registered: Option<VersionTuple>) -> bool {
+    matches!(plan, Plan::Ready | Plan::Start)
+        && image.is_some()
+        && image == registered
+        && image == package_version()
+}
+#[cfg(test)]
+#[test]
+fn removal_requires_exact_local_driver_and_registration() {
+    let v = package_version();
+    assert!(removable(Plan::Start, v, v));
+    assert!(!removable(Plan::Install, v, v));
+    assert!(!removable(Plan::Ready, v, None));
+    assert!(!removable(Plan::Ready, Some((99, 0, 0, 0)), v));
+    assert!(!removable(Plan::Ready, None, None));
+}
+
+fn with_setup_lock(action: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     if !argus_core::privilege::is_elevated() {
         return Err(5);
     }
@@ -576,7 +656,15 @@ pub(crate) fn run_helper(replace: bool) -> Result<()> {
     // What the setups of Argus 0.5 and earlier left (a portable Argus never
     // runs the installer's maintenance that removes it otherwise).
     let _ = retire_legacy_setup();
-    let result = preparation_plan(replace).and_then(|plan| {
+    let result = action(&root);
+    drop(lock);
+    drop(pin);
+    drop(_base);
+    release_setup_folder(&root);
+    result
+}
+fn prepare_locked(root: &Path, replace: bool) -> Result<()> {
+    preparation_plan(replace).and_then(|plan| {
         let migrate = plan == Plan::MigrateLegacy;
         let attempts = InstallerExits::default();
         let mut before = None;
@@ -584,7 +672,7 @@ pub(crate) fn run_helper(replace: bool) -> Result<()> {
             plan,
             || {
                 before = Some(store::snapshot());
-                install_package(&root, migrate, replace, &attempts)
+                install_package(root, migrate, replace, &attempts)
             },
             start,
         );
@@ -598,12 +686,7 @@ pub(crate) fn run_helper(replace: bool) -> Result<()> {
             ));
         }
         result
-    });
-    drop(lock);
-    drop(pin);
-    drop(_base);
-    release_setup_folder(&root);
-    result
+    })
 }
 
 /// Leaves no folder behind once a setup is over, nor the protected folder

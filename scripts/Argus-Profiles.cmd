@@ -9,7 +9,7 @@ echo 4. Cancel
 if errorlevel 4 exit /b
 if errorlevel 3 goto admin
 if errorlevel 2 goto monitor
-if errorlevel 1 start "" "%~dp0argus.exe"
+if errorlevel 1 start "" "%~dp0argus.exe" --profile=basic
 exit /b
 :monitor
 start "" "%~dp0argus.exe" --profile=monitoring

@@ -86,9 +86,6 @@ pub(crate) fn reconcile(dir: &Path) -> Result<()> {
     Ok(())
 }
 
-// Retain the restore path for earlier installations during the pilot.
-const REPLACEMENT_TRIAL: bool = false;
-
 fn enable(
     owner: &str,
     caller: u32,
@@ -96,7 +93,7 @@ fn enable(
     assets: Assets,
 ) -> std::result::Result<(), Box<Failure>> {
     let check = |error| Box::new(Failure::new(Step::Check, error));
-    if !REPLACEMENT_TRIAL || cfg!(debug_assertions) {
+    if cfg!(debug_assertions) {
         return Err(check(TaskmgrError::DevBuild));
     }
     if !argus_core::privilege::is_elevated() {
@@ -386,8 +383,8 @@ pub fn manage(action: ManageTaskmgrAction) -> std::result::Result<Status, Box<Fa
             )?;
         }
         ManageTaskmgrAction::Enable => {
-            if !REPLACEMENT_TRIAL {
-                return Err(check(TaskmgrError::DevBuild));
+            if !argus_core::profile::administration() {
+                return Err(check(TaskmgrError::NotAllowed));
             }
             let current = status().map_err(check)?;
             if !current.can_enable {

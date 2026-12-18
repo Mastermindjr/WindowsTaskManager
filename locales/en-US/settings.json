@@ -194,7 +194,7 @@
     }
   },
   "privilege": {
-    "desc": "Lets Argus running as a standard user manage system processes and services, and collect data that requires administrator permission.",
+    "desc": "Other apps under your account can request readings. Privileged changes require an elevated caller.",
     "statusDesc": "Argus connects to the service automatically while it runs.",
     "state": {
       "busy": "Waiting for administrator permission or working on the service…",
@@ -215,7 +215,7 @@
     "incompatible": "Click Update service to install the version that matches Argus; Argus then connects to it.",
     "install": {
       "title": "Enable the privileged service?",
-      "body": "The background service starts with Windows and lets the current Windows account, without asking for permission again:\n· end, suspend or resume processes of any user (except critical system processes) and change their priority, CPU cores and efficiency mode;\n· start, stop and delete any Windows service and change its startup type, including services of security software and Windows Update;\n· close any IPv4 TCP connection, and see every process's file locks, network traffic, and disk reads and writes;\n· query disk SMART and kernel sensor data, read-only.\n\nOther programs under this account can also call the service, effectively granting partial administrator rights. Install it only on a personal account. Installation requires administrator permission and can be uninstalled anytime in Settings.",
+      "body": "The service starts with Windows and exposes process, network, disk and sensor readings. An elevated administrator can manage processes, services and connections. You can uninstall it here.\n\nOther apps under your account can request readings. Privileged changes require an elevated caller.",
       "action": "Install and enable"
     },
     "uninstall": {
@@ -671,7 +671,7 @@
   "administrator": {
     "title": "Run as administrator",
     "allow": "Allow running as administrator",
-    "desc": "Authorize once to run Argus as administrator from sign-in, shortcuts, and Task Manager entry points.",
+    "desc": "Authorize automatic elevation for this copy when Advanced administration is selected.",
     "authorized": "Authorized",
     "off": "Off",
     "busy": "Working",
@@ -791,6 +791,14 @@
   "personalBasic": "Basic",
   "personalMonitoring": "Advanced monitoring",
   "personalAdministration": "Advanced administration",
-  "personalHint": "Exit Argus completely and use the profile launcher to switch profiles.",
-  "personalDump": "Memory dumps can contain private data. Save a local copy?"
+  "personalDump": "Memory dumps can contain private data. Save a local copy?",
+  "personalDefault": "Startup profile",
+  "personalNext": "Applies after a full exit, including at sign-in.",
+  "personalOnce": "Elevate once",
+  "personalBack": "Return to standard",
+  "personalFailure": "The operation was canceled or failed.",
+  "personalPawn": "Turn sensors off and run as administrator. Removing this shared driver affects other apps.",
+  "personalDone": "Operation completed",
+  "personalSession": "Restarts Argus for this session. Check AI access before elevating.",
+  "personalDriver": "PawnIO 2.2.0"
 }

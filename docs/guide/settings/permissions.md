@@ -12,7 +12,9 @@ This page describes the **Run as administrator** and **Privileged service** sett
 > [!IMPORTANT]
 > Running as administrator requires the current Windows account to belong to the Administrators group. Standard accounts can use the [Privileged service](#privileged-service) for the actions listed in that section.
 
-After turning on **Allow running as administrator** and completing one Windows authorization prompt, the following entry points follow the administrator startup policy:
+In the personal edition, **Elevate once** restarts with a temporary administrator token. **Return to standard** restores your previous profile without revoking a separate startup grant. See [Profiles](../personal.md) for cancellation, sign-in and recovery.
+
+For automatic elevation, select Advanced administration as the startup profile. After turning on **Allow running as administrator** and completing Windows authorization, the following entry points follow this policy when the selected profile is Advanced administration.
 
 - Starting at sign-in
 - Regular shortcuts and pinned icons

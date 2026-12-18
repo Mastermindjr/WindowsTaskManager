@@ -702,7 +702,7 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.overlay.busy.contains("sensors") {
+        if self.overlay.busy.contains("sensors") || self.overlay.busy.contains("personal") {
             return;
         }
         let command = crate::app_command::AppCommand::SetKernelSensors { enabled, replace };
@@ -775,7 +775,7 @@ impl Desktop {
             }))
             .into_any_element(),
         ];
-        if status.is_some_and(|status| status.can_enable) {
+        if argus_core::profile::administration() && status.is_some_and(|status| status.can_enable) {
             controls.push(
                 self.btn(
                     "taskmgr-enable",

@@ -1,11 +1,11 @@
 # Replace Task Manager
 
 > [!NOTE]
-> **Personal edition.** Replacement is blocked during the pilot. Windows Task Manager stays available. The following upstream reference covers recovery and a possible future trial.
+> **Personal edition.** Enable replacement only from Advanced administration. Record the recovery path and keep the portable recovery executable available first. Restoration is accessible in every profile.
 
 This page describes Task Manager replacement in the **Permissions** section on the Settings page: enabling replacement, opening Windows Task Manager temporarily and restoring it, handling security software blocks, and behavior during updates and uninstallation.
 
-The **Replace Task Manager** card in the **Permissions** section shows the current replacement status, and replacement can also be enabled directly in the welcome guide. The feature is off by default; in release builds, **Enable replacement** becomes available only after the privileged service is installed and authorized for the current account.
+Open **Settings → Permissions → Replace Task Manager**. The feature is off by default. In release builds, **Enable replacement** requires a privileged service installed and authorized for the current account.
 
 > [!IMPORTANT]
 > Replacement affects `taskmgr.exe` launch entry points across the whole PC, including Ctrl+Shift+Esc. The authorized account opens Argus, while other accounts still attempt to open Windows Task Manager.

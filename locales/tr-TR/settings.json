@@ -194,7 +194,7 @@
     }
   },
   "privilege": {
-    "desc": "Standart kullanıcı olarak çalışan Argus'un sistem işlemlerini ve hizmetlerini yönetmesini ve yönetici izni gerektiren verileri toplamasını sağlar.",
+    "desc": "Hesabınızdaki diğer uygulamalar ölçümleri okuyabilir. Ayrıcalıklı değişiklikler için yükseltilmiş yetki gerekir.",
     "statusDesc": "Argus çalışırken hizmete otomatik olarak bağlanır.",
     "state": {
       "busy": "Yönetici izni bekleniyor veya hizmet üzerinde çalışılıyor…",
@@ -215,7 +215,7 @@
     "incompatible": "Argus ile eşleşen sürümü yüklemek için Hizmeti güncelle'ye tıklayın; Argus ardından ona bağlanır.",
     "install": {
       "title": "Ayrıcalıklı hizmet etkinleştirilsin mi?",
-      "body": "Arka plan hizmeti Windows ile başlar ve geçerli Windows hesabının yeniden izin istemeden şunları yapmasını sağlar:\n· herhangi bir kullanıcının işlemlerini (kritik sistem işlemleri hariç) sonlandırma, askıya alma veya sürdürme ve önceliklerini, CPU çekirdeklerini ve verimlilik modlarını değiştirme;\n· güvenlik yazılımlarına ve Windows Update'e ait olanlar dahil herhangi bir Windows hizmetini başlatma, durdurma ve silme ve başlangıç türünü değiştirme;\n· herhangi bir IPv4 TCP bağlantısını kapatma ve her işlemin dosya kilitlerini, ağ trafiğini, disk okuma ve yazmalarını görme;\n· disk SMART ve çekirdek sensörü verilerini salt okunur olarak sorgulama.\n\nBu hesaptaki diğer programlar da bu hizmeti çağırabilir; bu kısmi yönetici hakları vermek anlamına gelir. Yalnızca kişisel hesabınıza yükleyin. Kurulum yönetici izni gerektirir ve Ayarlar'dan istediğiniz zaman kaldırılabilir.",
+      "body": "Hizmet Windows ile başlar ve işlem, ağ, disk ve sensör verilerini sunar. Yükseltilmiş yönetici işlemleri, hizmetleri ve bağlantıları yönetebilir. Hizmeti buradan kaldırabilirsiniz.\n\nHesabınızdaki diğer uygulamalar ölçümleri okuyabilir. Ayrıcalıklı değişiklikler için yükseltilmiş yetki gerekir.",
       "action": "Yükle ve etkinleştir"
     },
     "uninstall": {
@@ -671,7 +671,7 @@
   "administrator": {
     "title": "Yönetici olarak çalıştır",
     "allow": "Yönetici olarak çalışmaya izin ver",
-    "desc": "Argus'un oturum açıldığında, kısayollardan ve Görev Yöneticisi giriş noktalarından yönetici olarak çalışması için bir kez yetkilendirin.",
+    "desc": "Gelişmiş yönetim profili seçildiğinde bu kopyanın yetkilerini otomatik yükseltmesine izin verin.",
     "authorized": "Yetkilendirildi",
     "off": "Kapalı",
     "busy": "Çalışıyor",
@@ -791,6 +791,14 @@
   "personalBasic": "Temel",
   "personalMonitoring": "Gelişmiş izleme",
   "personalAdministration": "Gelişmiş yönetim",
-  "personalHint": "Profili değiştirmek için Argus uygulamasından tamamen çıkıp profil seçiciyi kullanın.",
-  "personalDump": "Bellek dökümü özel veriler içerebilir. Yerel kopya kaydedilsin mi?"
+  "personalDump": "Bellek dökümü özel veriler içerebilir. Yerel kopya kaydedilsin mi?",
+  "personalDefault": "Başlangıç profili",
+  "personalNext": "Tamamen çıktıktan sonra, oturum açarken de uygulanır.",
+  "personalOnce": "Bir kez yükselt",
+  "personalBack": "Standarda dön",
+  "personalFailure": "İşlem iptal edildi veya başarısız oldu.",
+  "personalPawn": "Sensörleri kapatıp yönetici olarak çalıştırın. Paylaşılan sürücüyü kaldırmak diğer uygulamaları etkiler.",
+  "personalDone": "İşlem tamamlandı",
+  "personalSession": "Bu oturum için Argus yeniden başlar. Yetki yükseltmeden önce yapay zekâ erişimini denetleyin.",
+  "personalDriver": "PawnIO 2.2.0"
 }

@@ -4,15 +4,24 @@ Use **About → User guide** to open the bundled English help. Keep the help dir
 
 ## Starting a session
 
-Open `argus.exe` for Basic. To switch, choose **Exit Argus** first, including when the window is hidden in the tray. Run `Argus-Profiles.cmd`, pick a number and check **Settings → Permissions**. Starting another copy while the first is running does not change its profile.
+The first launch uses Basic. Choose **Settings → Permissions → Startup profile** to set the next default for your Windows account on this device. Choose **Exit Argus** to leave the tray before starting a new session. A second launch activates the existing instance. The active profile and actual Windows permission level appear together above the selector.
+
+For a one-session override, run `Argus-Profiles.cmd` and choose a profile. The launcher leaves the saved default unchanged. An unknown or duplicated profile argument falls back to Basic.
 
 | Profile | Launch argument | Capabilities |
 | --- | --- | --- |
-| Basic | None | Normal Windows permissions, live monitoring, local history and ordinary tasks |
+| Basic | `--profile=basic` | Normal Windows permissions, live monitoring, local history and ordinary tasks |
 | Advanced monitoring | `--profile=monitoring` | Adds optional service queries and kernel sensors. Privileged mutations are refused for a standard caller. |
 | Advanced administration | `--profile=administration` | Adds advanced task identities and confirmed dumps. Service mutations require an elevated caller. |
 
-The selector never grants Windows rights. Run the program normally. If you start an elevated process externally it retains its Windows rights, including in Basic. Profiles limit application features and do not sandbox other programs. A service or driver you explicitly install can remain installed across sessions. A full exit discards the profile selection. Use the same advanced profile for uninstalling an optional service. Keep Windows Task Manager as the default during this pilot.
+Profiles do not grant rights or sandbox programs. An externally elevated process retains its Windows rights. To start in the tray, turn on **Settings → Startup and tray → Start when signing in to Windows**. Do not duplicate this with a separate scheduled task.
+
+## Elevation and recovery
+
+- For one session, choose **Elevate once** from a standard session of an eligible administrator account. Confirm Windows consent. You should see Advanced administration and administrator rights. Choose **Return to standard** to restart with the previous profile and a standard token. Closing entirely ends the override. The next ordinary start uses the saved default. Changes already made and processes you launched can outlive the session.
+- For automatic elevation, save Advanced administration as the startup profile, exit and reopen. Turn on **Allow running as administrator** and approve Windows authorization for this copy. The profile alone grants nothing. Returning to standard for one session leaves that authorization intact. Turn the switch off to revoke it permanently. Choosing Basic or Advanced monitoring bypasses the grant on normal startup but leaves it installed.
+- Before elevating, check **Settings → AI access**. If enabled, a same-account client may read data collected by the elevated desktop. Disable sharing first if that is undesirable. Keep SYSTEM and TrustedInstaller for individual tasks only.
+- [Replace Task Manager](settings/task-manager.md) is optional. Start with the native manager. Before enabling replacement, keep the separate `argus-taskmgr-recover.exe` and record the recovery path. Restore before moving or deleting a portable installation. Removing a service or shared driver is a separate action.
 
 ## Offline operation
 

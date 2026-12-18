@@ -18,6 +18,7 @@ mod data;
 mod fonts;
 mod hotkey;
 mod language;
+mod personal;
 mod privilege;
 mod results;
 mod rules;
@@ -428,20 +429,11 @@ impl Desktop {
                 ));
             }
             "privilege" => {
-                use argus_core::profile::{self, Profile};
-                let title = match profile::current() {
-                    Profile::Basic => "settings.personalBasic",
-                    Profile::Monitoring => "settings.personalMonitoring",
-                    Profile::Administration => "settings.personalAdministration",
-                };
-                cards.push(self.setting_text(
-                    "personal-profile",
-                    "ShieldIcon",
-                    title,
-                    "settings.personalHint",
-                    vec![],
-                ));
-                if profile::administration() {
+                use argus_core::profile;
+                self.personal_cards(&mut cards, cx);
+                if profile::administration()
+                    || self.held.administrator.get().is_some_and(|s| s.enabled)
+                {
                     cards.push(self.administrator_card(window, cx));
                 }
                 if profile::monitoring() {
@@ -449,15 +441,20 @@ impl Desktop {
                 }
                 if profile::monitoring() && self.kernel_sensors_supported() {
                     cards.push(self.sensors_card(window, cx));
+                    if profile::administration() {
+                        cards.push(self.pawnio_card(cx));
+                    }
                 }
                 // Keep recovery available for an existing replacement.
-                if self.held.taskmgr.get().is_some_and(|s| {
-                    matches!(
-                        s.state,
-                        argus_service::taskmgr::TaskmgrState::Enabled
-                            | argus_service::taskmgr::TaskmgrState::RecoveryNeeded
-                    )
-                }) {
+                if profile::administration()
+                    || self.held.taskmgr.get().is_some_and(|s| {
+                        matches!(
+                            s.state,
+                            argus_service::taskmgr::TaskmgrState::Enabled
+                                | argus_service::taskmgr::TaskmgrState::RecoveryNeeded
+                        )
+                    })
+                {
                     cards.push(self.task_manager_card(cx));
                 }
             }
