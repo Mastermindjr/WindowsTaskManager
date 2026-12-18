@@ -141,6 +141,30 @@ pub(crate) fn default_identifier() -> String {
     }
 }
 
+// Reserve all developer profiles without embedding the checkout path in
+// release binaries to reconstruct a single developer identifier.
+fn isolated_test_identifier(id: &str) -> bool {
+    let release = argus_app::config::identifier();
+    !id.eq_ignore_ascii_case(release)
+        && !id
+            .to_ascii_lowercase()
+            .starts_with(&format!("{}.devbuild.", release.to_ascii_lowercase()))
+}
+
+#[cfg(test)]
+#[test]
+fn test_profiles_exclude_release_and_developer_workspaces() {
+    let release = argus_app::config::identifier();
+    assert!(!isolated_test_identifier(release));
+    assert!(!isolated_test_identifier(&format!(
+        "{release}.DevBuild.123456abcdef"
+    )));
+    assert!(!isolated_test_identifier(
+        &argus_app::config::development_identifier("other")
+    ));
+    assert!(isolated_test_identifier(&format!("{release}.test.preview")));
+}
+
 pub fn run() -> anyhow::Result<()> {
     let started = std::time::Instant::now();
     #[cfg(windows)]
@@ -169,13 +193,7 @@ pub fn run() -> anyhow::Result<()> {
     }
     let mut options = Options::parse();
     anyhow::ensure!(
-        !options.test
-            || (!options
-                .identifier
-                .eq_ignore_ascii_case(argus_app::config::identifier())
-                && !options.identifier.eq_ignore_ascii_case(
-                    &argus_app::config::development_identifier(env!("CARGO_MANIFEST_DIR"))
-                )),
+        !options.test || isolated_test_identifier(&options.identifier),
         "tests require an isolated identifier"
     );
     anyhow::ensure!(
