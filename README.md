@@ -4,9 +4,11 @@
 
 # Argus
 
-**Personal edition** · [Offline build and profiles](docs/guide/personal.md) · [Windows pilot checklist](security-review/test-plan.md)
+**Personal edition** · [Offline build and profiles](docs/guide/personal.md) · [Windows pilot checklist](security-review/test-plan.md) · [Maintenance](docs/personal/README.md)
 
-Use the local build for this fork. Public release badges, downloads, screenshots and links below refer to upstream Argus and do not distribute this personal edition.
+[Download Argus Personal for Windows x64](https://github.com/Mastermindjr/WindowsTaskManager/releases/latest)
+
+This fork maintains Personal on the [personal branch](https://github.com/Mastermindjr/WindowsTaskManager/tree/personal). The main branch follows upstream. The original badges, downloads and screenshots below describe upstream Argus.
 
 **A fast, modern, information-rich Windows task manager**
 

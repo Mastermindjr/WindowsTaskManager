@@ -1,6 +1,6 @@
 # Argus Personal maintenance
 
-Argus Personal is a private Windows task manager for two PCs with sensitive data. It should keep useful upstream fixes while giving the owner control over network access, privileges, hardware drivers and system integration. Use this folder when bringing in a new upstream version or rebuilding the fork.
+Argus Personal is a Windows task manager adapted for personal PCs with sensitive data. It should keep useful upstream fixes while giving the owner control over network access, privileges, hardware drivers and system integration. Use this folder when bringing in a new upstream version or rebuilding the fork.
 
 ## Maintenance documents
 
@@ -22,7 +22,7 @@ Argus Personal is a private Windows task manager for two PCs with sensitive data
 
 ## Reference point
 
-The application baseline is **0.9.1** at `94f9bc1d13a5075aac6e4f9f84a8ac827a43eedc`. Its upstream ancestor is `cb23ea3087b80a3883da607ca2cd9ab21f02e5e8`. The maintenance branch is `docs/english-documentation` despite its historical name. The only configured remote at this review was `origin`. Its `main` branch receives synchronized upstream changes.
+The application baseline is **0.9.1** at `94f9bc1d13a5075aac6e4f9f84a8ac827a43eedc`. Its upstream ancestor is `cb23ea3087b80a3883da607ca2cd9ab21f02e5e8`. The maintenance branch is `personal`. Earlier work used `docs/english-documentation`. The only configured remote at this review was `origin`. Its `main` branch receives synchronized upstream changes.
 
 These identifiers describe the original baseline. Keep them for reconstruction. Add a dated record for every later integration using the [release record](validation.md#release-record). Always identify a build by its commit and SHA-256 as multiple personal builds can share the same upstream version.
 

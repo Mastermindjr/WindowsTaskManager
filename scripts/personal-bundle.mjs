@@ -7,7 +7,12 @@ import GithubSlugger from "github-slugger";
 
 const root = resolve(import.meta.dirname, "..");
 const source = join(root, "docs/guide");
-const output = join(root, "target/personal");
+const publication = process.argv.includes("--publication");
+const build = publication ? "target/publish/quick" : "target/quick";
+const output = join(root, publication ? "target/publish/personal" : "target/personal");
+if (publication && existsSync(output)) {
+  throw new Error("Use a fresh publication directory. Archive the previous package first.");
+}
 const help = join(output, "help");
 const files = readdirSync(source, { recursive: true }).filter(x => x.endsWith(".md")).sort();
 const pages = new Set(files.map(x => join(source, x)));
@@ -54,13 +59,31 @@ for (const path of pages) {
 <nav><strong>Argus · Personal</strong>${nav}</nav><main><aside>Offline edition · <a href="${rel(page,join(help,"personal.html"))}">Profiles and differences from upstream</a>. Original screenshots may show unavailable features.</aside>${md.render(raw)}</main></html>`);
 }
 if (!process.argv.includes("--help-only")) {
-  for (const [file, name] of [["target/quick/argus.exe","argus.exe"],["target/quick/argus-taskmgr-recover.exe","argus-taskmgr-recover.exe"],["LICENSE","LICENSE"],["THIRD-PARTY-NOTICES.txt","THIRD-PARTY-NOTICES.txt"],["scripts/Argus-Profiles.cmd","Argus-Profiles.cmd"],["security-review/test-plan.md","TEST-PLAN.md"]]) {
+  for (const [file, name] of [
+    [join(build, "argus.exe"), "argus.exe"],
+    [join(build, "argus-taskmgr-recover.exe"), "argus-taskmgr-recover.exe"],
+    ["LICENSE", "LICENSE"],
+    ["THIRD-PARTY-NOTICES.txt", "THIRD-PARTY-NOTICES.txt"],
+    ["scripts/Argus-Profiles.cmd", "Argus-Profiles.cmd"],
+    ["security-review/test-plan.md", "TEST-PLAN.md"],
+  ]) {
     if (name.endsWith(".cmd")) write(join(output,name), read(join(root,file)).replace(/\r?\n/g, "\r\n"));
     else copyFileSync(join(root,file), join(output,name));
   }
   const lines = readdirSync(output, {recursive:true,withFileTypes:true}).filter(x => x.isFile() && x.name !== "SHA256SUMS.txt").map(x => {
     const file = join(x.parentPath,x.name);
-    return createHash("sha256").update(readFileSync(file)).digest("hex") + "  " + relative(output,file).split(sep).join("/");
+    const bytes = readFileSync(file);
+    if (publication) {
+      const paths = [root, process.env.USERPROFILE, process.env.HOME].filter(p => p && p.length > 3);
+      for (const path of paths) {
+        for (const prefix of [path, path.replaceAll("\\", "/")]) {
+          if (bytes.includes(Buffer.from(prefix)) || bytes.includes(Buffer.from(prefix, "utf16le"))) {
+            throw new Error("Local build path in " + relative(output, file));
+          }
+        }
+      }
+    }
+    return createHash("sha256").update(bytes).digest("hex") + "  " + relative(output,file).split(sep).join("/");
   });
   write(join(output,"SHA256SUMS.txt"), lines.sort().join("\n")+"\n");
 }

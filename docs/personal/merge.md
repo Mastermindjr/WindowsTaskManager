@@ -7,7 +7,7 @@ Use a temporary branch based on the latest personal commit. Merge one reviewed u
 Check local and remote history before starting. The personal branch may contain unpublished commits. A remote checkout alone may lack the features described in the [change register](changes.md).
 
 ```powershell
-$personal = 'docs/english-documentation'
+$personal = 'personal'
 git status --short --branch
 git diff
 git diff --cached
@@ -139,7 +139,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Review branch divergence' }
 git status --short --branch
 ```
 
-Keep the integration branch until the owner accepts the result. Publishing, pushing and tagging are separate decisions. Never use a release tag as a backup name.
+Keep the integration branch until the owner accepts the result. Publishing, pushing and tagging are separate decisions. Never use a release tag as a backup name. For an approved manual release, follow the [personal release procedure](validation.md#publish-a-personal-build).
 
 ## Reconstruct when a normal merge is impossible
 

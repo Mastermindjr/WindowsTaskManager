@@ -51,6 +51,33 @@ Get-FileHash target/personal/argus.exe,target/personal/argus-taskmgr-recover.exe
 - [ ] Open the bundled guide offline and test contextual help in two interface languages. Check images and fragments. Verify a missing guide fails locally.
 - [ ] Archive the folder outside `target/` with a distinct version and revision. Extract to a different directory and verify every file against the original manifest. Store trusted SHA-256 digests separately from the ZIP.
 
+## Publish a personal build
+
+Keep `main` available for upstream synchronization. Prepare the approved release on `personal`. Use a distinct tag such as `personal-0.9.1-r1`. Increment the revision for a new build of the same upstream version. Never reuse a published tag or a tag in the upstream `v*` namespace.
+
+Use a separate PowerShell session with a clean build directory. This example remaps Windows profile paths in Rust diagnostics and strips debug information only for the publication build. Keep the toolchain and machine settings unchanged. Add equivalent mappings for other private build and dependency roots if needed.
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $PWD 'target/publish'
+$env:CARGO_PROFILE_QUICK_DEBUG = '0'
+$env:CARGO_PROFILE_QUICK_STRIP = 'true'
+New-Item -ItemType Directory -Path $env:CARGO_TARGET_DIR -ErrorAction Stop
+$cfg = Join-Path $env:CARGO_TARGET_DIR 'paths.toml'
+$homePath = $env:USERPROFILE
+$forward = $homePath.Replace('\','/')
+Set-Content -LiteralPath $cfg -Encoding utf8 -Value "[build]`nrustflags=['--remap-path-prefix=$homePath=C:\build', '--remap-path-prefix=$forward=C:/build']"
+cargo --config $cfg build --frozen --profile quick -p argus-service --bins
+if ($LASTEXITCODE -ne 0) { throw 'Helper build failed' }
+cargo --config $cfg build --frozen --profile quick -p argus --bin argus
+if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed' }
+node scripts/personal-bundle.mjs --publication
+if ($LASTEXITCODE -ne 0) { throw 'Review the failed package before retrying' }
+```
+
+Inspect `target/publish/personal` for private information. The packaging check covers literal local paths in UTF-8 and UTF-16LE. Review the files independently, including embedded resources. Distribute only the verified folder, never the entire build directory. Expect different hashes from a local diagnostic build.
+
+Publish manually to the fork after approval. Pin the tag to the tested commit, include the corresponding source, license and notices, and attach the portable ZIP and its checksum. State the signing status and untested operations. Confirm the latest release, commit, asset sizes and digests on GitHub.
+
 ## Test and roll back per device
 
 Follow the [Windows pilot checklist](../../security-review/test-plan.md) on disposable systems first. Use separate results for Windows 10 and Windows 11. Leave untested gates open. Keep the second PC on the known working copy until the first passes.
