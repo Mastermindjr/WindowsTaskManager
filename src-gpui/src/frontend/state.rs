@@ -272,8 +272,6 @@ pub(in crate::frontend) struct NavigationChromeState {
     pub icon_motions: icon_motion::IconMotions,
     /// Segmented controls: where each selection was and is `(x, width)`.
     pub slides: Rc<RefCell<HashMap<SharedString, widgets::Slide>>>,
-    /// Link cards easing between rest, hover, and press.
-    pub lifts: HashMap<&'static str, widgets::Lift>,
     /// Where a test's pointer gesture began (`pointer` test control).
     pub gesture_origin: Cell<Option<Point<Pixels>>>,
     pub system_motion: Option<bool>,

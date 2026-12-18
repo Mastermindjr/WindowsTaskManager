@@ -58,9 +58,9 @@ pub fn is_own_service(name: &str) -> bool {
     name.eq_ignore_ascii_case("ArgusPrivileged") || name.eq_ignore_ascii_case("ArgusPrivilegedDev")
 }
 const PIPE_NAME: &str = if cfg!(debug_assertions) {
-    r"\\.\pipe\Argus.Privileged.Dev.v1"
+    r"\\.\pipe\Argus.Privileged.Personal.Dev.v1"
 } else {
-    r"\\.\pipe\Argus.Privileged.v1"
+    r"\\.\pipe\Argus.Privileged.Personal.v1"
 };
 const SERVICE_ARG: &str = "--argus-service";
 const INSTALL_ARG: &str = "--argus-service-manage";

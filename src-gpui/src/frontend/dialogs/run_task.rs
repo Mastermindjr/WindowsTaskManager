@@ -295,6 +295,10 @@ impl Desktop {
                     modal.args["identity"] = json!("administrator");
                 }
                 let other_elev = boolean(&modal.args, "otherElevated");
+                // Never retry with a privileged identity selected implicitly.
+                modal.args["identity"] = json!("standard");
+                modal.args["allPrivileges"] = json!(false);
+                modal.args["otherElevated"] = json!(false);
                 (id_key, all_priv, other_elev)
             })
         else {
@@ -357,7 +361,17 @@ impl Desktop {
         } else {
             raw_identity
         };
-        let selected_idx = identity_index(identity);
+        let administration = argus_core::profile::administration();
+        let choices: &'static [&'static str] = if administration {
+            &IDENTITIES
+        } else {
+            &["standard", "otherUser"]
+        };
+        let selected_idx = if administration {
+            identity_index(identity)
+        } else {
+            choices.iter().position(|&k| k == identity).unwrap_or(0)
+        };
         let all_privileges = boolean(&modal.args, "allPrivileges") && identity != "standard";
         let other_elevated = boolean(&modal.args, "otherElevated");
         let high_risk = is_high_risk(identity, all_privileges);
@@ -406,7 +420,7 @@ impl Desktop {
             _ => None,
         };
 
-        let identity_options = IDENTITIES
+        let identity_options = choices
             .iter()
             .map(|&k| identity_label(k))
             .collect::<Vec<_>>();
@@ -417,7 +431,7 @@ impl Desktop {
             Some(selected_idx),
             pending,
             move |this, index, window, cx| {
-                let chosen = IDENTITIES.get(index).copied().unwrap_or("standard");
+                let chosen = choices.get(index).copied().unwrap_or("standard");
                 if let Some(modal) = this.task_modal_mut() {
                     modal.args["identity"] = json!(chosen);
                     modal.args["failure"] = Value::Null;
@@ -615,7 +629,7 @@ impl Desktop {
                                     ))
                                 })
                                 // 4. Enable all privileges checkbox
-                                .child(self.all_privileges_toggle(id, all_privileges, pending, cx))
+                                .when(administration, |d| d.child(self.all_privileges_toggle(id, all_privileges, pending, cx)))
                                 // 5. Contextual hint / error strip
                                 .child(
                                     div()
@@ -948,7 +962,8 @@ impl Desktop {
                         "task-other-elevated",
                         self.nav.anchors.clone(),
                     ))
-                    .when(!pending, |d| {
+                    .when(!argus_core::profile::administration(), |d| d.hidden())
+                    .when(!pending && argus_core::profile::administration(), |d| {
                         d.on_click(cx.listener(move |this, _, window, cx| {
                             if let Some(modal) = this.task_modal_mut() {
                                 let on = !boolean(&modal.args, "otherElevated");

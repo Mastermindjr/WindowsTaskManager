@@ -48,6 +48,7 @@ pub mod power;
 #[cfg(windows)]
 pub mod privilege;
 pub mod process;
+pub mod profile;
 pub mod rules;
 mod serde_intern;
 pub mod services;

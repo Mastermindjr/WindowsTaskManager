@@ -14,7 +14,6 @@ use std::{
         atomic::{AtomicI32, AtomicIsize, Ordering},
     },
 };
-pub use url::Url;
 use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
 
 pub type Result<T> = anyhow::Result<T>;

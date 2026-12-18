@@ -516,6 +516,23 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !argus_core::profile::administration() {
+            return;
+        }
+        let target = args.clone();
+        let action = label("processes.menu.createDump");
+        self.ask(
+            action.clone(),
+            label("settings.personalDump"),
+            action,
+            true,
+            move |this, window, cx| this.write_confirmed_dump(&target, window, cx),
+            window,
+            cx,
+        );
+    }
+
+    fn write_confirmed_dump(&mut self, args: &Value, window: &mut Window, cx: &mut Context<Self>) {
         let pid = args["pid"].as_u64().unwrap_or(0) as u32;
         let create_time = args["createTime"].as_i64().unwrap_or(0);
         if create_time < 0 {

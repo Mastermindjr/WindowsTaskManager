@@ -6,7 +6,7 @@ Kernel sensors are available on x64 systems only; ARM64 systems hide both this o
 
 ## Welcome guide
 
-The welcome guide offers a **Kernel sensors** step right after setting up the privileged service. Click **Set up service** to return to the previous step, or click **Next** to skip. The welcome guide and Settings page share progress and error messages, and the guide can be reopened from the [About](../README.md#about) page.
+Choose Advanced monitoring or Advanced administration in the [profile launcher](../personal.md). Setup is optional and available in **Settings → Permissions**.
 
 ## Switch and driver setup
 
@@ -15,13 +15,13 @@ The welcome guide offers a **Kernel sensors** step right after setting up the pr
 
 The **Permissions** section provides the **Kernel sensors** switch, off by default. When turned on, Argus automatically checks PawnIO:
 
-- If missing or older than 2.2.0, Argus downloads and installs the official release.
+- If missing or older than 2.2.0, supply the verified local package described in the [personal edition guide](../personal.md). No installer is downloaded.
 - If installed and up to date, Argus starts the driver.
 - If a newer compatible version is already running, Argus reuses it directly.
 
 Argus requests installation or administrator permission only when the switch is turned on manually, and verifies both the SHA-256 hash and the Windows signature of the official installer. If canceled, if verification fails, or if system policy blocks the driver, Argus displays the reason and leaves the switch off. You can switch pages while setup is in progress and return to check its status.
 
-If the installer requires a reboot, restart Windows and turn the switch on again. You can also install it manually via **PawnIO website**. If a driver upgrade was interrupted, Argus shows a one-time recovery reminder on the next normal launch without installing the driver automatically.
+If the installer needs a reboot, restart Windows and repeat the manual action. Do not replace a driver used by other software without verifying compatibility.
 
 When PawnIO is already running with a compatible version, Argus reuses it directly; installing, upgrading, or starting the driver requires secure permissions on the files and parent directories, and if a notice appears an administrator must inspect those folders (see [Folder permissions](../troubleshooting.md#folder-permissions)). Argus saves the enabled state once all checks pass.
 

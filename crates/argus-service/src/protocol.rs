@@ -98,6 +98,49 @@ pub struct Request {
     pub operation: Operation,
 }
 
+impl Operation {
+    // All future actions require authorization unless explicitly reviewed.
+    pub(crate) fn is_query(&self) -> bool {
+        matches!(
+            self,
+            Self::Ping
+                | Self::NetworkSnapshot
+                | Self::SensorSnapshot {}
+                | Self::MemorySnapshot {}
+                | Self::DiskSnapshot {}
+                | Self::DiskDetails { .. }
+                | Self::FindHandles { .. }
+        )
+    }
+
+    pub(crate) fn allowed_here(&self) -> bool {
+        if matches!(self, Self::RestoreTaskManager) {
+            return argus_core::privilege::is_elevated();
+        }
+        if self.is_query() {
+            return argus_core::profile::monitoring();
+        }
+        argus_core::profile::administration() && argus_core::privilege::is_elevated()
+    }
+}
+
+#[cfg(test)]
+mod policy_tests {
+    use super::*;
+    #[test]
+    fn only_queries_are_available_at_medium_integrity() {
+        assert!(Operation::NetworkSnapshot.is_query());
+        assert!(Operation::SensorSnapshot {}.is_query());
+        assert!(!Operation::RestoreTaskManager.is_query());
+        assert!(
+            !Operation::DeleteService {
+                name: "Example".into()
+            }
+            .is_query()
+        );
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "value", rename_all = "camelCase")]
 pub enum Reply {

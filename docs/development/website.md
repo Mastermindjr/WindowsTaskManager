@@ -1,12 +1,15 @@
 # Website and Release Mirror
 
+> [!NOTE]
+> Historical upstream architecture. The personal edition ships [offline help](../guide/personal.md) and has no deployment workflow or website workspace.
+
 This page describes the architecture of `argustask.com` and the release mirror, page content sources, build and deployment, search-engine and language-model outputs, email routing, and package manager manifests.
 
 ## Site Architecture
 
 `argustask.com` consists of four Workers Static Assets services running on the Free plan, serving only static files and redirect rules, plus one zone-level rule that rewrites paths based on `Accept` (see [Search Engines and Language Models](#search-engines-and-language-models)).
 
-Service configurations live in [`website/`](../../website/) and build outputs go to `target/official-web/dist/`. Domains and their contents:
+Service configurations live in `website/` and build outputs go to `target/official-web/dist/`. Domains and their contents:
 
 | Domain | Contents |
 | --- | --- |
@@ -25,7 +28,7 @@ Sources for each part of the site:
 | --- | --- |
 | `/docs/`, `/en/docs/` | Stable release tag (older releases use the English edition when available) |
 | `/docs/dev/`, `/en/docs/dev/`, download page system requirements, link preview images | The same `main` commit read at deploy time |
-| Homepage data | See [sampling notes](../../website/src/data/README.md) |
+| Homepage data | See sampling notes |
 | Release notes on homepage, download page, and changelog page | Per-language `changelog/<locale>.md` from the stable tag |
 | Commit statistics | Development commit |
 | GitHub stars, forks, and download counts | Fetched from the GitHub API at build time |
@@ -56,7 +59,7 @@ Changelog bodies use each language's own translation. When a translation is miss
 
 For local development, run `start-website.bat` in the repository root (default URL `http://localhost:4321`). The dev server uses the workspace `docs/` for both development routes for live preview on save, while `/docs/` and `/en/docs/` retain the stable docs.
 
-Run `start-website.bat build` followed by `start-website.bat preview` to preview the full static site. For directory layout, local preview, and browser check commands, see [website/README.md](../../website/README.md).
+Run `start-website.bat build` followed by `start-website.bat preview` to preview the full static site. For directory layout, local preview, and browser check commands, see website/README.md.
 
 ### Building
 
@@ -98,7 +101,7 @@ The workflow invokes a pinned version of Wrangler through `website/scripts/deplo
 
 GitHub Actions uses the Secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`. The deploy token grants `Individual Workers Editor` on the four `argustask-*` Workers and `Workers Routes Write` on `argustask.com`.
 
-When `ARGUS_WEBSITE_DEPLOY=true`, completing a GitHub Release invokes [`website.yml`](../../.github/workflows/website.yml); it can also be triggered manually from Actions on `main`. The workflow deploys only from `main` or version tags and aborts before building if the ref does not match or the token or account ID is missing.
+When `ARGUS_WEBSITE_DEPLOY=true`, completing a GitHub Release invokes `website.yml`; it can also be triggered manually from Actions on `main`. The workflow deploys only from `main` or version tags and aborts before building if the ref does not match or the token or account ID is missing.
 
 ## Search Engines and Language Models
 

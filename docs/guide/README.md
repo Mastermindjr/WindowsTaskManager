@@ -1,5 +1,7 @@
 # Interface and Controls
 
+Start with the [personal edition guide](personal.md) for offline operation, profiles and optional sensors. Older screenshots and upstream descriptions may show update and replacement controls that are unavailable in this edition.
+
 This page introduces the Argus window layout, first-run onboarding, page navigation, common cross-page actions, keyboard and touch controls, permissions, and the About page.
 
 ## Window Layout

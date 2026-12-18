@@ -173,25 +173,6 @@ pub(in crate::frontend) struct ToolbarFit {
     pub learned: HashMap<String, [Pixels; 4]>,
 }
 
-/// A card that eases between rest, hover and press with live transforms
-/// (`shift::live`): the page replays its paint while the parts move.
-#[derive(Clone, Default)]
-pub(in crate::frontend) struct Lift {
-    /// How far into its hover and its press (0 to 1) the card is drawn.
-    pub hover: Rc<Cell<f32>>,
-    pub press: Rc<Cell<f32>>,
-    /// Where they are heading: hovered, held down.
-    pub hovered: bool,
-    pub pressed: bool,
-    /// The card (raised by hover, let down by a press), its hover face, the
-    /// line along its top edge and its arrow (muted, and in its colour).
-    pub card: LiveTransform,
-    pub face: LiveTransform,
-    pub line: LiveTransform,
-    pub arrow: LiveTransform,
-    pub lit: LiveTransform,
-}
-
 /// The sliding selection of one segmented control.
 #[derive(Clone)]
 pub(in crate::frontend) struct Slide {

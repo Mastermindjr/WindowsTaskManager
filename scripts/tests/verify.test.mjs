@@ -33,7 +33,7 @@ test("locale texts are linted, checked for translations, and seen on every page"
   assert.deepEqual(find(result, "step files").args, ["scripts/ui-steps.mjs", "localization"]);
   assert.deepEqual(names(plan(["locales/zh-CN/app.json"], { ui: false })), ["biome", "translations"]);
   assert.deepEqual(names(plan(["resources/terminology.json"], { ui: false })), ["biome", "translations"]);
-  assert.deepEqual(names(plan(["website/src/locales/de.json"], { ui: false })), ["translations", "website"]);
+  assert.deepEqual(names(plan(["website/src/locales/de.json"], { ui: false })), []);
 });
 
 test("a script or scenario gets a syntax check and the script tests", () => {

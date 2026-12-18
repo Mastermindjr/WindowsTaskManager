@@ -260,7 +260,9 @@ fn spawn_workers<T: Send + 'static>(
 
 fn handle_client(pipe: HANDLE, owner: &str, stop: HANDLE, context: &Context) -> Result<()> {
     let request: Request = receive(pipe, Some(stop), Instant::now() + READ_TIMEOUT)?;
-    let pid = security::authenticate(pipe, owner)?;
+    // Never trust a profile asserted by the client. A mutation requires a
+    // high-integrity Windows token on the actual authenticated request.
+    let pid = security::authenticate_request(pipe, owner, !request.operation.is_query())?;
     // Never run a request of another protocol. A v13+ client understands an
     // explicit ProtocolMismatch reply in a single RTT (including periodic
     // reads and rule calls); older (< 13) clients expect the pipe to close

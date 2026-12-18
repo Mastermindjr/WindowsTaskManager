@@ -80,7 +80,7 @@ impl Help {
         Self::ALL.into_iter().find(|help| help.name() == name)
     }
 
-    fn section(self) -> &'static str {
+    pub(crate) fn section(self) -> &'static str {
         match self {
             Self::Folders => "docs/guide/troubleshooting.md#folder-permissions",
             Self::FolderWritable => {
@@ -128,6 +128,7 @@ impl Help {
         }
     }
 
+    #[cfg(test)]
     pub fn url(self, homepage: &str) -> String {
         let (file, heading) = self.section().split_once('#').expect("missing heading");
         let page = file
@@ -180,7 +181,11 @@ mod tests {
             assert!(url.starts_with(&format!("{HOME}/en/docs/guide/")));
             let (_, anchor) = url.split_once("/#").unwrap();
             assert!(!anchor.is_empty());
-            assert!(anchor.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'));
+            assert!(
+                anchor
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+            );
         }
         assert_eq!(Help::from_name("guide"), None);
         assert_eq!(

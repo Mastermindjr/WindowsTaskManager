@@ -14,11 +14,15 @@ use widgets::{ButtonExt, ToastKind, Tone};
 
 impl Desktop {
     pub(super) fn onboarding_steps(&self) -> Vec<&'static str> {
-        let sensors = self.kernel_sensors_supported();
         values(&configuration()["onboardingSteps"])
             .iter()
             .filter_map(Value::as_str)
-            .filter(|step| sensors || *step != "sensors")
+            .filter(|step| {
+                !matches!(
+                    *step,
+                    "update" | "taskManager" | "administrator" | "privilege" | "sensors"
+                )
+            })
             .collect()
     }
 

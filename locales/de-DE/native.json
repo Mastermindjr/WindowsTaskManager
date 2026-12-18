@@ -254,7 +254,7 @@
   "sensorSetup": {
     "busy": "Die Einrichtung des Kernel-Sensors ist im Gange. Warten Sie, bis der aktuelle Vorgang abgeschlossen ist.",
     "serviceRequired": "Installieren oder aktualisieren Sie den privilegierten Dienst Argus und starten Sie ihn unter „Berechtigungen“, bevor Sie Kernelsensoren aktivieren.",
-    "download": "Das offizielle PawnIO-Installationsprogramm konnte nicht heruntergeladen werden. Überprüfen Sie die Netzwerkverbindung oder installieren Sie es von der PawnIO-Website und versuchen Sie es erneut.",
+    "download": "Das lokale PawnIO-Paket konnte nicht geöffnet werden.",
     "packageInvalid": "Die Größe oder SHA-256-Prüfsumme des PawnIO-Installationsprogramms stimmt nicht mit dem erwarteten Wert überein. Die Installation wurde gestoppt.",
     "signatureInvalid": "Windows konnte die Signatur des PawnIO-Installationsprogramms nicht überprüfen. Die Installation wurde gestoppt.",
     "foreignDriver": "Die Validierung des vorhandenen PawnIO-Diensttyps, des Treiberspeicherorts oder der Versionsidentität ist fehlgeschlagen. Der Dienst wurde nicht geändert. Die fehlgeschlagene Prüfung und die Treiberdetails befinden sich im Diagnoseprotokoll. Reparieren Sie die Installation mit dem offiziellen Installationsprogramm und versuchen Sie es erneut.",

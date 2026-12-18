@@ -640,9 +640,9 @@
     "desc": "读取 CPU 温度、每核频率与电压、功耗限制及主板风扇转速（需 PawnIO 驱动；关闭不卸载驱动）。",
     "off": "已关闭；继续使用 Windows 提供的传感器。",
     "resume": "PawnIO 安装尚未完成，其他软件也可能缺少传感器读数。重启 Windows 后请再次开启内核传感器。",
-    "driver": "PawnIO 官网",
+    "driver": "PawnIO 指南",
     "repair": "修复驱动",
-    "preparing": "正在准备驱动，请完成可能出现的管理员授权；首次安装需要下载文件。",
+    "preparing": "正在准备本地驱动程序。",
     "needService": "先安装特权服务，再打开此项开关。",
     "driverUnavailable": "PawnIO 驱动不可用或无法访问。单击“修复驱动”重新检查、安装或启动驱动。",
     "moduleRejected": "PawnIO 拒绝传感器模块。单击“修复驱动”检查或更新官方驱动。"
@@ -763,5 +763,10 @@
   },
   "confirmEnd": {
     "title": "结束进程前确认"
-  }
+  },
+  "personalBasic": "基础",
+  "personalMonitoring": "高级监控",
+  "personalAdministration": "高级管理",
+  "personalHint": "请完全退出 Argus，然后使用配置选择器切换配置。",
+  "personalDump": "内存转储可能包含隐私数据。是否保存到本地？"
 }

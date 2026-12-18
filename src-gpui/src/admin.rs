@@ -15,7 +15,7 @@ static FAILURE: OnceLock<AdminError> = OnceLock::new();
 /// end.
 pub fn route(id: &str, args: &[String]) -> bool {
     let _ = START_ARGS.set(args.to_vec());
-    if !argus_service::admin::supported() {
+    if !argus_core::profile::administration() || !argus_service::admin::supported() {
         return false;
     }
     if args.iter().any(|a| a == argus_service::admin::FALLBACK) {
@@ -91,6 +91,12 @@ pub fn set_mode(
     repair: Option<bool>,
 ) -> Result<argus_service::admin::Status, Guided> {
     let id = &app.config().identifier;
+    if enabled && !argus_core::profile::administration() {
+        return Err(Guided::new(
+            argus_core::os_message::io_error(&std::io::Error::from_raw_os_error(5)),
+            None,
+        ));
+    }
     let old_source = argus_service::admin::source(id);
     let restart = enabled
         || argus_service::admin::can_drop_elevation()

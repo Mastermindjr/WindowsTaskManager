@@ -251,7 +251,7 @@
   "sensorSetup": {
     "busy": "核心感測器設定正在處理中，請等待目前操作完成。",
     "serviceRequired": "請先在權限設定中安裝、更新並啟動 Argus 特殊權限服務，再開啟核心感測器。",
-    "download": "無法從官方發行位址下載 PawnIO 安裝程式。請檢查網路連線，或透過 PawnIO 官網安裝後重試。",
+    "download": "無法開啟本機 PawnIO 安裝套件。",
     "packageInvalid": "PawnIO 安裝程式的大小或 SHA-256 總和檢查碼不符，已停止安裝。",
     "signatureInvalid": "PawnIO 安裝程式的 Windows 簽章驗證失敗，已停止安裝。",
     "foreignDriver": "現有 PawnIO 服務類型、驅動程式路徑或版本識別未通過驗證，未變更服務。具體驗證項目及驅動程式資訊已記錄至診斷記錄，可透過官方安裝程式修復後重試。",

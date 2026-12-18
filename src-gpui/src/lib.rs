@@ -1,7 +1,6 @@
 mod activation;
 mod admin;
 mod app_command;
-mod async_runtime;
 mod automation;
 mod autostart;
 mod catalog;
@@ -38,10 +37,9 @@ mod task_manager_start;
 mod tasks;
 mod tray_anchor;
 mod ui_stall;
-mod update_check;
+#[cfg(test)]
 mod update_signature;
 mod update_state;
-mod update_transport;
 mod updater;
 mod window_motion;
 mod window_picker;
@@ -153,7 +151,6 @@ pub fn run() -> anyhow::Result<()> {
     argus_service::admin::configure_support(!cfg!(debug_assertions));
     for mode in [
         updater::run_mode,
-        update_check::run_mode,
         packaging::run_mode,
         installer::run_mode,
         explorer::run_mode,
@@ -371,7 +368,7 @@ pub fn run() -> anyhow::Result<()> {
         default,
         recording_allowed: record_history,
     };
-    let (updates, update_worker) = updater::init_updates(&options.identifier, unread);
+    let (updates, _) = updater::init_updates(&options.identifier, unread);
     let host = Host::new(
         options.identifier.clone(),
         app_state,
@@ -456,10 +453,6 @@ pub fn run() -> anyhow::Result<()> {
             }
         });
     }
-    if update_worker {
-        updater::start(&host);
-    }
-    options.hidden |= updater::take_relaunch_hidden(&host);
     log_start(options.hidden);
     memory_report::start(started, {
         let host = host.clone();
@@ -497,18 +490,6 @@ pub fn run() -> anyhow::Result<()> {
 pub(crate) fn flush_settings(host: &native_runtime::HostServices) {
     // A failure is logged where the file is written.
     let _ = host.settings().flush();
-}
-
-/// Leaves the process at once. `std::process::exit` skips the handlers of an
-/// ordinary quit, so what they write and stop is written and stopped here.
-pub(crate) fn exit_now(host: &Host) -> ! {
-    window_state::flush();
-    disk_reads::finish();
-    shutdown_all(host);
-    stop_network_session();
-    frontend::flush_preferences();
-    log::logger().flush();
-    std::process::exit(0)
 }
 
 pub fn shutdown_all(host: &native_runtime::HostServices) {

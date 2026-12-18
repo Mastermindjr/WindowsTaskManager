@@ -661,9 +661,9 @@
     "desc": "CPU sıcaklığını, çekirdek başına frekans ve voltajı, güç sınırlarını ve anakart fan hızlarını okur (PawnIO sürücüsü gerekir; kapatmak sürücüyü kaldırmaz).",
     "off": "Kapalı; Windows sensörleri kullanılabilir olmaya devam eder.",
     "resume": "PawnIO kurulumu tamamlanmadı. Diğer uygulamalar da sensör verilerini alamayabilir. Windows yeniden başladıktan sonra çekirdek sensörlerini tekrar açın.",
-    "driver": "PawnIO web sitesi",
+    "driver": "PawnIO kılavuzu",
     "repair": "Sürücüyü onar",
-    "preparing": "Sürücü hazırlanıyor. Gösterilirse yönetici istemini tamamlayın; ilk yükleme bir paket indirir.",
+    "preparing": "Yerel sürücü hazırlanıyor.",
     "needService": "Önce ayrıcalıklı hizmeti yükleyin, ardından bunu etkinleştirin.",
     "driverUnavailable": "PawnIO sürücüsü kullanılamıyor veya erişilemiyor. Yeniden denetlemek, yeniden yüklemek veya başlatmak için “Sürücüyü onar” seçeneğine tıklayın.",
     "moduleRejected": "PawnIO sensör modülünü reddetti. Resmi sürücüyü denetlemek veya güncellemek için “Sürücüyü onar” seçeneğine tıklayın."
@@ -787,5 +787,10 @@
   },
   "confirmEnd": {
     "title": "Görevi sonlandırmadan önce onayla"
-  }
+  },
+  "personalBasic": "Temel",
+  "personalMonitoring": "Gelişmiş izleme",
+  "personalAdministration": "Gelişmiş yönetim",
+  "personalHint": "Profili değiştirmek için Argus uygulamasından tamamen çıkıp profil seçiciyi kullanın.",
+  "personalDump": "Bellek dökümü özel veriler içerebilir. Yerel kopya kaydedilsin mi?"
 }

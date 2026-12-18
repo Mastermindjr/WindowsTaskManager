@@ -37,7 +37,7 @@ for (const { lang, file } of readmes) {
   edits.push([path, next]);
 }
 
-const { Browser } = await import(pathToFileURL(join(root, "website/scripts/browser.mjs")).href);
+const { Browser } = await import(pathToFileURL(join(root, "scripts/lib/browser.mjs")).href);
 const browser = await Browser.launch();
 try {
   const page = await browser.newPage({ width: 400, height: 300, scheme: "light" });

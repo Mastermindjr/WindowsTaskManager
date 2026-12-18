@@ -34,7 +34,8 @@ impl Desktop {
     /// that restart. Nor in a run of the task manager replacement
     /// (`holds_back`): it comes at a later start.
     pub(in crate::frontend) fn announce_portable(&mut self) -> bool {
-        if self.options.test
+        if !crate::updater::ONLINE
+            || self.options.test
             || !self.portable()
             || self.holds_back()
             || self.prefs.get(SHOWN, false)

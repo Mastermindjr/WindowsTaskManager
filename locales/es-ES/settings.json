@@ -668,9 +668,9 @@
     "desc": "Lee la temperatura de la CPU, frecuencias y voltaje por núcleo, límites de potencia y ventiladores de la placa base (requiere el controlador PawnIO; desactivarlo no lo desinstala).",
     "off": "Desactivados; se siguen utilizando los sensores de Windows.",
     "resume": "La instalación de PawnIO está incompleta. Otras aplicaciones también pueden perder lecturas. Tras reiniciar Windows, vuelva a activar los sensores del kernel.",
-    "driver": "Sitio web de PawnIO",
+    "driver": "Guía de PawnIO",
     "repair": "Reparar controlador",
-    "preparing": "Preparando el controlador. Complete la solicitud de autorización de administrador si aparece; la primera instalación requiere descargar archivos.",
+    "preparing": "Preparando el controlador local.",
     "needService": "Instale primero el servicio privilegiado y luego active esta opción.",
     "driverUnavailable": "El controlador PawnIO no está disponible o es inaccesible. Haga clic en «Reparar controlador» para volver a comprobarlo, reinstalarlo o iniciarlo.",
     "moduleRejected": "PawnIO rechazó el módulo de sensores. Haga clic en «Reparar controlador» para comprobar o actualizar el controlador oficial."
@@ -795,5 +795,10 @@
   },
   "confirmEnd": {
     "title": "Confirmar antes de finalizar una tarea"
-  }
+  },
+  "personalBasic": "Básico",
+  "personalMonitoring": "Monitorización avanzada",
+  "personalAdministration": "Administración avanzada",
+  "personalHint": "Sal por completo de Argus y usa el selector de perfiles para cambiar de perfil.",
+  "personalDump": "El volcado de memoria puede contener datos privados. ¿Quieres guardarlo localmente?"
 }

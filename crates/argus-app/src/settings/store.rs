@@ -171,7 +171,17 @@ impl SettingsStore {
             ),
             logged: AtomicBool::new(false),
         });
-        let mut current = saved.ok().flatten().unwrap_or_default();
+        // Older files omit the original 30-day and 2 GiB defaults. Preserve
+        // their retention. Only a genuinely new installation starts smaller.
+        let mut current = match saved {
+            Ok(Some(settings)) => settings,
+            Ok(None) if !path.parent().is_some_and(|p| p.join("history").exists()) => Settings {
+                history_keep_days: Some(7),
+                history_keep_bytes: Some(512 << 20),
+                ..Settings::default()
+            },
+            _ => Settings::default(),
+        };
         current.migrate();
         let mut store = Self::holding(path, current);
         store.unread = unread;

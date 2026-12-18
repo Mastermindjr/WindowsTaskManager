@@ -52,8 +52,8 @@ pub use settings::{
     set_whats_new, suspend_hotkey,
 };
 pub use updates::{
-    check_update, install_update, open_channel, open_community, open_download_page, open_help,
-    open_homepage, open_latest_release, open_project_page, open_release_page, open_repository,
+    check_update, install_update, open_download_page, open_help, open_homepage,
+    open_latest_release, open_project_page, open_release_page, open_repository,
     open_sensor_driver_page, set_update_settings, update_status,
 };
 
@@ -63,7 +63,8 @@ pub(super) struct HostShellPort<'a>(pub(super) Option<&'a Host>);
 
 impl ShellPort for HostShellPort<'_> {
     fn open_url(&self, url: &str) -> Result<(), String> {
-        crate::shell::open_url(url)
+        let _ = url;
+        open_homepage()
     }
 
     fn open_folder(&self, dir: &std::path::Path) -> Result<(), String> {
@@ -896,7 +897,6 @@ mod tests {
             crate::shell::hotkey::set(&unread, "Ctrl+Alt+KeyK"),
             Err(crate::hotkey::HotkeyError::SaveFailed)
         ));
-        crate::async_runtime::block_on(updater::check(&unread));
         let status = updater::status(&unread);
         assert!(matches!(status.state, updater::UpdatePhase::Disabled));
         assert!(status.checked_at.is_none());

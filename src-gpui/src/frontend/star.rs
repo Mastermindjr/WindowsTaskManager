@@ -129,7 +129,8 @@ impl Desktop {
     /// the run of the first start, and not in a run of the task manager
     /// replacement (`holds_back`): the day stays open for a later start.
     pub(in crate::frontend) fn announce_star(&mut self) -> bool {
-        if self.options.test
+        if !crate::updater::ONLINE
+            || self.options.test
             || self.overlay.star.card.is_some()
             || self.overlay.star.first_run
             || self.holds_back()

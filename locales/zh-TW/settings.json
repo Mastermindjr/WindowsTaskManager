@@ -618,9 +618,9 @@
     "desc": "讀取 CPU 溫度、各核心頻率與電壓、功耗限制及主機板風扇轉速（需 PawnIO 驅動程式；關閉不會解除安裝驅動程式）。",
     "off": "已關閉；繼續使用 Windows 提供的感測器。",
     "resume": "PawnIO 安裝尚未完成，其他軟體也可能缺少感測器讀數。重新啟動 Windows 後請再次開啟核心感測器。",
-    "driver": "PawnIO 官網",
+    "driver": "PawnIO 指南",
     "repair": "修復驅動程式",
-    "preparing": "正在準備驅動程式，請完成可能出現的系統管理員授權；首次安裝需要下載檔案。",
+    "preparing": "正在準備本機驅動程式。",
     "needService": "先安裝特殊權限服務，再開啟此項開關。",
     "driverUnavailable": "PawnIO 驅動程式無法使用或無法存取。按一下「修復驅動程式」重新檢查、安裝或啟動驅動程式。",
     "moduleRejected": "PawnIO 拒絕感測器模組。按一下「修復驅動程式」檢查或更新官方驅動程式。"
@@ -763,5 +763,10 @@
   },
   "confirmEnd": {
     "title": "結束處理程序前確認"
-  }
+  },
+  "personalBasic": "基本",
+  "personalMonitoring": "進階監控",
+  "personalAdministration": "進階管理",
+  "personalHint": "請完全結束 Argus，然後使用設定檔選擇器切換設定檔。",
+  "personalDump": "記憶體傾印可能包含私人資料。要儲存到本機嗎？"
 }

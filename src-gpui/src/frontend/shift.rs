@@ -194,6 +194,7 @@ pub(super) enum Anchor {
     TopLeft,
     /// The top corner at the start of the line (`TopLeft`, or the top-right
     /// corner in a right-to-left interface).
+    #[cfg(test)]
     TopStart,
     Center,
 }
@@ -226,10 +227,13 @@ pub(super) struct Live {
     anchor_at: Rc<Cell<Point<Pixels>>>,
 }
 
-fn anchor_point(anchor: Anchor, bounds: Bounds<Pixels>, right_to_left: bool) -> Point<Pixels> {
+fn anchor_point(anchor: Anchor, bounds: Bounds<Pixels>, _right_to_left: bool) -> Point<Pixels> {
     match anchor {
-        Anchor::TopStart if right_to_left => point(bounds.right(), bounds.top()),
-        Anchor::TopLeft | Anchor::TopStart => bounds.origin,
+        #[cfg(test)]
+        Anchor::TopStart if _right_to_left => point(bounds.right(), bounds.top()),
+        #[cfg(test)]
+        Anchor::TopStart => bounds.origin,
+        Anchor::TopLeft => bounds.origin,
         Anchor::Center => bounds.center(),
     }
 }

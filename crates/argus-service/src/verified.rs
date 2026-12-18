@@ -182,6 +182,9 @@ impl VerifiedService {
         operation: Operation,
         timeout: Duration,
     ) -> Result<Option<(u32, Reply)>> {
+        if pipe_name == crate::PIPE_NAME && !operation.allowed_here() {
+            return Ok(None);
+        }
         let Some((pid, process)) = self.pinned()? else {
             return Ok(None);
         };

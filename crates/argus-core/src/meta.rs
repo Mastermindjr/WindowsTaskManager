@@ -57,8 +57,6 @@ const SWEEP_EVERY: Duration = Duration::from_secs(60);
 const KEEP_IDLE: Duration = Duration::from_secs(10 * 60);
 const MAX_PENDING_PATHS: usize = 512;
 #[cfg(windows)]
-const MAX_PENDING_REMOTE_PATHS: usize = 32;
-#[cfg(windows)]
 const MAX_PENDING_APPS: usize = 64;
 const MAX_PENDING_BYTES: usize = 4 * 1024 * 1024;
 #[cfg(windows)]
@@ -103,12 +101,6 @@ struct Inner {
 pub struct MetaStore {
     inner: RwLock<Inner>,
     queue: SyncSender<String>,
-    /// Network / UNC executable paths resolve on a separate lazily spawned
-    /// worker so an offline SMB share never stalls icons for local processes.
-    #[cfg(windows)]
-    remote_queue: Mutex<Option<SyncSender<String>>>,
-    #[cfg(windows)]
-    self_weak: Weak<MetaStore>,
     /// Apps resolve on their own thread: the shell takes 10–50 ms per app,
     /// which would hold up every executable's icon queued behind it.
     #[cfg(windows)]
@@ -122,11 +114,9 @@ impl MetaStore {
     pub fn new() -> Arc<Self> {
         let (tx, rx) = mpsc::sync_channel(MAX_PENDING_PATHS);
         let (apps_tx, apps_rx) = mpsc::sync_channel(MAX_PENDING_APPS);
-        let store = Arc::new_cyclic(|weak| Self {
+        let store = Arc::new(Self {
             inner: RwLock::default(),
             queue: tx,
-            remote_queue: Mutex::new(None),
-            self_weak: weak.clone(),
             apps: apps_tx,
             last_sweep: Mutex::new(None),
         });
@@ -156,10 +146,6 @@ impl MetaStore {
             inner: RwLock::default(),
             queue,
             #[cfg(windows)]
-            remote_queue: Mutex::new(None),
-            #[cfg(windows)]
-            self_weak: Weak::new(),
-            #[cfg(windows)]
             apps,
             last_sweep: Mutex::new(None),
         })
@@ -178,17 +164,9 @@ impl MetaStore {
             }
         }
         #[cfg(windows)]
-        let remote = is_remote_path(path);
-        #[cfg(not(windows))]
-        let remote = false;
-        // Initialize the remote worker outside `self.inner.write()` so spawning
-        // an OS thread never stalls concurrent metadata/icon readers.
-        #[cfg(windows)]
-        let remote_tx = if remote {
-            self.ensure_remote_worker()
-        } else {
-            None
-        };
+        if is_remote_path(path) {
+            return None;
+        }
         let mut inner = self.inner.write().unwrap();
         if let Some(cached) = inner.by_path.get(&key) {
             return Some(cached.meta.clone());
@@ -198,48 +176,12 @@ impl MetaStore {
             && inner.pending.len() < MAX_PENDING_PATHS
             && bytes <= MAX_PENDING_BYTES.saturating_sub(inner.pending_bytes)
         {
-            let queued = if remote {
-                #[cfg(windows)]
-                {
-                    remote_tx.is_some_and(|tx| tx.try_send(path.to_owned()).is_ok())
-                }
-                #[cfg(not(windows))]
-                {
-                    false
-                }
-            } else {
-                self.queue.try_send(path.to_owned()).is_ok()
-            };
-            if queued {
+            if self.queue.try_send(path.to_owned()).is_ok() {
                 inner.pending_bytes += bytes;
                 inner.pending.insert(key, bytes);
             }
         }
         None
-    }
-
-    #[cfg(windows)]
-    fn ensure_remote_worker(&self) -> Option<mpsc::SyncSender<String>> {
-        if self.self_weak.strong_count() == 0 {
-            return None;
-        }
-        let mut slot = self.remote_queue.lock().unwrap();
-        if slot.is_none() {
-            let (tx, rx) = mpsc::sync_channel(MAX_PENDING_REMOTE_PATHS);
-            let weak = self.self_weak.clone();
-            if let Err(error) = std::thread::Builder::new()
-                .name("argus-meta-remote".into())
-                .spawn(move || worker(weak, rx))
-            {
-                crate::diagnostics::warn(
-                    "remote metadata worker creation",
-                    crate::diagnostics::io(&error),
-                );
-                return None;
-            }
-            *slot = Some(tx);
-        }
-        slot.clone()
     }
 
     /// The packaged app a process runs as; schedules resolution on a miss.
@@ -413,9 +355,29 @@ impl MetaStore {
 }
 
 #[cfg(windows)]
-pub(crate) fn is_remote_path(path: &str) -> bool {
+#[test]
+fn remote_metadata_is_never_queued() {
+    for name in [
+        r"\\example.invalid\share\tool.exe",
+        r"\\?\UNC\example.invalid\share\tool.exe",
+        r"\Device\Mup\example.invalid\share\tool.exe",
+        "//example.invalid/share/tool.exe",
+    ] {
+        assert!(is_remote_path(name));
+    }
+}
+
+#[cfg(windows)]
+pub fn is_remote_path(path: &str) -> bool {
     let trimmed = path.trim();
     let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with("//")
+        || lower.starts_with(r"\\.\unc\")
+        || lower.starts_with(r"\device\lanmanredirector\")
+        || lower.starts_with(r"\device\webdavredirector\")
+    {
+        return true;
+    }
     if lower.starts_with(r"\\?\unc\")
         || lower.starts_with(r"\??\unc\")
         || lower.starts_with(r"\device\mup\")
@@ -787,8 +749,6 @@ mod category_tests {
         let store = MetaStore {
             inner: RwLock::default(),
             queue,
-            remote_queue: Mutex::new(None),
-            self_weak: Weak::new(),
             apps,
             last_sweep: Mutex::new(None),
         };
@@ -831,8 +791,6 @@ mod category_tests {
         let store = MetaStore {
             inner: RwLock::default(),
             queue,
-            remote_queue: Mutex::new(None),
-            self_weak: Weak::new(),
             apps,
             last_sweep: Mutex::new(None),
         };

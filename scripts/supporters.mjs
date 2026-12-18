@@ -1,4 +1,4 @@
-// Supporter cards: reads website/src/data/supporters.json and the avatars
+// Supporter cards: reads sponsors/supporters.json and the avatars
 // beside it, writes one light-field card per supporter, README language and
 // theme to docs/images/supporters/, rewrites the block between the supporter
 // markers in every README, and stores each avatar's colours in the list for
@@ -14,7 +14,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { MARK_END, MARK_START, cardPath, extractPalette, readmeBlock, readmes, themes, tones } from "./lib/supporter-card.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-const data = join(root, "website/src/data");
+const data = join(root, "sponsors");
 const listFile = join(data, "supporters.json");
 const supporters = JSON.parse(await readFile(listFile, "utf8"));
 
@@ -65,7 +65,7 @@ const logo = (await readFile(join(root, "resources/logo.svg"), "utf8"))
   .replace(/url\(#(\w+)\)/g, "url(#lg-$1)")
   .replace(/\s*\n\s*/g, "");
 
-const { Browser } = await import(pathToFileURL(join(root, "website/scripts/browser.mjs")).href);
+const { Browser } = await import(pathToFileURL(join(root, "scripts/lib/browser.mjs")).href);
 const browser = await Browser.launch();
 const out = join(root, "docs/images/supporters");
 try {
@@ -99,7 +99,7 @@ try {
   const at = process.argv.indexOf("--avatar");
   if (at >= 0) {
     const [id, file] = process.argv.slice(at + 1, at + 3);
-    if (!supporters.some((s) => s.id === id)) throw Error(`${id} is not in website/src/data/supporters.json`);
+    if (!supporters.some((s) => s.id === id)) throw Error(`${id} is not in sponsors/supporters.json`);
     const source = "data:application/octet-stream;base64," + (await readFile(file)).toString("base64");
     const webp = await page.eval(async (src) => {
       const img = new Image();

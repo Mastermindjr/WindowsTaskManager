@@ -1768,7 +1768,7 @@ impl Desktop {
                 FrontendAction::Dialog("dump".into(), target.clone()),
             )
             .icon("DumpIcon")
-            .disabled(!identity_ready || kernel);
+            .disabled(!identity_ready || kernel || !argus_core::profile::administration());
             advanced.push(if argus_core::dump::holds_credentials(&primary.name) {
                 dump.disabled(true)
                     .detail(label("processes.menu.dumpCredentials"))

@@ -1,5 +1,8 @@
 # Interaction Latency Comparison
 
+> [!NOTE]
+> Historical benchmark methodology. The original VM orchestration, SSH setup and desktop agent are absent from this edition. Use the [personal edition guide](../../guide/personal.md) for current builds.
+
 This page explains how to compare Argus against Windows Task Manager in an isolated Windows VM or on a physical machine across startup, background wake, restore from minimized, sorting, and page switching. Each batch's results are saved separately; the website and [comparison page](../../start/comparison.md) use physical-machine batches.
 
 ## Managing the lab VM

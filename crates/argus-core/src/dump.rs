@@ -243,6 +243,11 @@ pub fn holds_credentials(image: &str) -> bool {
 /// Acts with the caller's rights: another account's or an elevated process
 /// needs an elevated caller, and protected processes cannot be dumped.
 pub fn create(pid: u32, create_time: ProcessBirthMs) -> Result<PathBuf, ActionError> {
+    if !crate::profile::administration()
+        || crate::meta::is_remote_path(&std::env::temp_dir().to_string_lossy())
+    {
+        return Err(ActionError::Refused);
+    }
     create_in(&std::env::temp_dir(), pid, create_time)
 }
 

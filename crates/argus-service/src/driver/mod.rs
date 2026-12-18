@@ -702,6 +702,9 @@ fn preparation_plan(replace: bool) -> Result<Plan> {
 /// `replace` only after the user agreed to replace the registration that
 /// `DriverError::replaceable` reported; the official setup then takes it over.
 pub fn ensure_ready(replace: bool) -> std::result::Result<(), DriverError> {
+    if !argus_core::profile::monitoring() {
+        return Err(DriverError::ServiceRequired);
+    }
     if !SUPPORTED {
         return Err(DriverError::Unsupported);
     }
@@ -780,7 +783,7 @@ pub fn verify_installer(path: &Path) -> std::result::Result<&'static str, Driver
     Ok(package::version())
 }
 
-/// Exercises the real HTTPS download and digest check without writing or running it.
+/// Check the offline package without launching it.
 pub fn verify_installer_download() -> std::result::Result<&'static str, DriverError> {
     package::download(package::manifest()).map_err(|code| error_from_code(code, None))?;
     Ok(package::version())

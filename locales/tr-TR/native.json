@@ -254,7 +254,7 @@
   "sensorSetup": {
     "busy": "Çekirdek sensörü kurulumu sürüyor. Geçerli işlemin bitmesini bekleyin.",
     "serviceRequired": "Çekirdek sensörlerini etkinleştirmeden önce İzinler altından Argus ayrıcalıklı hizmetini yükleyin veya güncelleyin ve başlatın.",
-    "download": "Resmi PawnIO yükleyicisi indirilemedi. Ağ bağlantısını denetleyin ya da PawnIO web sitesinden yükleyip tekrar deneyin.",
+    "download": "Yerel PawnIO paketi açılamadı.",
     "packageInvalid": "PawnIO yükleyicisinin boyutu veya SHA-256 değeri eşleşmedi. Yükleme durduruldu.",
     "signatureInvalid": "Windows, PawnIO yükleyicisinin imzasını doğrulayamadı. Yükleme durduruldu.",
     "foreignDriver": "Mevcut PawnIO hizmet türü, sürücü konumu veya sürüm kimliği doğrulamadan geçemedi. Hizmet değiştirilmedi. Başarısız denetim ve sürücü ayrıntıları tanılama günlüğünde; kurulumu resmi yükleyiciyle onarıp yeniden deneyin.",

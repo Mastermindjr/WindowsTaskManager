@@ -465,6 +465,11 @@ fn run_elevated_helper_client(pipe_name: &str) -> i32 {
 }
 
 pub fn launch_with(owner: usize, options: TaskOptions) -> Result<(), TaskError> {
+    if (options.requires_elevation() || options.all_privileges)
+        && !argus_core::profile::administration()
+    {
+        return Err(TaskError::code("administration profile required", 5));
+    }
     validate_options(&options)?;
     let identity = options.effective_identity();
     let all_privileges = options.all_privileges;

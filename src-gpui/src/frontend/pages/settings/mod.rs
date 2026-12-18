@@ -29,7 +29,7 @@ mod update;
 pub(in crate::frontend) use animation::AdapterListing;
 pub(in crate::frontend) use cards::BODY_INDENT;
 
-pub(super) const SECTIONS: [&str; 10] = [
+pub(super) const SECTIONS: [&str; 9] = [
     "language",
     "startup",
     "hotkey",
@@ -38,7 +38,6 @@ pub(super) const SECTIONS: [&str; 10] = [
     "data",
     "ai",
     "rules",
-    "update",
     "transfer",
 ];
 fn section_icon(section: &str) -> &'static str {
@@ -429,12 +428,38 @@ impl Desktop {
                 ));
             }
             "privilege" => {
-                cards.push(self.administrator_card(window, cx));
-                cards.push(self.service_card(cx));
-                if self.kernel_sensors_supported() {
+                use argus_core::profile::{self, Profile};
+                let title = match profile::current() {
+                    Profile::Basic => "settings.personalBasic",
+                    Profile::Monitoring => "settings.personalMonitoring",
+                    Profile::Administration => "settings.personalAdministration",
+                };
+                cards.push(self.setting_text(
+                    "personal-profile",
+                    "ShieldIcon",
+                    title,
+                    "settings.personalHint",
+                    vec![],
+                ));
+                if profile::administration() {
+                    cards.push(self.administrator_card(window, cx));
+                }
+                if profile::monitoring() {
+                    cards.push(self.service_card(cx));
+                }
+                if profile::monitoring() && self.kernel_sensors_supported() {
                     cards.push(self.sensors_card(window, cx));
                 }
-                cards.push(self.task_manager_card(cx));
+                // Keep recovery available for an existing replacement.
+                if self.held.taskmgr.get().is_some_and(|s| {
+                    matches!(
+                        s.state,
+                        argus_service::taskmgr::TaskmgrState::Enabled
+                            | argus_service::taskmgr::TaskmgrState::RecoveryNeeded
+                    )
+                }) {
+                    cards.push(self.task_manager_card(cx));
+                }
             }
             "motion" => {
                 let window_motion = self.toggle(

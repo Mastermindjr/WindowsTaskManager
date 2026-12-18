@@ -25,7 +25,6 @@ import {
   wingetManifestDir,
   yamlScalar,
 } from "../lib/packages.mjs";
-import { filenames as websiteFilenames } from "../../website/scripts/release.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
 const sha = (ch) => ch.repeat(64);
@@ -213,18 +212,8 @@ test("Scoop manifest follows ScoopInstaller/Extras formatting, field order, and 
   assert(Array.isArray(parsed.notes) && parsed.notes.length >= 2);
 });
 
-test("release workflow, website release helper, and Scoop/WinGet contracts agree on asset names and SHA256SUMS.txt", async () => {
+test("portable checksums match the package names", () => {
   const names = expectedAssetNames("1.2.3");
-  const web = websiteFilenames("1.2.3", true);
-  assert.equal(names.installerX64, web.installer);
-  assert.equal(names.installerArm64, web.installerArm64);
-  assert.equal(names.portableX64, web.portable);
-  assert.equal(names.portableArm64, web.portableArm64);
-
-  const releaseWorkflow = await readFile(join(repoRoot, ".github/workflows/release.yml"), "utf8");
-  assert.match(releaseWorkflow, /Argus_\$\{VERSION\}_\$\{\{ matrix\.arch \}\}-setup\.exe/);
-  assert.match(releaseWorkflow, /Argus_\$\{VERSION\}_\$\{\{ matrix\.arch \}\}\.exe/);
-  assert.match(releaseWorkflow, /sha256sum -- \* > SHA256SUMS\.txt/);
 
   // Verify Scoop's default $basename matching works against our SHA256SUMS.txt format.
   const checksumText = sampleChecksums("1.2.3");

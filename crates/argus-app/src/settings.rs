@@ -290,7 +290,7 @@ pub struct Settings {
     pub update_notify: bool,
     pub update_channel: UpdateChannel,
     pub update_route: UpdateRoute,
-    /// GitHub proxy prefix, e.g. `https://gh-proxy.com/`.
+    /// Legacy setting. Ignored in offline builds.
     pub update_proxy: String,
     /// Show what a new version changed on its first start; off, a notice
     /// says it was updated instead.
@@ -333,11 +333,11 @@ impl Default for Settings {
             kernel_sensors: false,
             sensor_setup_pending: false,
             ai_access: false,
-            update_check: true,
-            update_notify: true,
+            update_check: false,
+            update_notify: false,
             update_channel: UpdateChannel::default(),
             update_route: UpdateRoute::default(),
-            update_proxy: crate::config::PROXY_PRESETS[0].into(),
+            update_proxy: String::new(),
             whats_new: true,
             hardware_acceleration: true,
             graphics_adapter: GraphicsAdapter::default(),
@@ -472,6 +472,13 @@ impl Settings {
     /// are written back with the next change. It runs with every load, so it
     /// only puts right what no version saves on purpose.
     pub(super) fn migrate(&mut self) {
+        self.update_check = false;
+        self.update_notify = false;
+        self.update_proxy.clear();
+        if !argus_core::profile::monitoring() {
+            self.kernel_sensors = false;
+            self.sensor_setup_pending = false;
+        }
         if !matches!(self.history_processes, 0 | 20 | 40) {
             self.history_processes = 20;
         }
@@ -1073,7 +1080,7 @@ mod tests {
     fn update_notifications_are_on_until_turned_off() {
         // Settings saved before the choice existed.
         let old: Settings = serde_json::from_str(r#"{"updateCheck": true}"#).unwrap();
-        assert!(old.update_notify);
+        assert!(!old.update_notify);
         let saved: Settings = serde_json::from_str(r#"{"updateNotify": false}"#).unwrap();
         assert!(!saved.update_notify);
     }
@@ -1457,9 +1464,9 @@ mod tests {
                 "language": "system", "theme": "dark", "onboarding": 1,
                 "seenVersion": "0.5.0", "closeToTray": true, "minimizedInterval": 5000,
                 "trayInterval": 30000, "hotkey": "Ctrl+Alt+Escape", "hotkeyEnabled": true,
-                "rules": [], "history": true, "kernelSensors": false, "updateCheck": true,
+                "rules": [], "history": true, "kernelSensors": false, "updateCheck": false,
                 "updateChannel": "stable", "updateRoute": "auto",
-                "updateProxy": crate::config::PROXY_PRESETS[0], "whatsNew": true,
+                "updateProxy": "", "whatsNew": true,
             }))
             .unwrap(),
         )

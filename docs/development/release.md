@@ -1,5 +1,8 @@
 # Commits and Releases
 
+> [!NOTE]
+> **Upstream reference.** This edition has no public release, signing, website, WinGet or issue-AI workflows. Do not follow upstream publishing instructions for the personal build. Use the [personal edition guide](../guide/personal.md) instead.
+
 This page describes CI workflows, commit message and version number conventions, changelog authoring, the release procedure, update signing, update channels, and the installer for contributors and maintainers.
 
 ## Continuous Integration
@@ -33,7 +36,7 @@ Before routine commits and branch pushes, run verification matching the scope of
 
 ### package
 
-[`package.yml`](../../.github/workflows/package.yml) can be run manually (`gh workflow run package.yml -f arch=arm64`) and is called by nightly. It builds unsigned test installers and portable executables directly on `windows-11-arm` or `windows-latest`, runs silent install/uninstall smoke tests, and uploads artifacts without test certificates or creating a Release.
+`package.yml` can be run manually (`gh workflow run package.yml -f arch=arm64`) and is called by nightly. It builds unsigned test installers and portable executables directly on `windows-11-arm` or `windows-latest`, runs silent install/uninstall smoke tests, and uploads artifacts without test certificates or creating a Release.
 
 ### nightly
 
@@ -110,7 +113,7 @@ node scripts/live-tests.mjs [group...]   # --list lists all groups
 
 ### release
 
-[`release.yml`](../../.github/workflows/release.yml) runs when a `v*` tag is pushed:
+`release.yml` runs when a `v*` tag is pushed:
 
 - Verifies the tag, version numbers, `changelog/zh-CN.md`, completed translations in other languages, and the update public key, confirming the tag is on `main`.
 - Runs `check.yml`.
@@ -123,11 +126,11 @@ node scripts/live-tests.mjs [group...]   # --list lists all groups
 
 ### website
 
-[`website.yml`](../../.github/workflows/website.yml) can be run manually on `main` and is also invoked by `release.yml` after release publication. It builds docs and download pages from the published stable release, syncs both update manifests, and verifies public downloads, update manifests, website pages, and domain redirects; see [Website and Release Mirror](website.md).
+`website.yml` can be run manually on `main` and is also invoked by `release.yml` after release publication. It builds docs and download pages from the published stable release, syncs both update manifests, and verifies public downloads, update manifests, website pages, and domain redirects; see [Website and Release Mirror](website.md).
 
 ### WinGet
 
-[`winget.yml`](../../.github/workflows/winget.yml) can be run manually (supporting `dry_run` to generate and validate without submitting) and is also invoked by `release.yml` after an official stable release finishes when the repository variable `ARGUS_WINGET_PUBLISH=true` is set; pre-releases do not trigger this job.
+`winget.yml` can be run manually (supporting `dry_run` to generate and validate without submitting) and is also invoked by `release.yml` after an official stable release finishes when the repository variable `ARGUS_WINGET_PUBLISH=true` is set; pre-releases do not trigger this job.
 
 The workflow reads `SHA256SUMS.txt` and the publication date from the published GitHub Release, invokes `scripts/packages.mjs` to generate 1.28.0 multi-file manifests, runs `winget validate` on `windows-latest`, and then opens or updates a pull request against `microsoft/winget-pkgs` from a dedicated bot account's fork. See [Publishing to WinGet](#publishing-to-winget) for setup.
 
@@ -153,7 +156,7 @@ node scripts/issue-triage.mjs backfill --repo Ray-lea/Argus --dry-run
 
 ### issue-ai
 
-[`issue-ai.yml`](../../.github/workflows/issue-ai.yml) checks newly opened external issues (or manually specified issue numbers) for duplicates, correlates recent fix commits, and recommends area labels. Execution mode is controlled by the repository variable `ISSUE_AI_MODE` (`dry` writes job summaries only, `live` conditionally applies `area:*` labels and `possible-duplicate` comments, and unset skips execution) using the Secret `OPENAI_API_KEY`. Daily/monthly budgets, candidate filtering, and duplicate-chain resolution live in `scripts/lib/issue-ai.mjs`; the script never alters status labels or closes issues.
+`issue-ai.yml` checks newly opened external issues (or manually specified issue numbers) for duplicates, correlates recent fix commits, and recommends area labels. Execution mode is controlled by the repository variable `ISSUE_AI_MODE` (`dry` writes job summaries only, `live` conditionally applies `area:*` labels and `possible-duplicate` comments, and unset skips execution) using the Secret `OPENAI_API_KEY`. Daily/monthly budgets, candidate filtering, and duplicate-chain resolution live in `scripts/lib/issue-ai.mjs`; the script never alters status labels or closes issues.
 
 Local single-issue judgment and historical backtesting commands (omitting `--dry-run` calls OpenAI and incurs API usage; `apply` writes back to the repository when `ISSUE_AI_MODE=live`):
 

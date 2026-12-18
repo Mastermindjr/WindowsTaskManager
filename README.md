@@ -4,6 +4,10 @@
 
 # Argus
 
+**Personal edition** · [Offline build and profiles](docs/guide/personal.md) · [Windows pilot checklist](security-review/test-plan.md)
+
+Use the local build for this fork. Public release badges, downloads, screenshots and links below refer to upstream Argus and do not distribute this personal edition.
+
 **A fast, modern, information-rich Windows task manager**
 
 <!-- languages:start · node scripts/lang-bar.mjs -->

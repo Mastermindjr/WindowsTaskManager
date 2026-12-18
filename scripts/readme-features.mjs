@@ -14,7 +14,7 @@ const palette = JSON.parse(await readFile(join(root, "resources/theme.json"), "u
 
 const out = join(root, "docs/images/features");
 await mkdir(out, { recursive: true });
-const { Browser } = await import(pathToFileURL(join(root, "website/scripts/browser.mjs")).href);
+const { Browser } = await import(pathToFileURL(join(root, "scripts/lib/browser.mjs")).href);
 const browser = await Browser.launch();
 const written = new Set();
 let bytes = 0;

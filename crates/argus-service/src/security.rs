@@ -258,13 +258,17 @@ pub(crate) fn may_connect(pipe: HANDLE) -> bool {
 /// Identification-only impersonation is enough to read the token. Always
 /// revert before executing an operation, including every error path.
 pub fn authenticate(pipe: HANDLE, owner: &str) -> Result<u32> {
+    authenticate_request(pipe, owner, false)
+}
+
+pub(crate) fn authenticate_request(pipe: HANDLE, owner: &str, mutation: bool) -> Result<u32> {
     unsafe { ImpersonateNamedPipeClient(pipe) }.map_err(win)?;
     let result = (|| {
         let mut token = HANDLE::default();
         unsafe { OpenThreadToken(GetCurrentThread(), TOKEN_QUERY, true, &mut token) }
             .map_err(win)?;
         let token = Handle(token);
-        if !owners_peer(token.0, owner)? {
+        if !owners_peer(token.0, owner)? || (mutation && integrity(token.0)? < 0x3000) {
             return Err(5);
         }
         let mut pid = 0;

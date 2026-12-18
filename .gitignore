@@ -6,6 +6,9 @@ node_modules/
 .wrangler/
 *.local
 
+# Generated content from earlier checkouts of the public website.
+/website/content/
+
 # Editors / OS
 .vscode/*
 !.vscode/extensions.json

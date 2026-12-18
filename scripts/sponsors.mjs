@@ -68,7 +68,7 @@ for (const { lang, file } of readmes) {
 }
 
 // Render cards in headless Chrome/Edge so canvas font metrics match real browsers.
-const { Browser } = await import(pathToFileURL(join(root, "website/scripts/browser.mjs")).href);
+const { Browser } = await import(pathToFileURL(join(root, "scripts/lib/browser.mjs")).href);
 const browser = await Browser.launch();
 let written = 0;
 try {

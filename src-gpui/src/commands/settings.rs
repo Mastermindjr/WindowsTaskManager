@@ -57,6 +57,14 @@ pub fn manage_privileged_service(
     state: &AppState,
     action: argus_service::ManageServiceAction,
 ) -> Result<ServiceStatus, Guided> {
+    if !argus_core::profile::monitoring()
+        && !matches!(action, argus_service::ManageServiceAction::Uninstall)
+    {
+        return Err(Guided::new(
+            argus_core::os_message::io_error(&std::io::Error::from_raw_os_error(5)),
+            None,
+        ));
+    }
     let status = argus_service::manage(action)
         .inspect_err(|issue| {
             log::warn!(
@@ -83,7 +91,6 @@ pub fn set_language(app: &Host, language: Language) -> (SettingsView, Unsaved) {
             crate::catalog::set_locale(loc);
         });
     // The offered release's notes, in the new language where it has them.
-    crate::updater::language_changed(app);
     (settings_view(app), unsaved)
 }
 

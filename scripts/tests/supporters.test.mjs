@@ -4,7 +4,7 @@ import test from "node:test";
 import { MARK_END, MARK_START, SCRIPT_SIZE, cardPath, extractPalette, readmeBlock, readmes, supporterCard, themes } from "../lib/supporter-card.mjs";
 import { readFont, wordPath } from "../lib/ttf.mjs";
 
-const supporters = JSON.parse(readFileSync("website/src/data/supporters.json", "utf8"));
+const supporters = JSON.parse(readFileSync("sponsors/supporters.json", "utf8"));
 // Text widths without a browser: wide enough that long names must be cut.
 const measure = (text, font) => [...text].length * Number(/(\d+(?:\.\d+)?)px/.exec(font)[1]) * 0.62;
 
@@ -45,7 +45,7 @@ test("each README carries the cards of every supporter in the list, and the file
       assert.equal(colors.dark.length, 4);
     }
   }
-  for (const { id } of supporters) assert.ok(existsSync(`website/src/data/supporters/${id}.webp`), id);
+  for (const { id } of supporters) assert.ok(existsSync(`sponsors/supporters/${id}.webp`), id);
 });
 
 test("the nickname is drawn with the script font's outlines, and set as text when the font lacks a character", () => {

@@ -13,7 +13,7 @@ This section contains the following settings:
 | Network speed unit | Bytes per second (default), bits per second | Unit used for network rates |
 | Record history | On (default), Off | Records resource usage history |
 | What to record | Individual toggles per reading category, all on by default | Readings and processes included in history |
-| Retention limits | Time: 30 days (default); Space: 2 GB (default) | Maximum duration and disk space kept for history |
+| Retention limits | 7 days and 512 MiB for new settings | Existing installations retain their previous limits |
 | Detail of older records | Keep all 5-second records, or merge after 7 days (default) or 30 days | Whether older records are merged into one frame per minute |
 | Location | Default `%LOCALAPPDATA%\dev.argus.taskmanager\history` | Folder where history records are stored |
 

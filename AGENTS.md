@@ -16,13 +16,12 @@ Before editing a listed directory, read its own `AGENTS.md`.
 | `.github/` | Workflow triggers, actions and release tags |
 | `packaging/` | Installer text and tests |
 | `docs/` | English documentation and links |
-| `website/` | Site design and browser checks |
 
 ## Boundaries
 
 - Start with `git status` and `git diff`. Preserve others' work. If replacement is necessary, save their changes as a patch first and disclose it. Retry unrelated build failures later or build in an isolated worktree.
 - Obtain consent before adding capabilities requiring administrator access, drivers or privileged services. Access privileged hardware only via the existing service and fixed PawnIO modules. Within existing boundaries use reliable data of known provenance, including verified findings and open-source implementations.
-- Never elevate on the developer machine. Validate assumptions at normal privilege first. Test administrative paths on disposable nightly runners or the lab VM (`scripts/lab-vm.mjs`, no additional consent needed). See `docs/development/environment.md` and report untested paths.
+- Never elevate on the developer machine. Use isolated disposable systems for privileged testing and report untested paths.
 - Obtain separate consent for each destructive change, including dropping old formats, compatibility or features. Explain benefits and maintenance costs. Preserve existing behavior and data by default. Readers and migrations for 0.5 onward support upgrades.
 - Push, tag or publish only on explicit request. Only `pnpm release` may change versions. Pushing a `v*` tag publishes a release.
 - Never replace `updater.pubkey` in `resources/app.json`, disable version signature verification, read private keys or request them. Only maintainers adjust `updater.pqPubkeys` and `pqRequired`. Use temporary signing keys only in disposable clones. See `docs/development/release.md`.
@@ -43,7 +42,7 @@ Choose the smallest sufficient checks. Run them together when changes settle. Us
 - Validate locale and resource structure. Run `pnpm i18n` for key or placeholder changes. Inspect affected layouts only.
 - For local Rust changes check crate formatting, test affected logic and choose compilation, Clippy or a development build as needed.
 - For static styles, layout, fonts and number formats inspect affected views and boundaries on a development build. Test changed logic.
-- Check Node syntax and related test files. Follow `scripts/AGENTS.md` for isolated release testing and `website/AGENTS.md` for affected pages and interactions.
+- Check Node syntax and related test files. Follow `scripts/AGENTS.md` for isolated release testing.
 - Use `pnpm verify <your files…>` with explicit paths in shared workspaces. Register new step files and page modules in `scripts/lib/verify.mjs`. Reuse results after prose-only or commit-message edits and repeat only failed or affected checks.
 - Full checks (`start.bat check` or `pnpm check`, sometimes requiring an absolute batch path) are for explicit requests, or broad interface, format, dependency or build changes. Avoid duplicating checks already scheduled by release automation. Report checks and relevant omissions.
 - For UI verification use `cargo build -p argus --bin argus`. Use `node scripts/build.mjs --quick` for release behavior or preliminary performance and `node scripts/build.mjs` for final measurements and delivery. See `docs/development/build.md`.
@@ -52,7 +51,7 @@ Choose the smallest sufficient checks. Run them together when changes settle. Us
 
 ## Commits and privacy
 
-- After verification you may commit on the current branch. Follow `docs/development/release.md`. Use Conventional Commits with accurate types, optional core, service, host or ui scope, no scope for cross-module changes, and both ! and a BREAKING CHANGE footer for incompatible changes. Run `pnpm commitlint --message "<subject>"`. Describe user impact in the subject and causes and effects in the body. Omit routine checks, test narratives and agent notes.
+- After verification you may commit on the current branch. Use the commit conventions in `docs/development/release.md`. Use Conventional Commits with accurate types, optional core, service, host or ui scope, no scope for cross-module changes, and both ! and a BREAKING CHANGE footer for incompatible changes. Run `pnpm commitlint --message "<subject>"`. Describe user impact in the subject and causes and effects in the body. Omit routine checks, test narratives and agent notes.
 - Use `node scripts/stage-part.mjs <file> [hunks]` for partial staging or shared changes because interactive staging is unavailable. Check `git diff --cached`.
 - History, watch and privileged IPC versions may change once per release cycle. Follow the core instructions first. Development scripts clear obsolete development layouts.
 - Public bug reports include `%LOCALAPPDATA%\<identifier>\logs\diagnostics\argus.log`. Never log process command lines, credentials, URL parameters, accounts, file contents or unfiltered exceptions. Follow the core path and rate-limit rules.

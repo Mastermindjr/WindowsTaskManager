@@ -1,5 +1,8 @@
 # Permissions
 
+> [!NOTE]
+> **Personal edition.** [Profiles](../personal.md) control which cards are available. Basic skips the privileged service, Advanced monitoring permits queries and Advanced administration also allows changes with a high-integrity Windows token. The upstream capabilities listed below remain subject to these limits.
+
 This page describes the **Run as administrator** and **Privileged service** settings in the **Permissions** section on the Settings page. For kernel sensors and Task Manager replacement in the same section, see [Kernel sensors](kernel-sensors.md) and [Replace Task Manager](task-manager.md).
 
 ## Run as administrator
@@ -49,7 +52,7 @@ Each installation authorizes a single Windows account; another account must firs
 ### Authorization scope
 
 > [!CAUTION]
-> Install the privileged service only for a trusted account. Authorization applies machine-wide, and any standard desktop program running under the current account can invoke the service for the operations listed above.
+Install only for a trusted account. Other programs under the authorized account may request readings. Privileged mutations require a high-integrity caller in this edition.
 
 These operations include managing other users' processes, modifying Windows services, and querying process handles and resource counters. Critical system processes remain protected, and the service rejects calls from restricted tokens and AppContainers.
 

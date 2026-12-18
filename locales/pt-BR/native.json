@@ -255,7 +255,7 @@
   "sensorSetup": {
     "busy": "A configuração dos sensores do kernel está em andamento. Aguarde a conclusão da operação atual.",
     "serviceRequired": "Instale ou atualize e inicie o serviço privilegiado do Argus em Permissões antes de ativar os sensores do kernel.",
-    "download": "Não foi possível baixar o instalador oficial do PawnIO. Verifique a conexão de rede ou instale-o pelo site oficial do PawnIO e tente novamente.",
+    "download": "Não foi possível abrir o pacote local do PawnIO.",
     "packageInvalid": "O tamanho ou a soma SHA-256 do instalador do PawnIO não correspondeu ao esperado. A instalação foi interrompida.",
     "signatureInvalid": "O Windows não conseguiu verificar a assinatura do instalador do PawnIO. A instalação foi interrompida.",
     "foreignDriver": "O tipo de serviço, o local do driver ou a identidade de versão do PawnIO existente falhou na validação. O serviço não foi alterado. Os detalhes da verificação e do driver foram registrados no log de diagnóstico; repare a instalação com o instalador oficial e tente novamente.",
