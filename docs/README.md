@@ -4,6 +4,8 @@ This page is the index of all Argus documentation. New users can start with [Qui
 
 See the [project README](../README.md) for an overview and downloads.
 
+For this fork, see [Argus Personal maintenance](personal/README.md) for the design decisions, change register, upstream merge procedure and validation checklist.
+
 ## Getting started
 
 - [Quick start](start/quick-start.md): installation, first launch, and basic use of the Processes, Performance, and History pages
