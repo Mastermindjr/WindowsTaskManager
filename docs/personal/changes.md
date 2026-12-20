@@ -11,6 +11,8 @@ This register maps the accepted decisions to the 0.9.1 implementation. The R num
 | `fb3e8170` | Merged 19 upstream commits through `cb23ea30` and reconciled new translations, links and shared assets |
 | `a3131489` | Introduced offline packaging, profile restrictions, local help and repository cleanup |
 | `94f9bc1d` | Added persistent profiles, reversible elevation, local driver management and optional Task Manager replacement |
+| `a85719bc`, `fc181851` | Isolated portable packaging and checked release binaries for developer paths |
+| `53c0c53e9d2c` | Added manual PawnIO path entry, adjusted picker ownership, replaced overlapping copy notices and shortened Spanish labels |
 
 To inventory the exact file changes, including removals and renames, use the following read-only commands. The second parent of the merge is the synchronized source. Comparing against it isolates the English adaptation after conflict resolution.
 
@@ -40,13 +42,30 @@ git diff cb23ea30 94f9bc1d -- crates/argus-service/src
 | --- | --- | --- |
 | Profiles | Basic is the initial default. Monitoring adds approved reads. Administration exposes advanced tools. Invalid or repeated choices fall back to Basic. | `crates/argus-core/src/profile.rs` and `crates/argus-app/src/settings.rs`. The device preference is `startup-profile` under the identifier's local application data directory. Explicit `--profile=basic`, `--profile=monitoring` and `--profile=administration` override it for one launch. |
 | Startup | Keep tray sign-in, shortcut launches, the effective token indicator, automatic authorization and temporary elevation distinct. | `src-gpui/src/lib.rs`, `admin.rs`, `autostart.rs`, `restart.rs`, `frontend/pages/settings/personal.rs` and `crates/argus-service/src/admin/`. Resolve the profile before elevation. Test UAC cancellation, return to the previous profile and permanent revocation. |
-| R04 | Allow optional kernel sensors without online setup. Never accept arbitrary driver modules. | `crates/argus-service/src/driver/` and `vendor/pawnio/` in that crate. Check package size, SHA-256, Authenticode and protected staging. The picker handles the pinned 2.2.0 setup. Legacy 2.0.1 is limited to migration. Reject unknown versions and conflicting registrations. |
+| R04 | Allow optional kernel sensors without online setup. Never accept arbitrary driver modules. | `crates/argus-service/src/driver/` and `vendor/pawnio/` in that crate. Check package size, SHA-256, Authenticode and protected staging. Keep Browse and manual path entry for the pinned 2.2.0 setup, with separate confirmation in `src-gpui/src/frontend/pages/settings/personal.rs`. Legacy 2.0.1 is limited to migration. Reject unknown versions and conflicting registrations. |
 | R05 | Limit privileged IPC to authorized local clients. Enforce mutation checks in the service. | `protocol.rs`, `verified.rs`, `pipe_server.rs`, `security.rs` and `lib.rs` in `crates/argus-service/src/`. Keep the Personal pipe separate from legacy services. Authenticate the current caller and require high integrity for mutations. Review every new operation before classifying it as a query. |
 | R07 | Keep replacement opt-in and reversible even when the desktop fails. | `crates/argus-service/src/taskmgr/`, `src-gpui/build.rs` and the bundle script. Recheck service eligibility, conflicts, confirmation, native fallback, recovery path and standalone `argus-taskmgr-recover.exe`. |
 | R09 | Keep elevated task identities available only on explicit request. | `frontend/dialogs/run_task.rs` in the host and `crates/argus-app/src/tasks/uac_pipe.rs`. Confirm the target and identity. Reset risky choices. SYSTEM and TrustedInstaller apply to launched tasks, never the default desktop. |
 | R10 | Restrict manual dumps because they can contain credentials. | `crates/argus-core/src/dump.rs` and `frontend/dialogs/process_actions.rs`. Require Administration and confirmation. Check protected processes, cancellation and remote temporary folders. Treat local dumps as sensitive. |
 
 The service can expose readings to other programs under the authorized account. Profiles restrict the Argus client. They do not sandbox other processes. Selecting Basic does not uninstall the service, remove a shared driver, undo Task Manager replacement or revoke a separately granted startup authorization.
+
+### R04 — Offline PawnIO setup and sensor verification
+
+The original automatic setup downloaded the installer. Personal resolves the automatic setup package as `PawnIO-2.2.0.exe` beside the running executable. The portable package does not include that file. A missing file can produce `0x20000101` before any installer runs. Keep the explicit local path option independent of this lookup.
+
+- Preserve the path field, optional **Browse** button and separate confirmation in `src-gpui/src/frontend/pages/settings/personal.rs`. Accept a quoted absolute path copied from Explorer. Selecting or pasting a file must never start it. The confirmation must identify the action and selected file.
+- Preserve the picker ownership and cancellation handling in `src-gpui/src/frontend/file_picker.rs` and `src-gpui/src/platform/file_picker.rs`. On Windows 11 the elevated picker became visible but its folder view could remain blank. Pasting the path directly worked. Keep this fallback until both standard and elevated browsing pass a live retest.
+- Before setup, require Advanced administration, elevation, the authorized service and disabled kernel readings. Keep local path validation, protected staging, pinned SHA-256 and signature verification. See [Kernel sensors](../guide/settings/kernel-sensors.md). Enable readings separately after installation. An application update should preserve an existing shared driver.
+- On 20 December 2026, manual installation of 2.2.0 succeeded. Windows reported a signed, running driver. Argus showed CPU temperatures, per-core data and two DDR5 temperature sensors. Motherboard fan readings depend on the supported controller. The NCT6687D is absent from the current chip list.
+
+### R07 — Personal Windows deployment
+
+See the [Windows 11 validation record](validation.md#windows-11-validation-on-20-december-2026) for the tested installation order and remaining checks. For an existing replacement, inspect ownership and recovery records first. Stop if another program owns the redirection. Test the upgrade and rollback on a disposable copy before changing a working installation.
+
+Keep the portable application and its English help together under `C:\Program Files\Argus`. Verify the package manifest before updating. Keep an independent matching recovery executable outside both installation directories. Preserve the existing profile, startup authorization, sensor preference and user data. Refresh protected administrator and service copies through the application's maintenance operations. Never overwrite the privileged runtime records with portable files.
+
+Task Manager replacement remains an explicit device choice. After updating, exit older copies and open the installed application. In **Settings → Permissions**, check the authorized service and Advanced administration, then confirm replacement. Record the displayed recovery path. Verify the shortcut, the taskbar menu, temporary native access and restoration independently. A passing simulated confirmation or a successful package update does not establish that Windows has switched managers. Retest after a user-initiated reboot.
 
 ## Data and tooling
 

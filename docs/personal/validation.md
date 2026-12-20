@@ -124,3 +124,22 @@ The 0.9.1 profiles build at `94f9bc1d` used Rust 1.100.1, MSVC x64 and the quick
 The pilot passed 32 selected Rust tests and 279 JavaScript tests. One WinGet check was skipped. Three isolated profile layouts, 734 help references and local MCP discovery, denial and aggregate reading were checked. These counts describe that build only.
 
 The owner reports automatic startup configured. The activation mechanism and real sign-in behavior have not been independently verified. Real elevation, system integration, driver maintenance, recovery, network capture and full two-device acceptance remain separate checks.
+
+## Windows 11 validation on 20 December 2026
+
+The local 0.9.1 validation build preceded commit `53c0c53e9d2c`, which records the UI and translation changes. These hashes identify that installed package only. Generate a fresh manifest for every rebuild.
+
+| Artifact | Recorded SHA-256 |
+| --- | --- |
+| Desktop, service, administrator and replacement UI | `ca8c364b06ce0e5f5fece364f4bc5569df472e85ebfc171ab08f84ce9b33a07b` |
+| Independent and protected recovery tool | `d4b6bb8c79f1e8063458ef47d415a1cb78dec7a3243e664394dc1bef7b133bef` |
+| Package manifest covering 39 files | `b1652a9bc2ce2fd916990c8b639b4a7f4c1488d09beeaf55f7a8597b53a3361b` |
+
+| Area | Observed | Still to check |
+| --- | --- | --- |
+| Upgrade | All 39 installed files matched the manifest. The privileged service and PawnIO were running. | Test an upgrade with replacement already active on a disposable system. This installation enabled replacement after the update. |
+| Task Manager | Both registry views pointed to the protected launcher. The owner confirmed Ctrl+Shift+Esc opened Argus. One UI was running and the native executable retained a valid signature. | Test cold launch, taskbar access, restart, temporary native access and both restore paths. Matching recovery files alone cannot establish rollback. |
+| Sensors | Pasting the official local path worked with PawnIO 2.2.0. CPU and memory temperatures appeared. | Retest the blank elevated picker. Check controller support before expecting motherboard readings. |
+| Privacy and MCP | A synthetic client query and revocation passed. Sampling showed no Argus network endpoints over 30 minutes. | Test disconnected operation, DNS and blocked attempts. Check the client indicator and AI help routing, which opened the index. |
+
+Windows 10 remains unverified. Repeat the [Windows checklist](../../security-review/test-plan.md) on each target version. Keep device-specific evidence private.

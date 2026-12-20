@@ -153,11 +153,30 @@ New-Item -ItemType Directory -Path $port -ErrorAction Stop
 git diff --binary --full-index --output="$port/01-english.patch" cb23ea30 fb3e8170
 git diff --binary --full-index --output="$port/02-offline.patch" fb3e8170 a3131489
 git diff --binary --full-index --output="$port/03-profiles.patch" a3131489 94f9bc1d
+git diff --binary --full-index --output="$port/04-personal.patch" 94f9bc1d $before
 git log --first-parent --oneline "94f9bc1d..$before"
 ```
 
 These patches reproduce the historical application baseline. Review later commits separately, including this folder. In a disposable checkout of the exact old base, check each patch with `git apply --check` and apply with `git apply --index` in order. Compare `git write-tree` with `git rev-parse '94f9bc1d^{tree}'` for exact equality. Do not apply old patches blindly to 1.0.0.
 
 A reconstruction using a temporary Git index and `git apply --cached` reproduced all three intermediate trees. The final reference tree is `da124f1be367c1b816395bbcb4c891618c01c042`. This checks source equality with the old release. Future upstream changes still require review.
+
+The fourth patch captures every committed change since the profiles baseline, including later build fixes and maintenance notes. After verifying the first three patches, use the same disposable checkout to recover the saved tip. If the fourth patch is empty, compare the trees directly.
+
+```powershell
+$delta = Join-Path $port '04-personal.patch'
+if ((Get-Item -LiteralPath $delta -ErrorAction Stop).Length -gt 0) {
+    git apply --index --check $delta
+    if ($LASTEXITCODE -ne 0) { throw 'Check the profiles baseline' }
+    git apply --index $delta
+    if ($LASTEXITCODE -ne 0) { throw 'Personal patch failed' }
+}
+$expected = git rev-parse --verify "$before^{tree}"
+if ($LASTEXITCODE -ne 0) { throw 'Saved tree unavailable' }
+$actual = git write-tree
+if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Recovered tree differs' }
+```
+
+This recovers tracked files only. Preserve local changes separately before starting. Compare the recovered source against the [Windows validation record](validation.md#windows-11-validation-on-20-december-2026) before porting it. Never replay a machine-specific update script on a different build.
 
 For a rewritten source tree, port the decisions by responsibility using the [change register](changes.md), including new entry points, removed features and the independent recovery tool. Document every deviation and repeat the same validation before deployment.
