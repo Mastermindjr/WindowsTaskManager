@@ -146,7 +146,7 @@
       "other": "{count} núcleos"
     },
     "coreName": "Núcleo {index}",
-    "fan": "Ventilador de la placa base {index}",
+    "fan": "Vent. placa {index}",
     "boardSensor": "Sensor de placa base",
     "fanCount": {
       "one": "{count} ventilador",
@@ -336,7 +336,7 @@
     "cycles": "Ciclos de reloj",
     "temperatures": "Temperaturas de la memoria",
     "addressHint": "Por dirección de sensor. Se desconoce la ranura.",
-    "enableSensors": "Active los sensores del kernel para ver las temporizaciones y temperaturas compatibles.",
+    "enableSensors": "Activa los sensores para ver tiempos y temperaturas.",
     "updateService": "Actualice el servicio privilegiado para leer los sensores de memoria.",
     "noTiming": "No hay temporizaciones válidas.",
     "noTemperature": "No se encontraron sensores de temperatura de memoria accesibles."

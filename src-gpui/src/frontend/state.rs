@@ -315,6 +315,7 @@ pub(in crate::frontend) struct OverlayModalState {
     pub release_hover: RefCell<Option<SharedString>>,
     pub toasts: Vec<widgets::Toast>,
     pub toast_seq: u64,
+    pub copy_notice: Option<u64>,
     pub star: star::State,
     pub portable_ready: Option<Instant>,
     pub welcome_checked: bool,

@@ -61,7 +61,7 @@
   "loading": "Leyendo aplicaciones de inicio…",
   "noMatch": "No hay aplicaciones coincidentes",
   "summary": "Habilitados: {enabled} de {total}",
-  "note": "Los elementos deshabilitados pueden volver a habilitarse. Cambiar los elementos de inicio de todos los usuarios requiere permisos de administrador.",
+  "note": "Puedes reactivarlos. El inicio común requiere permisos de administrador.",
   "locationFilter": {
     "all": "Todos",
     "registry": "Registro",

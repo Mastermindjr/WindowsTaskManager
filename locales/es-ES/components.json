@@ -179,24 +179,24 @@
     "write": "E",
     "onDevice": "{device} {metric}",
     "gpuHotspot": {
-      "name": "Temperatura del punto caliente de GPU",
+      "name": "Hotspot GPU",
       "short": "P. caliente",
       "option": "Punto caliente",
       "tag": "P. caliente"
     },
     "gpuMemoryTemperature": {
-      "name": "Temperatura de VRAM",
+      "name": "Temp. VRAM",
       "short": "VRAM",
-      "option": "Temperatura de VRAM",
+      "option": "Temp. VRAM",
       "tag": "Temp. VRAM"
     },
     "memoryTemperature": {
-      "name": "Temperatura de la memoria",
+      "name": "Temp. RAM",
       "short": "RAM",
       "option": "Temperatura"
     },
     "boardFan": {
-      "name": "Ventilador de la placa base",
+      "name": "Vent. placa",
       "numbered": "Vent. {index}",
       "short": "Vent.",
       "option": "Ventilador"

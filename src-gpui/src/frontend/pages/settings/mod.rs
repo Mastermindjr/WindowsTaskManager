@@ -442,7 +442,7 @@ impl Desktop {
                 if profile::monitoring() && self.kernel_sensors_supported() {
                     cards.push(self.sensors_card(window, cx));
                     if profile::administration() {
-                        cards.push(self.pawnio_card(cx));
+                        cards.push(self.pawnio_card(window, cx));
                     }
                 }
                 // Keep recovery available for an existing replacement.

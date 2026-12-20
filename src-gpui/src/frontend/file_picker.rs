@@ -54,9 +54,14 @@ impl Desktop {
         let elevated = self.held.info.elevated;
         let pinned = self.keeps_on_top();
         let started = Instant::now();
-        let Ok(result) =
-            crate::platform::file_picker::start(window, elevated, pinned, dialog, save)
-        else {
+        let Ok(result) = crate::platform::file_picker::start(
+            window,
+            elevated,
+            pinned,
+            dialog,
+            save,
+            kind == "pawnio",
+        ) else {
             self.notify_toast(ToastKind::Error, label("host.pickFailed"));
             cx.notify();
             return None;

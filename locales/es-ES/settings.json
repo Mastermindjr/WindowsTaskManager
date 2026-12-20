@@ -461,7 +461,7 @@
   "rules": {
     "title": "Establecer automáticamente la prioridad o el modo de eficiencia al iniciar un programa",
     "desc": "Las reglas guardadas se aplican de inmediato a los procesos en ejecución. También puede hacer clic derecho en un proceso y seleccionar «Añadir regla».",
-    "placeholder": "Nombre del programa, p. ej., chrome.exe",
+    "placeholder": "Programa (p. ej., chrome.exe)",
     "add": "Añadir",
     "exists": "Ya existe una regla para {name}.",
     "error": "No se pudieron guardar las reglas: {error}",
@@ -805,7 +805,7 @@
   "personalOnce": "Elevar una vez",
   "personalBack": "Volver a estándar",
   "personalFailure": "La operación se canceló o falló.",
-  "personalPawn": "Desactiva los sensores y ejecuta como administrador. Quitar este controlador compartido afecta a otras aplicaciones.",
+  "personalPawn": "Con permisos de administrador y los sensores desactivados, pulsa Examinar o pega la ruta completa del instalador oficial de PawnIO 2.2.0. Argus verificará el archivo local al confirmar. Desinstalar el controlador afecta a otras aplicaciones.",
   "personalDone": "Operación completada",
   "personalSession": "Reinicia Argus para esta sesión. Revisa el acceso de IA antes de elevar.",
   "personalDriver": "PawnIO 2.2.0"

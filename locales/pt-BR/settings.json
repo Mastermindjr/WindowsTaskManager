@@ -805,7 +805,7 @@
   "personalOnce": "Elevar uma vez",
   "personalBack": "Voltar ao padrão",
   "personalFailure": "Operação cancelada ou com falha.",
-  "personalPawn": "Desative os sensores e execute como administrador. Remover o driver compartilhado afeta outros apps.",
+  "personalPawn": "Execute como administrador com os sensores do kernel desativados. Selecione o instalador oficial do PawnIO 2.2.0 ou cole o caminho completo. O Argus verifica o arquivo local após a confirmação. Remover o driver compartilhado afeta outros aplicativos.",
   "personalDone": "Operação concluída",
   "personalSession": "Reinicia o Argus nesta sessão. Verifique o acesso da IA antes de elevar.",
   "personalDriver": "PawnIO 2.2.0"

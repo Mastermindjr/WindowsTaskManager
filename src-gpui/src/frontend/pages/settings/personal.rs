@@ -82,8 +82,66 @@ impl Desktop {
         ));
     }
 
-    pub(super) fn pawnio_card(&self, cx: &mut Context<Self>) -> SectionCard {
+    pub(super) fn pawnio_card(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> SectionCard {
+        let input = self.inline_input("pawnioPath", "", |_, _, _| {}, window, cx);
+        let browse_input = input.clone();
+        let browse = self
+            .btn(
+                "personal-browse-driver",
+                label("tasks.browse"),
+                None,
+                Tone::Plain,
+            )
+            .inert(
+                self.options.test
+                    || self.options.fixture.is_some()
+                    || self.overlay.busy.contains("personal"),
+            )
+            .on_click(cx.listener(move |this, _, window, cx| {
+                let dialog = rfd::FileDialog::new()
+                    .set_title(crate::platform::file_picker::PAWNIO_TITLE)
+                    .add_filter("PawnIO", &["exe"]);
+                let Some(picker) = this.start_picker(window, cx, "pawnio", dialog, false) else {
+                    return;
+                };
+                let input = browse_input.clone();
+                let original = input.read(cx).value();
+                cx.spawn_in(window, async move |this, cx| {
+                    let Some(path) = picker.choose().await else {
+                        return;
+                    };
+                    let _ = this.update_in(cx, |_, window, cx| {
+                        // Never overwrite a path pasted while the dialog was open.
+                        if input.read(cx).value() == original {
+                            input.update(cx, |state, cx| {
+                                state.set_value(path.to_string_lossy().into_owned(), window, cx)
+                            });
+                            cx.notify();
+                        }
+                    });
+                })
+                .detach();
+            }));
+        let body = div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .child(div().flex_1().min_w_0().child(self.text_field(
+                &input,
+                widgets::input(&input),
+                "PawnIO_setup.exe".into(),
+                true,
+                window,
+                cx,
+            )))
+            .child(browse);
         let disabled = self.options.test
+            || self.options.fixture.is_some()
+            || input.read(cx).value().trim().is_empty()
             || self.held.settings.kernel_sensors
             || !self.held.info.elevated
             || self.overlay.busy.contains("personal")
@@ -102,31 +160,21 @@ impl Desktop {
         ]
         .into_iter()
         .map(|(id, key, remove)| {
+            let input = input.clone();
             self.btn(id, label(key), None, Tone::Plain)
-                .inert(disabled)
+                .inert_dimmed(disabled)
                 .on_click(cx.listener(move |this, _, window, cx| {
+                    let path = package_path(&input.read(cx).value());
+                    if path.as_os_str().is_empty() {
+                        return;
+                    }
                     this.ask(
                         format!("PawnIO 2.2.0 · {}", label(key)),
-                        label("settings.personalPawn"),
+                        format!("{}\n\n{}", label("settings.personalPawn"), path.display()),
                         label(key),
                         remove,
-                        move |this, window, cx| {
-                            let dialog = rfd::FileDialog::new()
-                                .set_title("PawnIO 2.2.0")
-                                .add_filter("PawnIO", &["exe"]);
-                            let Some(picker) =
-                                this.start_picker(window, cx, "pawnio", dialog, false)
-                            else {
-                                return;
-                            };
-                            cx.spawn(async move |this, cx| {
-                                if let Some(path) = picker.choose().await {
-                                    let _ = this.update(cx, |this, cx| {
-                                        this.personal_change(Change::Driver(path, remove), cx)
-                                    });
-                                }
-                            })
-                            .detach();
+                        move |this, _, cx| {
+                            this.personal_change(Change::Driver(path.clone(), remove), cx);
                         },
                         window,
                         cx,
@@ -135,12 +183,19 @@ impl Desktop {
                 .into_any_element()
         })
         .collect();
-        self.setting_text(
-            "personal-pawn",
-            "ShieldIcon",
-            "settings.personalDriver",
-            "settings.personalPawn",
-            controls,
+        let title = label("settings.personalDriver");
+        let desc = label("settings.personalPawn");
+        SectionCard::new(
+            self.setting_card(
+                "personal-pawn",
+                self.glyph("ShieldIcon"),
+                title.clone(),
+                Some(desc.clone().into_any_element()),
+                None,
+                controls,
+                Some(body.into_any_element()),
+            ),
+            [title, desc],
         )
     }
 
@@ -179,5 +234,34 @@ impl Desktop {
         })
         .detach();
         cx.notify();
+    }
+}
+
+// Explorer's Copy as path wraps the entire filename in quotes. The service
+// still validates the local path, size, hash and signature before launch.
+fn package_path(value: &str) -> std::path::PathBuf {
+    let value = value.trim();
+    value
+        .strip_prefix('"')
+        .and_then(|v| v.strip_suffix('"'))
+        .unwrap_or(value)
+        .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::package_path;
+
+    #[test]
+    fn explorer_package_path_preserves_arguments_as_literal_text() {
+        assert_eq!(
+            package_path(r#" "C:\Test Files\setup.exe" "#),
+            std::path::Path::new(r"C:\Test Files\setup.exe")
+        );
+        assert_eq!(
+            package_path(r#""C:\test.exe" /S"#),
+            std::path::Path::new(r#""C:\test.exe" /S"#)
+        );
+        assert!(package_path("  ").as_os_str().is_empty());
     }
 }

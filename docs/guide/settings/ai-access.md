@@ -23,7 +23,7 @@ For AI clients that can run commands or edit files (such as coding assistants), 
 If the client cannot edit its own configuration, add Argus manually:
 
 1. In the **AI access** section on the Settings page, turn on **Allow AI clients**.
-2. Click **Copy configuration** on the **Client setup** card and merge the snippet into the AI client's MCP configuration file. If the client asks for a command only, click **Copy command**.
+2. Click **Copy configuration** on the **Client setup** card and merge the snippet into the AI client's MCP configuration file. If the client asks for a command only, click **Copy command**. When you copy several items in succession, the latest copy confirmation replaces the previous one.
 3. Restart the AI client or reload its MCP servers.
 
 The copied configuration looks like the example below; use the exact program path shown on the card:

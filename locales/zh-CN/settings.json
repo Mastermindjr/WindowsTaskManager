@@ -773,7 +773,7 @@
   "personalOnce": "仅本次提权",
   "personalBack": "恢复普通权限",
   "personalFailure": "操作已取消或失败。",
-  "personalPawn": "请关闭传感器并以管理员身份运行。移除共享驱动会影响其他应用。",
+  "personalPawn": "请以管理员身份运行并关闭内核传感器。浏览并选择官方 PawnIO 2.2.0 安装程序，或粘贴完整路径。确认后，Argus 将验证本地文件。卸载共享驱动会影响其他应用。",
   "personalDone": "操作已完成",
   "personalSession": "本次会话将重启 Argus。提权前请检查 AI 访问权限。",
   "personalDriver": "PawnIO 2.2.0"

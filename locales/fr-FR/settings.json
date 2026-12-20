@@ -805,7 +805,7 @@
   "personalOnce": "Élever une fois",
   "personalBack": "Revenir en mode standard",
   "personalFailure": "Opération annulée ou échouée.",
-  "personalPawn": "Désactivez les capteurs et exécutez en administrateur. Retirer ce pilote partagé affecte les autres applications.",
+  "personalPawn": "Exécutez Argus en tant qu’administrateur et désactivez les capteurs du noyau. Sélectionnez le programme d’installation officiel de PawnIO 2.2.0 ou collez son chemin complet. Argus vérifiera le fichier local à la confirmation. La désinstallation du pilote partagé affecte les autres applications.",
   "personalDone": "Opération terminée",
   "personalSession": "Redémarre Argus pour cette session. Vérifiez l’accès IA avant l’élévation.",
   "personalDriver": "PawnIO 2.2.0"

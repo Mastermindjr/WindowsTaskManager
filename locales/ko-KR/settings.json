@@ -773,7 +773,7 @@
   "personalOnce": "한 번만 권한 상승",
   "personalBack": "표준 권한으로 복귀",
   "personalFailure": "작업이 취소되었거나 실패했습니다.",
-  "personalPawn": "센서를 끄고 관리자 권한으로 실행하세요. 공유 드라이버 제거는 다른 앱에도 영향을 줍니다.",
+  "personalPawn": "관리자 권한으로 실행하고 커널 센서를 끄세요. 공식 PawnIO 2.2.0 설치 파일을 선택하거나 전체 경로를 붙여넣으세요. 확인하면 Argus가 로컬 파일을 검증합니다. 공유 드라이버를 제거하면 다른 앱에도 영향을 줍니다.",
   "personalDone": "작업 완료",
   "personalSession": "이 세션에서 Argus를 다시 시작합니다. 권한 상승 전에 AI 액세스를 확인하세요.",
   "personalDriver": "PawnIO 2.2.0"

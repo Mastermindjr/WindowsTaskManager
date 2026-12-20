@@ -773,7 +773,7 @@
   "personalOnce": "僅本次提升權限",
   "personalBack": "恢復一般權限",
   "personalFailure": "操作已取消或失敗。",
-  "personalPawn": "請關閉感測器並以系統管理員身分執行。移除共用驅動程式會影響其他應用程式。",
+  "personalPawn": "請以系統管理員身分執行並關閉核心感測器。瀏覽並選取官方 PawnIO 2.2.0 安裝程式，或貼上完整路徑。確認後，Argus 會驗證本機檔案。解除安裝共用驅動程式會影響其他應用程式。",
   "personalDone": "操作已完成",
   "personalSession": "本次工作階段將重新啟動 Argus。提升權限前請檢查 AI 存取權。",
   "personalDriver": "PawnIO 2.2.0"

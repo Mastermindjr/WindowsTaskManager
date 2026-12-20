@@ -1941,11 +1941,18 @@ impl Desktop {
         } else {
             cx.write_to_clipboard(ClipboardItem::new_string(value));
         }
-        self.notify_toast_for(
+        // A stack of confirmations can cover the next copy button. Replace
+        // only the previous clipboard notice, leaving unrelated actions intact.
+        if let Some(id) = self.overlay.copy_notice.take() {
+            self.overlay.toasts.retain(|toast| toast.id != id);
+        }
+        let id = self.toast_with(
             widgets::ToastKind::Success,
             tr!("actions.copied", what = what),
             1800,
+            vec![],
         );
+        self.overlay.copy_notice = Some(id);
     }
     /// Focuses `input` and selects its existing text.
     pub(in crate::frontend) fn focus_search_input(

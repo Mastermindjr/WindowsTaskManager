@@ -797,7 +797,7 @@
   "personalOnce": "Einmal erhöhen",
   "personalBack": "Zurück zum Standard",
   "personalFailure": "Vorgang abgebrochen oder fehlgeschlagen.",
-  "personalPawn": "Sensoren deaktivieren und als Administrator starten. Das Entfernen des Treibers betrifft auch andere Apps.",
+  "personalPawn": "Als Administrator ausführen und Kernelsensoren ausschalten. Offizielles Installationsprogramm für PawnIO 2.2.0 auswählen oder vollständigen Pfad einfügen. Argus prüft die lokale Datei nach Bestätigung. Das Entfernen des Treibers betrifft auch andere Apps.",
   "personalDone": "Vorgang abgeschlossen",
   "personalSession": "Startet Argus für diese Sitzung neu. Vorher KI-Zugriff prüfen.",
   "personalDriver": "PawnIO 2.2.0"

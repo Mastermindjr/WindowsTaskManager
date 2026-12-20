@@ -10,7 +10,11 @@ Choose Advanced monitoring or Advanced administration in the [profile launcher](
 
 ## Switch and driver setup
 
-For manual package management, open Advanced administration with administrator rights and switch off kernel sensors. Use the PawnIO controls under **Settings → Permissions** and select the official local PawnIO 2.2.0 setup executable. The picker accepts the original filename. Argus stages a verified copy under a protected directory and checks its pinned hash and signature before launch. The installation action needs the privileged service and a fresh driver installation. It will not replace another registered version. After installation, turn on **Kernel sensors** separately.
+To manage PawnIO manually, open Advanced administration with administrator rights and switch off **Kernel sensors**. Installation requires the privileged service. Argus will not replace another registered driver version.
+
+1. In **Settings → Permissions → PawnIO 2.2.0**, choose **Browse** and select the official local installer. You can also paste the full path from File Explorer into the field, including surrounding quotes. Use this option if the file dialog does not appear.
+2. Check the path. Selecting a file only fills the field. Choose **Install and enable** or **Uninstall**, then confirm the action and path. Removing the shared driver affects other applications.
+3. Argus verifies the package against the pinned hash and checks the signature of the protected copy before launch. After installation, turn on **Kernel sensors** separately.
 
 > [!IMPORTANT]
 > Install or update and start the Argus privileged service before turning this switch on. Installing or starting PawnIO requires administrator permission; the Argus interface keeps its existing permissions.

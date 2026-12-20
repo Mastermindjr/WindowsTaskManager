@@ -797,7 +797,7 @@
   "personalOnce": "Bir kez yükselt",
   "personalBack": "Standarda dön",
   "personalFailure": "İşlem iptal edildi veya başarısız oldu.",
-  "personalPawn": "Sensörleri kapatıp yönetici olarak çalıştırın. Paylaşılan sürücüyü kaldırmak diğer uygulamaları etkiler.",
+  "personalPawn": "Yönetici olarak çalıştırın ve çekirdek sensörlerini kapatın. Resmî PawnIO 2.2.0 yükleyicisini seçin veya tam yolu yapıştırın. Onayladığınızda Argus yerel dosyayı doğrular. Paylaşılan sürücüyü kaldırmak diğer uygulamaları etkiler.",
   "personalDone": "İşlem tamamlandı",
   "personalSession": "Bu oturum için Argus yeniden başlar. Yetki yükseltmeden önce yapay zekâ erişimini denetleyin.",
   "personalDriver": "PawnIO 2.2.0"

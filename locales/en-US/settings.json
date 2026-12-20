@@ -797,7 +797,7 @@
   "personalOnce": "Elevate once",
   "personalBack": "Return to standard",
   "personalFailure": "The operation was canceled or failed.",
-  "personalPawn": "Turn sensors off and run as administrator. Removing this shared driver affects other apps.",
+  "personalPawn": "Run as administrator with kernel sensors off. Browse for the official PawnIO 2.2.0 installer or paste its full path. Argus verifies the local file when you confirm. Removing the shared driver affects other apps.",
   "personalDone": "Operation completed",
   "personalSession": "Restarts Argus for this session. Check AI access before elevating.",
   "personalDriver": "PawnIO 2.2.0"
